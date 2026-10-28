@@ -5007,3 +5007,38 @@ html.openclaw-native-macos:not(.openclaw-native-nav):not(.openclaw-native-web-ch
     opacity: 1;
   }
 }
+
+/* YUMI AI product identity, independent of the active agent. */
+.yumi-sidebar-product {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 12px 6px;
+  min-width: 0;
+}
+
+.yumi-sidebar-product__logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.yumi-sidebar-product__copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.yumi-sidebar-product__copy strong {
+  color: var(--text);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.yumi-sidebar-product__copy span {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}

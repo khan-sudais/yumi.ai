@@ -4,10 +4,9 @@ import type {
   GatewaySessionRow,
   SessionsListResult,
 } from "../../../api/types.ts";
-import { renderAgentIdentityAvatar } from "../../../components/identity-avatar-view.ts";
+import { inferControlUiPublicAssetPath } from "../../../app/public-assets.ts";
 import { renderKbd } from "../../../components/kbd.ts";
 import { t } from "../../../i18n/index.ts";
-import "../../../components/openclaw-mascot.ts";
 import { registerCommandPaletteEnglish } from "../../../i18n/locales/en-command-palette.ts";
 import { resolveAgentTextAvatar } from "../../../lib/agents/display.ts";
 import {
@@ -123,7 +122,7 @@ function selectWelcomeRecentSessions(props: ChatWelcomeProps): GatewaySessionRow
 function renderWelcomeClawd() {
   return html`
     <div class="agent-chat__welcome-clawd" aria-hidden="true">
-      <openclaw-mascot mood="idle" .size=${112}></openclaw-mascot>
+      <img src=${inferControlUiPublicAssetPath("yumi-mark.svg")} alt="" width="92" height="92" />
     </div>
   `;
 }
@@ -181,11 +180,19 @@ function renderWelcomeHero(props: ChatWelcomeProps) {
     ${t("chat.welcome.hintAfterShortcut")}`;
   return html`
     <div class="agent-chat__welcome-identity">
-      <span class="agent-chat__welcome-avatar" role="img" aria-label=${name}>
-        ${renderAgentIdentityAvatar(resolveAssistantDisplayAvatar(props))}
+      <span class="agent-chat__welcome-avatar" role="img" aria-label="YUMI AI">
+        <img
+          src=${inferControlUiPublicAssetPath("yumi-mark.svg")}
+          alt=""
+          width="76"
+          height="76"
+          style="width:76px;height:76px;border-radius:18px;"
+        />
       </span>
       <div class="agent-chat__welcome-identity-copy">
-        <h2>${name}</h2>
+        <p class="agent-chat__hint">YOUR PERSONAL AI WORKSPACE</p>
+        <h2>Welcome to YUMI AI</h2>
+        <p class="agent-chat__hint">You are chatting with ${name}</p>
         <p class="agent-chat__hint">${hint}</p>
       </div>
     </div>

@@ -83,3 +83,21 @@ Known remaining work:
 - Review all update pathways and add regression tests.
 - Configure AI models and customer onboarding.
 - Implement licensing, installers, and YUMI release infrastructure.
+
+## YUMI UI Redesign - Phase 10
+
+Date: 2026-10-29
+
+- Added persistent YUMI AI workspace branding above the agent selector.
+- Preserved customizable agent names and existing navigation.
+- Replaced the yellow welcome avatar with the YUMI SVG mark.
+- Added the YUMI welcome heading and active-agent description.
+- Verified the sidebar and chat homepage visually.
+- Resolved Gateway UI HTTP 503 by explicitly configuring
+  gateway.controlUi.root to the built dist/control-ui directory.
+- Verified that chat composer and suggestion buttons remain visible.
+
+Pending:
+- Configure and test an AI model provider.
+- Improve model onboarding and remaining inherited branding.
+- Complete update security review and release packaging.

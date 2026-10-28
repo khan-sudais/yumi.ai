@@ -32,3 +32,18 @@ This file tracks **fork-specific edits that must survive upstream OpenClaw merge
 - Check new update actions, auto-update jobs, links and release sources.
 - Verify packaging rules still exclude internal docs, secrets and build logs.
 - Run smoke tests on Windows and macOS before publishing.
+
+## Phase 10: Sidebar and Welcome
+
+- ui/src/components/app-sidebar-render.ts
+  Added separate YUMI workspace identity above the agent card.
+
+- ui/src/styles/layout.css
+  Added YUMI sidebar branding styles.
+
+- ui/src/pages/chat/components/chat-welcome.ts
+  Customized welcome logo, heading, and agent description.
+
+- Runtime configuration:
+  gateway.controlUi.root points to dist/control-ui.
+  This is a local YUMI configuration setting, not a committed secret.

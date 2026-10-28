@@ -185,6 +185,13 @@ export function renderAppSidebarBrand(
   const newSessionAccess = host.readNewSessionAccess();
   const collapseLabel = t("nav.collapse");
   return html`
+    <div class="yumi-sidebar-product">
+      <img class="yumi-sidebar-product__logo" src="/yumi-mark.svg" alt="" width="28" height="28" />
+      <div class="yumi-sidebar-product__copy">
+        <strong>YUMI AI</strong>
+        <span>WORKSPACE</span>
+      </div>
+    </div>
     <div class="sidebar-brand">
       ${host.sidebarAgentsMode === "roster" ? renderSidebarWorkspaceHeader(host) : renderSidebarAgentCard(host)}
       <div class="sidebar-brand__actions">
