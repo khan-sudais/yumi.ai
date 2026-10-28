@@ -1,0 +1,85 @@
+# YUMI AI — Development Changelog
+
+This is an engineering history, **not** a public release changelog. Update with exact commit hashes after each Git push.
+
+## 2026-10-28 — Independent source foundation (pushed)
+
+- Created an independent private `khan-sudais/yumi.ai` GitHub repository and imported a complete source snapshot.
+- Initial commit `b8622bc514cab12fb6ca02e0589ad4d94848f46e` verified against remote `main` using `git ls-remote`.
+- Maintained original OpenClaw backup, attribution and notices; upstream GitHub Actions moved out of the active workflow directory.
+- Introduced `yumi.mjs`, separate profile/state and Gateway port `18790`.
+- Added CLI and Gateway update restrictions; implementation should receive automated regression coverage.
+- Installed dependencies (`pnpm 12.15.0`, 1,471 packages in the installation output), completed full build, and verified `node .\yumi.mjs --version`.
+- Retained compatibility-sensitive internal package name `openclaw` while exposing YUMI CLI binary name. This is temporary and must not be changed casually.
+
+## 2026-10-28 — Security baseline (review incomplete)
+
+- Gitleaks 8.30.1 produced 184,121 potential matches across 212 source files.
+- 183,028 matches were in translation memory JSONL; further matches were in test fixtures and other source.
+- Verified all 212 flagged files matched the unchanged original source snapshot; this does **not** establish that every finding is benign.
+- Scan report is stored outside the repository on the developer Desktop; never commit or share the raw report.
+- A targeted credential review remains required prior to customer release.
+
+## 2026-10-28 — Initial UI branding (local, not yet pushed)
+
+Changed source files:
+
+- `packages/gateway-protocol/src/theme.ts` — YUMI default brand, neutral mark, dots, disable upstream community links by default.
+- `ui/index.html` — browser title and initial page colors.
+- `ui/public/manifest.webmanifest` — PWA name/colors and SVG icon URL.
+- `ui/public/yumi-mark.svg` — initial temporary Y monogram.
+- `ui/src/components/app-sidebar-render.ts` — conditional YUMI brand image in sidebar workspace header.
+- `ui/src/styles/base.css` — dark/light background, primary, accent, ring, hover, muted and subtle colors.
+
+Verification: targeted frontend production builds returned exit code `0`; `git diff --check` passed. Browser screenshots confirmed the Gateway-connected UI, with remaining upstream elements.
+
+## 2026-10-28 — Gateway integration (local runtime)
+
+- Configured a YUMI-specific cryptographically random Gateway token at `%USERPROFILE%\.openclaw-yumi\openclaw.json` (do not record token value).
+- Foreground YUMI Gateway reached `[gateway] ready` on the separated instance; connected browser successfully.
+- Local model catalog network fetch timed out in logs without aborting Gateway startup.
+- UI displayed `No models available` in the observed session; model/provider setup remains unfinished.
+
+## 2026-10-28 — Update interface discovery (read-only)
+
+- Inspected `ui/src/pages/config/updates-page.ts`, `ui/src/pages/config/updates.ts` and `src/gateway/server-methods/update.ts`.
+- Confirmed legacy `Update now` and Stable/Beta/Dev controls remain in the UI and still call the old update flow.
+- Confirmed profile guard against `update.run` exists in source. Do **not** click the update button until safe UI replacement and tests are complete.
+
+## Next checkpoint
+
+1. Add and verify internal docs package exclusion.
+2. Replace upstream update controls with a safe YUMI-specific placeholder/status page; test server-side guards.
+3. Verify full/targeted build, test changed UI, document results.
+4. Commit and push the initial frontend changes and handbook to private GitHub.
+
+## Entry template
+
+```
+### YYYY-MM-DD — Change title
+Reason:
+Files:
+Validation:
+Known limits:
+Commit:
+```
+
+## Checkpoint - Initial YUMI frontend and safe updates screen
+
+Date: 2026-10-28
+
+Completed:
+- YUMI browser title, application branding, and SVG mark.
+- Navy and violet base theme customization.
+- Original community promotion disabled by default.
+- Original Updates screen replaced with YUMI information page.
+- YUMI Gateway and browser dashboard connected successfully.
+- New Updates page visually verified.
+- Frontend and Gateway UI builds passed.
+- Internal documentation excluded from npm package audit.
+
+Known remaining work:
+- Complete UI/UX redesign and theme consistency.
+- Review all update pathways and add regression tests.
+- Configure AI models and customer onboarding.
+- Implement licensing, installers, and YUMI release infrastructure.

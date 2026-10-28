@@ -1,5 +1,5 @@
 :root {
-  --bg: #0e1015;
+  --bg: #14182B;
   --bg-accent: #13151b;
   --bg-elevated: #191c24;
   --bg-hover: #1f2330;
@@ -40,7 +40,7 @@
   --border-strong: #2e3040;
   --border-hover: #3e4050;
   --input: #1e2028;
-  --ring: #ff5c5c;
+  --ring: #9D8AF4;
 
   /* Shared rail chrome. Light and dark themes inherit their actual colors
      through --border/--accent while keeping one geometry contract. */
@@ -77,10 +77,10 @@
    *   --card/--popover/--secondary foreground pairs: 15.4:1 / 14.9:1 / 15.4:1 ✓
    *   --selection-fg #ffffff on --selection-bg #005fcc: 6.0:1 AA ✓
    */
-  --accent: #ff5c5c;
-  --accent-hover: #ff7070;
-  --accent-muted: #ff5c5c;
-  --accent-subtle: rgba(255, 92, 92, 0.1);
+  --accent: #7659ED;
+  --accent-hover: #8C73EE;
+  --accent-muted: #7659ED;
+  --accent-subtle: rgba(118, 89, 237, 0.14);
   --accent-foreground: #0e1015;
   --accent-glow: rgba(255, 92, 92, 0.2);
   --inbox-attention: #e5243b;
@@ -106,7 +106,7 @@
   --link-hover: color-mix(in srgb, var(--link) 82%, var(--text));
   --selection-bg: #005fcc;
   --selection-fg: #ffffff;
-  --primary: #d13c3c;
+  --primary: #7659ED;
   /* Imported palettes supply a fill/ink pair, not a hover pair. Keep their
      contrast intact; built-in palettes override with audited hover colors. */
   --primary-hover: var(--primary);
@@ -552,7 +552,7 @@
    *   --primary-foreground #ffffff on #bd4531 button: 5.2:1 AA ✓
    *   --text #403c35 ≈ 10.4:1 AAA ✓, --muted #6e6960 ≈ 5.2:1 AA ✓
    */
-  --bg: #faf9f7;
+  --bg: #F5F6FA;
   --bg-accent: #f4f1ec;
   --bg-elevated: #ffffff;
   --bg-hover: #efebe4;
@@ -590,15 +590,15 @@
   --border-strong: #d6d0c5;
   --border-hover: #b4ac9e;
   --input: #e8e4dc;
-  --ring: #bd4531;
+  --ring: #6246CE;
 
-  --accent: #bd4531;
-  --accent-hover: #a83c29;
-  --accent-muted: #bd4531;
-  --accent-subtle: rgba(189, 69, 49, 0.08);
+  --accent: #6246CE;
+  --accent-hover: #5337B3;
+  --accent-muted: #6246CE;
+  --accent-subtle: rgba(98, 70, 206, 0.10);
   --accent-foreground: #ffffff;
   --accent-glow: rgba(189, 69, 49, 0.12);
-  --primary: #bd4531;
+  --primary: #6246CE;
   --primary-foreground: #ffffff;
 
   /* Original lobster artwork reads well on light surfaces. */

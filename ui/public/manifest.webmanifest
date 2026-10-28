@@ -1,14 +1,14 @@
 {
-  "name": "OpenClaw Control",
-  "short_name": "OpenClaw",
-  "description": "Multi-channel AI gateway control panel",
+  "name": "YUMI AI",
+  "short_name": "YUMI",
+  "description": "YUMI AI personal agent workspace",
   "start_url": "./",
   "display": "standalone",
-  "theme_color": "#0a0a0a",
-  "background_color": "#0a0a0a",
+  "theme_color": "#14182B",
+  "background_color": "#14182B",
   "icons": [
     {
-      "src": "./favicon.svg",
+      "src": "./yumi-mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

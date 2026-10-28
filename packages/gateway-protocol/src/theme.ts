@@ -133,14 +133,14 @@ export function resolveThemeBranding(
       >
     | undefined,
 ): ThemeBranding {
-  const mascot = source?.mascot ?? "claw";
+  const mascot = source?.mascot ?? "none";
   return {
     mascot,
-    brandName: source?.brandName ?? "OpenClaw",
-    brandIcon: source?.brandIcon ?? (mascot === "claw" ? "claw" : "mark"),
-    workingIndicator: source?.workingIndicator ?? (mascot === "claw" ? "claw" : "dots"),
+    brandName: source?.brandName ?? "YUMI AI",
+    brandIcon: source?.brandIcon ?? "mark",
+    workingIndicator: source?.workingIndicator ?? "dots",
     lobsterdex: source?.lobsterdex ?? true,
-    communityLinks: source?.communityLinks ?? true,
+    communityLinks: source?.communityLinks ?? false,
     workingPhrases: source?.workingPhrases,
     critters: source?.critters ?? DEFAULT_THEME_CRITTERS,
     avatarHat: source?.avatarHat,

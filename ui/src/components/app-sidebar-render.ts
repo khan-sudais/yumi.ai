@@ -152,7 +152,7 @@ function renderSidebarWorkspaceHeader(host: AppSidebarRenderHost) {
             ? html`<span
                 class="sidebar-workspace-header__mark sidebar-workspace-header__mark--neutral"
                 aria-hidden="true"
-                >${renderThemeBrandIcon(icons.lobster, branding)}</span
+                >${branding.brandName === "YUMI AI" && branding.brandIcon === "mark" ? html`<img src="/yumi-mark.svg" alt="" width="24" height="24" style="width:100%;height:100%;object-fit:contain" />` : renderThemeBrandIcon(icons.lobster, branding)}</span
               >`
             : html`<span class="sidebar-workspace-header__mark" aria-hidden="true"
                 >${icons.lobster}</span
