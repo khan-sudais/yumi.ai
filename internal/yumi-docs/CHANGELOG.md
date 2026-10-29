@@ -118,3 +118,21 @@ Pending:
 - Changed the IDENTITY.md example avatar to a neutral filename.
 - Preserved existing OpenClaw technical commands and configuration keys.
 - Fresh-install workspace creation still requires an isolated test.
+
+## Phase 12 - Bilingual YUMI UI
+
+- Localized seven Model Setup branding messages.
+- Added twelve YUMI UI translation keys.
+- Connected sidebar, chat welcome, and Updates page
+  to the existing Control UI translation system.
+- Added valid Simplified Chinese translation records.
+- Updated zh-CN translation metadata.
+- Refreshed fallback catalog metadata.
+- Preserved other supported language options.
+- Confirmed scoped zh-CN check and frontend build.
+- Visually reviewed English/Chinese welcome screens,
+  Chinese Updates page, and Chinese Agents page.
+- Recorded remaining model-loading warning.
+- Deferred cosmetic changes to Version 2.
+- Full multi-locale check has known secondary-language
+  fallback coverage limitations.

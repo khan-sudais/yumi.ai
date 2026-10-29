@@ -188,8 +188,8 @@ export function renderAppSidebarBrand(
     <div class="yumi-sidebar-product">
       <img class="yumi-sidebar-product__logo" src="/yumi-mark.svg" alt="" width="28" height="28" />
       <div class="yumi-sidebar-product__copy">
-        <strong>YUMI AI</strong>
-        <span>WORKSPACE</span>
+        <strong>${t("yumi.productName")}</strong>
+        <span>${t("yumi.sidebar.workspace")}</span>
       </div>
     </div>
     <div class="sidebar-brand">

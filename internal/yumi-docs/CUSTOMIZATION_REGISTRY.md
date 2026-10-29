@@ -66,3 +66,32 @@ This file tracks **fork-specific edits that must survive upstream OpenClaw merge
   Neutral avatar path example.
 
 - Technical CLI and configuration identifiers remain unchanged.
+
+## Phase 12 - Localization Customizations
+
+Purpose: Present YUMI AI in English and Simplified Chinese
+without changing OpenClaw backend compatibility.
+
+Modified Control UI files:
+
+- ui/src/i18n/locales/en.ts
+- ui/src/i18n/locales/en-model-setup.ts
+- ui/src/i18n/.i18n/zh-CN.tm.jsonl
+- ui/src/i18n/.i18n/zh-CN.meta.json
+- ui/src/i18n/.i18n/catalog-fallbacks.json
+- ui/src/components/app-sidebar-render.ts
+- ui/src/pages/chat/components/chat-welcome.ts
+- ui/src/pages/config/updates-page.ts
+
+Upstream merge notes:
+
+- Preserve translation key namespace yumi.*
+- Maintain placeholder compatibility.
+- Respect the existing generated locale catalog pipeline.
+- Recheck translation hashes when English text changes.
+- Preserve existing language detection and preferences.
+- Do not rename OpenClaw internal component or RPC names.
+- Recheck raw-copy baseline when adding literal UI copy.
+- Test the scoped zh-CN catalog and production UI build.
+- Keep known secondary-language fallbacks documented.
+- Review model-loading warning independently.

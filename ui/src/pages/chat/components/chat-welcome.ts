@@ -180,7 +180,7 @@ function renderWelcomeHero(props: ChatWelcomeProps) {
     ${t("chat.welcome.hintAfterShortcut")}`;
   return html`
     <div class="agent-chat__welcome-identity">
-      <span class="agent-chat__welcome-avatar" role="img" aria-label="YUMI AI">
+      <span class="agent-chat__welcome-avatar" role="img" aria-label=${t("yumi.productName")}>
         <img
           src=${inferControlUiPublicAssetPath("yumi-mark.svg")}
           alt=""
@@ -190,9 +190,9 @@ function renderWelcomeHero(props: ChatWelcomeProps) {
         />
       </span>
       <div class="agent-chat__welcome-identity-copy">
-        <p class="agent-chat__hint">YOUR PERSONAL AI WORKSPACE</p>
-        <h2>Welcome to YUMI AI</h2>
-        <p class="agent-chat__hint">You are chatting with ${name}</p>
+        <p class="agent-chat__hint">${t("yumi.welcome.tagline")}</p>
+        <h2>${t("yumi.welcome.title")}</h2>
+        <p class="agent-chat__hint">${t("yumi.welcome.chattingWith", { name })}</p>
         <p class="agent-chat__hint">${hint}</p>
       </div>
     </div>

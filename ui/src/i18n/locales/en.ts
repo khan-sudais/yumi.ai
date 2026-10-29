@@ -580,6 +580,29 @@ export const en: TranslationMap & {
     dismissForever: "Dismiss and don't show again",
     dismissFailed: "Invitation dismissed, but your preference couldn't be saved.",
   },
+
+  yumi: {
+    productName: "YUMI AI",
+    sidebar: {
+      workspace: "WORKSPACE",
+    },
+    welcome: {
+      tagline: "YOUR PERSONAL AI WORKSPACE",
+      title: "Welcome to YUMI AI",
+      chattingWith: "You are chatting with {name}",
+    },
+    updates: {
+      title: "YUMI AI Updates",
+      tagline: "Your AI. Your Workflow. Your Control.",
+      managedTitle: "Updates managed by YUMI AI",
+      releaseNotice:
+        "YUMI AI uses its own development and release process. Updates from the original OpenClaw release channels are not available through this screen.",
+      disabledNotice:
+        "In-app updates are disabled in this development build. Future YUMI releases will use our own approved update infrastructure.",
+      gatewayVersion: "Gateway version:",
+      frontendCommit: "Frontend commit:",
+    },
+  },
   updates: {
     adminRequired: "Administrator access is required to change update settings or start an update.",
     campaign: {
@@ -1877,7 +1900,7 @@ export const en: TranslationMap & {
     commandHint: "Try /models or /help.",
     heading: "Connect a verified AI model",
     intro:
-      "OpenClaw discovers AI access on this Gateway. Choose a provider to begin; nothing is selected, tested, installed, or saved automatically.",
+      "YUMI AI discovers AI access on this Gateway. Choose a provider to begin; nothing is selected, tested, installed, or saved automatically.",
     required: {
       title: "No AI provider configured",
       body: "Connect a provider and choose a model to send messages.",
@@ -1896,7 +1919,7 @@ export const en: TranslationMap & {
     verify: {},
     access: {
       adminRequired: "Model setup requires operator.admin access.",
-      gatewayTooOld: "The Gateway is running an older OpenClaw version",
+      gatewayTooOld: "The Gateway is running an older YUMI AI version",
     },
     candidates: {
       title: "Found on this Gateway",
@@ -1952,7 +1975,7 @@ export const en: TranslationMap & {
       accessValueFor: "{provider} API key or token",
       accessValuePlaceholder: "Paste an API key or token",
       connectAndVerify: "Connect & verify",
-      verifyHint: "OpenClaw verifies a real model reply before marking the connection ready.",
+      verifyHint: "YUMI AI verifies a real model reply before marking the connection ready.",
       required: "Choose a provider and enter an API key or token.",
     },
     success: {},
