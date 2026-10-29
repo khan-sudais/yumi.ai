@@ -186,3 +186,62 @@ startup reliability, and regression tests.
 Design the minimum reliable YUMI customer onboarding
 and installation workflow without breaking OpenClaw
 backend compatibility.
+
+
+## Phase 14 - Windows Startup Fallback Verified
+
+Date: 2026-10-29
+
+### Confirmed Findings
+
+- YUMI uses its own profile and configuration directory.
+- Gateway port is configured as 18790.
+- The Windows Gateway installation command completed
+  with a success message in its local output log.
+- Windows Scheduled Task named "OpenClaw Gateway"
+  remains registered and was not replaced.
+- No "YUMI AI Gateway" scheduled task was found.
+- Windows Startup folder contains "YUMI AI Gateway.vbs".
+- Isolated YUMI state contains "gateway.cmd".
+- The generated command script references the Gateway,
+  YUMI identity, Node.js and port 18790.
+- The dashboard returned HTTP 200 during verification.
+- No source code changes were required.
+
+### Installation Architecture
+
+The installation appears to have used OpenClaw's
+existing Windows Startup-folder fallback.
+
+This should be preserved for development while
+customer packaging and lifecycle management are designed.
+
+Startup-folder execution depends on Windows user sign-in.
+It is not equivalent to a pre-login Windows service.
+
+### Outstanding Version 1 Tests
+
+- Startup automatically after Windows user sign-in.
+- Confirm the launcher starts the intended YUMI runtime.
+- Confirm no collision with original OpenClaw.
+- Gateway recovery after unexpected process exit.
+- Safe stopping and restarting.
+- Safe uninstallation without affecting OpenClaw.
+- Clean-machine installation and first-run onboarding.
+- Runtime dependency packaging and upgrade/rollback.
+- Security, credentials and distribution audit.
+
+### Safety Requirements
+
+- Do not remove or replace the original OpenClaw task.
+- Do not rename core OpenClaw protocols or packages.
+- Keep customer credentials outside release packages.
+- Keep YUMI state and service identity isolated.
+- Do not claim customer installer readiness yet.
+
+### Next Development Priority
+
+Design a Windows customer installation workflow using
+the existing OpenClaw runtime and installation mechanisms.
+Add only the YUMI-specific packaging and onboarding
+components required for a reliable Version 1 release.
