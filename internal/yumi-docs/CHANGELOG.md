@@ -101,3 +101,20 @@ Pending:
 - Configure and test an AI model provider.
 - Improve model onboarding and remaining inherited branding.
 - Complete update security review and release packaging.
+
+
+## Phase 11 - Default Workspace Branding
+
+- Added YUMI platform identity to the default AGENTS.md template.
+- Preserved customizable agent names and model providers.
+- Preserved accurate OpenClaw attribution when relevant.
+- Existing customer workspaces are not overwritten automatically.
+- Fresh-install template propagation still requires testing.
+
+## Phase 11 - First-Run YUMI Branding
+
+- Updated BOOTSTRAP.md user-facing introduction to YUMI AI.
+- Updated first-run setup wording while preserving behavior.
+- Changed the IDENTITY.md example avatar to a neutral filename.
+- Preserved existing OpenClaw technical commands and configuration keys.
+- Fresh-install workspace creation still requires an isolated test.

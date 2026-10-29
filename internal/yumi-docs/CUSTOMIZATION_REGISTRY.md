@@ -47,3 +47,22 @@ This file tracks **fork-specific edits that must survive upstream OpenClaw merge
 - Runtime configuration:
   gateway.controlUi.root points to dist/control-ui.
   This is a local YUMI configuration setting, not a committed secret.
+
+## Default Agent Workspace Template
+
+- docs/reference/templates/AGENTS.md
+  Defines default YUMI application identity instructions.
+  Maintains separation between platform, agent, and model provider.
+
+- Existing user workspace AGENTS.md files remain untouched.
+- Fresh workspace creation must be regression-tested before release.
+
+## Phase 11 - First-Run YUMI Branding
+
+- docs/reference/templates/BOOTSTRAP.md
+  YUMI-branded first-run guidance.
+
+- docs/reference/templates/IDENTITY.md
+  Neutral avatar path example.
+
+- Technical CLI and configuration identifiers remain unchanged.
