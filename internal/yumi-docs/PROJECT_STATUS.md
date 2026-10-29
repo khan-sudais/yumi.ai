@@ -236,3 +236,53 @@ investigate the model-loading warning and begin the
 minimum reliable customer onboarding workflow.
 
 This section supersedes earlier interim next-step notes.
+
+## Phase 13 - Live Model Verification
+
+Date: 2026-10-29
+
+### Verified
+
+- Local YUMI Gateway responded successfully over HTTP.
+- Gateway models.list request completed successfully.
+- Live model catalog reported 267 discovered models.
+- Provider volcengine reported ready.
+- Provider volcengine-plan reported ready.
+- Provider acp-copilot reported unavailable.
+- No providers remained pending.
+- Existing Ark Coding Plan model completed a real chat test.
+- Chat response matched the requested text in 9 seconds.
+- No source code or provider configuration changes were required.
+
+### Known Issues and Limitations
+
+- Model catalog reported refreshFailed=true.
+- The unavailable acp-copilot provider is a likely contributor.
+- Exact failure details have not been fully investigated.
+- Model switching and new provider onboarding are not yet tested.
+- Long-term Gateway stability remains unverified.
+- Local process and listener checks previously gave
+  inconsistent results and need follow-up.
+- Possible visible SVG text artifacts need confirmation.
+
+### Version 1 Decision
+
+Preserve OpenClaw model discovery and authentication.
+Do not globally suppress refresh errors.
+Do not remove providers or overwrite credentials.
+Keep the issue visible in internal release tracking.
+Prioritize customer onboarding, installation, security,
+startup reliability, and regression tests.
+
+### Version 2 Backlog
+
+- Further cosmetic interface refinements
+- Improved presentation of optional-provider failures
+- Additional language coverage
+- Advanced model management UX
+
+### Next Phase
+
+Design the minimum reliable YUMI customer onboarding
+and installation workflow without breaking OpenClaw
+backend compatibility.
