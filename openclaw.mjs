@@ -428,6 +428,10 @@ function tryOutputLauncherVersion(argv) {
     const version = resolveLauncherVersion();
     const commit = resolveLauncherCommit();
     const productName = process.env.YUMI_CLI === "1" ? "YUMI AI" : "OpenClaw";
+    if (process.env.YUMI_CLI === "1" && process.env.YUMI_VERSION) {
+      process.stdout.write(`${productName} ${process.env.YUMI_VERSION} (engine ${version})\n`);
+      return true;
+    }
     process.stdout.write(
       commit ? `${productName} ${version} (${commit})\n` : `${productName} ${version}\n`,
     );

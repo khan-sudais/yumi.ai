@@ -11,6 +11,9 @@ export function formatCliCommand(
   command: string,
   env: Record<string, string | undefined> = process.env,
 ): string {
+  if ((env.YUMI_CLI ?? process.env.YUMI_CLI) === "1") {
+    return command.replace(CLI_PREFIX_RE, (match) => match.replace(/openclaw$/, "yumi"));
+  }
   const rawContainer = env.OPENCLAW_CONTAINER_HINT?.trim();
   const container = rawContainer && CONTAINER_HINT_RE.test(rawContainer) ? rawContainer : undefined;
   const profile = normalizeProfileName(env.OPENCLAW_PROFILE);

@@ -268,7 +268,7 @@ const enSettings = {
     setup: "Provider setup",
     setupProvider: "Configure provider",
     setupHint:
-      "Configure a provider for OpenClaw web search. External harnesses may also supply their own search tools.",
+      "Configure a provider for YUMI AI web search. External harnesses may also supply their own search tools.",
     configured: "Configured",
     pluginUnavailable: "Enable plugin to use",
     pluginMissing: "Install plugin to use",

@@ -1,0 +1,3 @@
+#!/bin/sh
+# YUMI AI: inside YUMI, this command always runs this YUMI installation.
+exec "${YUMI_NODE:-node}" "$(dirname "$0")/../yumi.mjs" "$@"

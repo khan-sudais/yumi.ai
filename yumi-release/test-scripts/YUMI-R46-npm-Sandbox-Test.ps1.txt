@@ -1,0 +1,240 @@
+& {
+$ErrorActionPreference = 'Stop'
+$Rel = 'D:\Downloads\YUMI-AI-Release\release-candidates'
+$Pkg = Join-Path $Rel 'YUMI-AI-1.0.0-NPM-RELEASE\yumi-ai-1.0.0.tgz'
+$Node = 'C:\Users\sudai\Tools\node-v24.22.1-win-x64'
+$Registry = 'https://registry.npmjs.org/'
+$Run = Join-Path $Rel ('YUMI-AI-1.0.0-R46-NPM-SANDBOX-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+Write-Host "== R46. Customer test: clean Windows Sandbox installs YUMI AI straight from npm =="
+
+Write-Host "-- 1. Preflight"
+if (-not (Test-Path $Pkg)) { throw "npm release copy not found: $Pkg" }
+if (-not (Test-Path (Join-Path $Node 'node.exe'))) { throw "Node not found: $Node" }
+if (-not (Get-Command WindowsSandbox.exe -ErrorAction SilentlyContinue)) { throw "Windows Sandbox is not available" }
+if (Get-Process -Name WindowsSandbox, WindowsSandboxClient, WindowsSandboxRemoteSession -ErrorAction SilentlyContinue) { throw "A Windows Sandbox window is already open. Close it and run again." }
+$h512 = [Security.Cryptography.SHA512]::Create()
+$fs = [IO.File]::OpenRead($Pkg)
+try { $localInt = 'sha512-' + [Convert]::ToBase64String($h512.ComputeHash($fs)) } finally { $fs.Dispose() }
+Write-Host "[OK] release copy found (its fingerprint is compared with what npm serves)"
+
+Write-Host "-- 2. Wait until npm has finished processing yumi-ai@1.0.0 (checks every 30 s, up to 60 min)"
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
+$ready = $false
+$start = Get-Date
+$lastNote = ''
+$n = 0
+while (-not $ready) {
+  $n++
+  $latest = ''
+  $remoteInt = ''
+  try {
+    $p = Invoke-RestMethod -Uri ('https://registry.npmjs.org/yumi-ai?nocache=' + [DateTime]::UtcNow.Ticks) -Headers @{ 'Cache-Control' = 'no-cache' } -TimeoutSec 60
+    $latest = [string]$p.'dist-tags'.latest
+    $v1 = $p.versions.'1.0.0'
+    if ($null -ne $v1) { $remoteInt = [string]$v1.dist.integrity }
+  } catch { $latest = 'not reachable: ' + $_.Exception.Message }
+  if ($remoteInt -ne '' -and $remoteInt -ne $localInt) { throw 'npm serves a yumi-ai@1.0.0 that is NOT the release copy - stop and tell Claude' }
+  $ready = ($remoteInt -eq $localInt -and $latest -eq '1.0.0')
+  if (-not $ready) {
+    $note = ('npm latest = ' + $latest + '; 1.0.0 visible = ' + ($remoteInt -ne ''))
+    if ($note -ne $lastNote -or $n % 10 -eq 1) { Write-Host ('   ' + (Get-Date -Format 'HH:mm') + '  still processing (' + $note + ')') }
+    $lastNote = $note
+    if (((Get-Date) - $start).TotalMinutes -gt 60) { throw 'npm is still processing after 60 minutes - nothing was started; tell Claude' }
+    Start-Sleep -Seconds 30
+  }
+}
+Write-Host "[OK] npm serves yumi-ai@1.0.0 as latest, byte-for-byte the release copy"
+
+if (Test-Path $Run) { throw "refusing: $Run exists" }
+New-Item -ItemType Directory -Path (Join-Path $Run 'input'), (Join-Path $Run 'results') | Out-Null
+[IO.File]::WriteAllText((Join-Path $Run 'input\registry.txt'), $Registry, $utf8)
+Write-Host "[OK] run folder $Run (the Sandbox gets NO package file and NO npm cache - it downloads like a customer)"
+
+Write-Host "-- 3. TEST licence key (hidden; used once inside the Sandbox, then deleted)"
+$sec = Read-Host -AsSecureString 'Paste the TEST licence key and press Enter'
+$ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
+try { $key = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+if ([string]::IsNullOrWhiteSpace($key)) { throw 'no key entered' }
+$keyFile = Join-Path $Run 'results\key.txt'
+[IO.File]::WriteAllText($keyFile, $key.Trim(), $utf8)
+$key = $null
+
+$sandboxScript = @'
+$ErrorActionPreference = 'Continue'
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+$R = 'C:\yumi\results'
+$I = 'C:\yumi\input'
+$log = Join-Path $R 'report.log'
+function Log([string]$m) { Add-Content -LiteralPath $log -Value $m -Encoding UTF8 }
+function Res([string]$name, [bool]$ok, [string]$detail) {
+  $s = 'FAIL'
+  if ($ok) { $s = 'PASS' }
+  if ($detail) { Log ('RESULT ' + $s + ' ' + $name + ' - ' + $detail) } else { Log ('RESULT ' + $s + ' ' + $name) }
+}
+function Hide([string]$t) { return ($t -replace 'YUMI-[0-9A-Z]{5}(-[0-9A-Z]{5}){3}', 'YUMI-<hidden>') }
+function FirstLine([string]$t) { $x = ($t -split "`r?`n" | Where-Object { $_.Trim() -ne '' } | Select-Object -First 1); return [string]$x }
+function Yumi { $o = & "$env:APPDATA\npm\yumi.cmd" @args 2>&1 | Out-String; return $o }
+function JsonOf([string]$t) {
+  $m = [regex]::Match($t, '(?s)\{.*\}')
+  if (-not $m.Success) { return $null }
+  try { return ($m.Value | ConvertFrom-Json) } catch { return $null }
+}
+function WaitFor([string]$name, [string]$text) {
+  Log ('WAIT:' + $name + ' ' + $text)
+  $flag = Join-Path $R ('go-' + $name + '.flag')
+  $end = (Get-Date).AddMinutes(20)
+  while (-not (Test-Path $flag)) {
+    if ((Get-Date) -gt $end) { return $false }
+    Start-Sleep -Seconds 2
+  }
+  return $true
+}
+if (Test-Path (Join-Path $R 'running.lock')) { exit }
+New-Item -ItemType File -Path (Join-Path $R 'running.lock') | Out-Null
+$gw = $null
+try {
+  Log ('== R46 sandbox start ' + (Get-Date -Format s) + ' ==')
+  New-Item -ItemType Directory -Force -Path "$env:APPDATA\npm" | Out-Null
+  $env:Path = "C:\yumi\node;$env:APPDATA\npm;" + $env:Path
+  $reg = (Get-Content -LiteralPath "$I\registry.txt" -Raw).Trim()
+  Log ('step: npm install -g yumi-ai  (from ' + $reg + ', empty npm cache, like a new customer; several minutes)...')
+  $t0 = Get-Date
+  $o = & 'C:\yumi\node\npm.cmd' install -g yumi-ai --prefix "$env:APPDATA\npm" --registry $reg --no-audit --no-fund 2>&1 | Out-String
+  $secs = [int]((Get-Date) - $t0).TotalSeconds
+  $installed = Test-Path "$env:APPDATA\npm\yumi.cmd"
+  $iv = ''
+  try { $iv = [string]((Get-Content -LiteralPath "$env:APPDATA\npm\node_modules\yumi-ai\package.json" -Raw | ConvertFrom-Json).version) } catch {}
+  Res '1 npm install -g yumi-ai from npm (clean PC, no cache)' ($installed -and $iv -eq '1.0.0') ('yumi-ai@' + $iv + ', ' + [string]$secs + ' s')
+  if (-not $installed) { Log $o.Substring([Math]::Max(0, $o.Length - 1500)); throw 'install failed' }
+
+  $v = Yumi --version
+  Res '2 version' ($v -match 'YUMI AI 1\.0\.0') (FirstLine $v)
+  $l = Yumi licence
+  Res '3 fresh install says Activate YUMI AI' ($l -match 'Activate YUMI AI')
+
+  $keyFile = Join-Path $R 'key.txt'
+  $key = ''
+  if (Test-Path $keyFile) { $key = (Get-Content -LiteralPath $keyFile -Raw).Trim(); Remove-Item -LiteralPath $keyFile -Force }
+  $a = Yumi activate $key
+  $key = $null
+  $activated = ($a -match 'YUMI AI is active' -or $a -match 'plan ends soon')
+  Res '4 yumi activate on the real licence server (built-in k1/k2)' $activated (Hide (FirstLine $a))
+  if (-not $activated) { Log (Hide $a) }
+  Log (Hide (Yumi licence))
+
+  $tok = -join ((1..32) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
+  $mjs = "$env:APPDATA\npm\node_modules\yumi-ai\yumi.mjs"
+  $gw = Start-Process -FilePath 'C:\yumi\node\node.exe' -ArgumentList @($mjs, 'gateway', 'run', '--port', '18790', '--allow-unconfigured', '--auth', 'token', '--token', $tok) -RedirectStandardOutput 'C:\yumi-gw.out' -RedirectStandardError 'C:\yumi-gw.err' -WindowStyle Hidden -PassThru
+  $st = $null
+  for ($i = 0; $i -lt 90 -and $null -eq $st; $i++) {
+    Start-Sleep -Seconds 2
+    $st = JsonOf (Yumi gateway call yumi.licence.status --url ws://127.0.0.1:18790 --token $tok --json)
+    if ($null -ne $st -and $null -eq $st.allowed) { $st = $null }
+  }
+  $title = 'no answer'
+  if ($null -ne $st) { $title = [string]$st.title }
+  Res '5 gateway runs; dashboard licence status = active' ($null -ne $st -and $st.allowed -eq $true) $title
+  $gl = ((Get-Content 'C:\yumi-gw.out', 'C:\yumi-gw.err' -ErrorAction SilentlyContinue) -join "`n")
+  Res '6 gateway log shows the licence line' ($gl -match 'YUMI AI licence')
+  try {
+    Start-Process 'msedge.exe' ('http://127.0.0.1:18790/#token=' + $tok) -ErrorAction Stop
+    Log 'INFO dashboard opened in the Sandbox Edge window (no lock screen while active)'
+  } catch { Log ('INFO open this in the Sandbox browser: http://127.0.0.1:18790/#token=' + $tok) }
+
+  if (WaitFor 'suspend' 'In YOUR admin panel: open the TEST licence -> On / off -> Suspended, reason Payment overdue -> Apply.') {
+    $c = JsonOf (Yumi gateway call yumi.licence.check --url ws://127.0.0.1:18790 --token $tok --json)
+    $msg = 'no answer'
+    if ($null -ne $c) { $msg = [string]$c.message }
+    Res '7 admin suspends -> YUMI locked with your reason' ($null -ne $c -and $c.code -eq 'suspended') $msg
+    Log 'LOOK:lock Look at the Sandbox Edge window: the lock screen with your reason should show (click Check again if it is not there yet).'
+    Start-Sleep -Seconds 3
+  } else { Res '7 admin suspends' $false 'timed out waiting' }
+
+  if (WaitFor 'allow' 'In YOUR admin panel: On / off -> On (active) -> Apply.') {
+    $c2 = JsonOf (Yumi gateway call yumi.licence.check --url ws://127.0.0.1:18790 --token $tok --json)
+    $t2 = 'no answer'
+    if ($null -ne $c2) { $t2 = [string]$c2.title }
+    Res '8 admin turns it on -> YUMI works again' ($null -ne $c2 -and $c2.allowed -eq $true) $t2
+    Log 'LOOK:unlock Look at the Sandbox Edge window: click Check again -> the lock screen should disappear.'
+    Start-Sleep -Seconds 3
+  } else { Res '8 admin turns it on' $false 'timed out waiting' }
+
+  $d = Yumi licence deactivate --yes
+  Res '9 deactivate frees the seat' ($d -match 'seat is free') (FirstLine $d)
+} catch {
+  Log ('ERROR ' + $_.Exception.Message)
+} finally {
+  if ($null -ne $gw) { try { Stop-Process -Id $gw.Id -Force -ErrorAction SilentlyContinue } catch {} }
+  $u = & 'C:\yumi\node\npm.cmd' uninstall -g --prefix "$env:APPDATA\npm" yumi-ai 2>&1 | Out-String
+  Res '10 npm uninstall' (-not (Test-Path "$env:APPDATA\npm\yumi.cmd"))
+  if (Test-Path (Join-Path $R 'key.txt')) { Remove-Item -LiteralPath (Join-Path $R 'key.txt') -Force }
+  Log ('== R46 sandbox end ' + (Get-Date -Format s) + ' ==')
+  New-Item -ItemType File -Path (Join-Path $R 'done.flag') -Force | Out-Null
+  Remove-Item -LiteralPath (Join-Path $R 'running.lock') -Force -ErrorAction SilentlyContinue
+}
+'@
+[IO.File]::WriteAllText((Join-Path $Run 'input\sandbox-test.ps1'), $sandboxScript, $utf8)
+
+$wsb = @"
+<Configuration>
+  <Networking>Enable</Networking>
+  <MappedFolders>
+    <MappedFolder><HostFolder>$Node</HostFolder><SandboxFolder>C:\yumi\node</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>$Run\input</HostFolder><SandboxFolder>C:\yumi\input</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>$Run\results</HostFolder><SandboxFolder>C:\yumi\results</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder>
+  </MappedFolders>
+  <LogonCommand><Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\yumi\input\sandbox-test.ps1</Command></LogonCommand>
+</Configuration>
+"@
+$wsbFile = Join-Path $Run 'R46.wsb'
+[IO.File]::WriteAllText($wsbFile, $wsb, $utf8)
+
+Write-Host "-- 4. Starting Windows Sandbox (do NOT start anything inside it; the test runs by itself)"
+Start-Process $wsbFile
+$report = Join-Path $Run 'results\report.log'
+$done = Join-Path $Run 'results\done.flag'
+$seen = 0
+$hostChecks = @()
+$deadline = (Get-Date).AddMinutes(60)
+try {
+  while ($true) {
+    if (Test-Path $report) {
+      $lines = @(Get-Content -LiteralPath $report -Encoding UTF8)
+      while ($seen -lt $lines.Count) {
+        $line = $lines[$seen]
+        $seen++
+        Write-Host ("sandbox> " + $line)
+        if ($line.StartsWith('WAIT:')) {
+          $name = ($line.Substring(5) -split ' ', 2)[0]
+          $text = ($line.Substring(5) -split ' ', 2)[1]
+          Write-Host ""
+          Write-Host (">>> " + $text) -ForegroundColor Yellow
+          [void](Read-Host '    Press Enter here AFTER you clicked Apply')
+          New-Item -ItemType File -Path (Join-Path $Run ('results\go-' + $name + '.flag')) -Force | Out-Null
+        }
+        if ($line.StartsWith('LOOK:')) {
+          $what = ($line.Substring(5) -split ' ', 2)[0]
+          $ans = Read-Host '    Did you see it in the Sandbox window? (y/n)'
+          $hostChecks += ('RESULT ' + $(if ($ans -match '^[yY]') { 'PASS' } else { 'FAIL' }) + ' host-eye ' + $what + ' (seen by you)')
+        }
+      }
+    }
+    if (Test-Path $done) { break }
+    if ((Get-Date) -gt $deadline) { Write-Host '[STOP] timed out after 60 minutes'; break }
+    Start-Sleep -Seconds 2
+  }
+} finally {
+  if (Test-Path $keyFile) { Remove-Item -LiteralPath $keyFile -Force }
+}
+$all = @()
+if (Test-Path $report) { $all += @(Get-Content -LiteralPath $report -Encoding UTF8 | Where-Object { $_ -like 'RESULT *' }) }
+$all += $hostChecks
+$pass = @($all | Where-Object { $_ -like 'RESULT PASS*' }).Count
+Write-Host ""
+Write-Host "=================== R46 REPORT ==================="
+$all | ForEach-Object { Write-Host $_ }
+Write-Host ("=== R46 RESULT: {0}/{1} PASS === (you can close the Sandbox window now; it deletes itself)" -f $pass, $all.Count)
+Write-Host ("Evidence: " + $Run)
+Write-Host "Copy everything from '== R46' down and paste it to Claude."
+}

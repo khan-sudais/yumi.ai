@@ -56,6 +56,7 @@ import {
   isProviderJsonContentType,
   prepareOpenAISdkSseResponse,
 } from "./provider-transport-sse.js";
+import { yumiLicenceAssertModelCall } from "../yumi/licence/gates.js";
 
 const DEFAULT_MAX_SDK_RETRY_WAIT_SECONDS = 60;
 const SLOW_MODEL_FETCH_MS = 1_000;
@@ -391,6 +392,8 @@ export function buildGuardedModelFetch(
   const dispatcherPolicy = buildProviderRequestDispatcherPolicy(requestConfig);
   const requestTimeoutMs = resolveModelRequestTimeoutMs(model, timeoutMs);
   return async (input, init) => {
+    // YUMI AI licence: refuse model requests while the licence is not active.
+    yumiLicenceAssertModelCall();
     let localServiceLease: ProviderLocalServiceLease | undefined;
     const request = input instanceof Request ? new Request(input, init) : undefined;
     const rawUrl =

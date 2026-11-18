@@ -1,4 +1,5 @@
 import { resolveBlockMessage } from "../../plugins/hook-decision-types.js";
+import { yumiLicenceAgentRunBlock } from "../../yumi/licence/gates.js";
 import type { getGlobalHookRunner } from "../../plugins/hook-runner-global.js";
 import type {
   PluginHookAgentContext,
@@ -16,6 +17,11 @@ export async function runBeforeAgentRunGate(
   event: PluginHookBeforeAgentRunEvent,
   context: PluginHookAgentContext,
 ): Promise<AgentRunBlock | undefined> {
+  // YUMI AI licence: no agent run while the licence is not active (or the feature is not in the plan).
+  const yumiBlock = yumiLicenceAgentRunBlock(context);
+  if (yumiBlock) {
+    return yumiBlock;
+  }
   if (!runner?.hasHooks("before_agent_run")) {
     return undefined;
   }

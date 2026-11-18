@@ -17,7 +17,8 @@ import { getCoreCliCommandsWithSubcommands } from "./core-command-descriptors.js
 import { formatCliParseErrorOutput } from "./error-output.js";
 import { getSubCliCommandsWithSubcommands } from "./subcli-descriptors.js";
 
-const CLI_NAME_PATTERN = escapeRegExp(CLI_NAME);
+const SHOWN_CLI_NAME = process.env.YUMI_CLI === "1" ? "yumi" : CLI_NAME;
+const CLI_NAME_PATTERN = escapeRegExp(SHOWN_CLI_NAME);
 const ROOT_COMMANDS_WITH_SUBCOMMANDS = new Set([
   ...getCoreCliCommandsWithSubcommands(),
   ...getSubCliCommandsWithSubcommands(),
@@ -75,7 +76,7 @@ export function configureProgramHelp(
   ]);
 
   program
-    .name(CLI_NAME)
+    .name(SHOWN_CLI_NAME)
     .description("")
     .version(ctx.programVersion)
     .option(

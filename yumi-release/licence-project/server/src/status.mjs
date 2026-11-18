@@ -1,0 +1,89 @@
+// Turns database rows into the signed "licence signal" YUMI receives.
+// This is the ONLY place that decides what a customer's YUMI may do.
+import { PROTOCOL_VERSION, signJws, toUnix } from "./util.mjs";
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const intSetting = (settings, name, dflt) => {
+  const n = Number.parseInt(settings.get(name) ?? "", 10);
+  return Number.isFinite(n) ? n : dflt;
+};
+
+export const FEATURES = ["chat", "channels", "automations", "skills"];
+
+/** Per-plan switches (licences.features JSON). Missing/NULL = on. */
+export function resolveFeatures(raw) {
+  let obj = raw;
+  if (typeof raw === "string") {
+    try {
+      obj = JSON.parse(raw);
+    } catch {
+      obj = null;
+    }
+  }
+  const out = {};
+  for (const f of FEATURES) out[f] = !(obj && typeof obj === "object" && obj[f] === false);
+  return out;
+}
+
+export function computeStatus({ licence, device, rank, reasons, now }) {
+  const text = (code, custom) => custom || reasons.get(code)?.message || reasons.get("other")?.message || null;
+
+  if (licence.status === "blocked") {
+    const code = licence.reason_code || "other";
+    return { status: "blocked", reason_code: code, message: text(code, licence.message) };
+  }
+  if (licence.status === "suspended") {
+    const code = licence.reason_code || "suspended_by_admin";
+    return { status: "suspended", reason_code: code, message: text(code, licence.message) };
+  }
+  if (device.status === "removed") {
+    const code = device.reason_code || "device_removed";
+    return { status: "device_removed", reason_code: code, message: text(code, device.message) };
+  }
+  if (device.status === "deactivated") {
+    return {
+      status: "device_removed",
+      reason_code: "device_removed",
+      message: "YUMI AI was deactivated on this computer. Enter your licence key to activate it again.",
+    };
+  }
+  if (rank > licence.devices_allowed) {
+    return { status: "suspended", reason_code: "device_limit", message: text("device_limit", null) };
+  }
+  if (licence.paid_until && new Date(licence.paid_until).getTime() <= now) {
+    return { status: "expired", reason_code: "plan_ended", message: text("plan_ended", null) };
+  }
+  return { status: "active", reason_code: null, message: null };
+}
+
+export function buildSignal({ licence, device, rank, reasons, settings, now, seq, nonce, issuer }) {
+  const st = computeStatus({ licence, device, rank, reasons, now });
+  const nowS = Math.floor(now / 1000);
+  return {
+    v: PROTOCOL_VERSION,
+    typ: "yumi-licence",
+    iss: issuer,
+    lic: licence.public_id,
+    dev: device.public_id,
+    dfp: device.key_fp,
+    status: st.status,
+    reason_code: st.reason_code,
+    message: st.message,
+    support: settings.get("support_contact") || null,
+    plan: licence.plan_name,
+    devices_allowed: licence.devices_allowed,
+    paid_until: toUnix(licence.paid_until),
+    offline_until: nowS + clamp(licence.offline_grace_hours, 1, 8760) * 3600,
+    check_every: clamp(licence.check_every_minutes, 5, 1440) * 60,
+    check_every_locked: clamp(intSetting(settings, "locked_check_minutes", 5), 1, 60) * 60,
+    warn_days: clamp(intSetting(settings, "warn_days", 7), 0, 60),
+    features: resolveFeatures(licence.features),
+    seq,
+    nonce,
+    iat: nowS,
+  };
+}
+
+export function signSignal(payload, signer) {
+  return signJws(payload, signer.privateKey, signer.kid);
+}

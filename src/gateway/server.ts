@@ -41,6 +41,8 @@ export async function startGatewayServer(
     const { captureGatewayStateOwner } = await import("../infra/gateway-state-owner.js");
     const { createSubsystemLogger } = await import("../logging/subsystem.js");
     const log = createSubsystemLogger("gateway");
+    const { startYumiLicence } = await import("../yumi/licence/gates.js");
+    startYumiLicence(log);
     const databasePath = resolveOpenClawStateSqlitePath();
     gatewayStateOwner?.assertDatabaseAccess(databasePath);
     const signal = captureGatewayStateOwner(databasePath)?.signal;

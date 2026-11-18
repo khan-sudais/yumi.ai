@@ -217,10 +217,10 @@ export function formatCliFailureLines(options: FormatCliFailureOptions): string[
     const error = options.error;
     return [
       error.kind === "timeout"
-        ? "OpenClaw took too long to respond."
+        ? `${process.env.YUMI_CLI === "1" ? "YUMI AI" : "OpenClaw"} took too long to respond.`
         : error.requestDispatched
-          ? "Lost the connection to OpenClaw."
-          : "Couldn't connect to OpenClaw.",
+          ? `Lost the connection to ${process.env.YUMI_CLI === "1" ? "YUMI AI" : "OpenClaw"}.`
+          : `Couldn't connect to ${process.env.YUMI_CLI === "1" ? "YUMI AI" : "OpenClaw"}.`,
       ...(error.requestDispatched
         ? ["Your request may have completed. Check its result before trying again."]
         : []),

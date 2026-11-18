@@ -122,23 +122,23 @@ describe("formatDocumentTitle", () => {
     );
   });
   it("does not duplicate a context ending in the brand", () => {
-    expect(formatDocumentTitle({ context: "Ask OpenClaw" })).toBe("Ask OpenClaw");
-    expect(formatDocumentTitle({ context: "OpenClaw" })).toBe("OpenClaw");
+    expect(formatDocumentTitle({ context: "Ask YUMI AI" })).toBe("Ask YUMI AI");
+    expect(formatDocumentTitle({ context: "YUMI AI" })).toBe("YUMI AI");
   });
 
   it("names the disconnected gateway without implying internet loss", () => {
     expect(formatDocumentTitle({ context: "Usage", gatewayDisconnected: true })).toBe(
-      "(Disconnected) Usage — OpenClaw",
+      "(Disconnected) Usage — YUMI AI",
     );
   });
 
   it("shows attention separately from the disconnected state", () => {
     expect(formatDocumentTitle({ context: "Usage", attentionCount: 3 })).toBe(
-      "(3) Usage — OpenClaw",
+      "(3) Usage — YUMI AI",
     );
     expect(
       formatDocumentTitle({ context: "Usage", attentionCount: 3, gatewayDisconnected: true }),
-    ).toBe("(Disconnected) Usage — OpenClaw");
+    ).toBe("(Disconnected) Usage — YUMI AI");
   });
 });
 

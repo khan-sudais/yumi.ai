@@ -52,6 +52,11 @@ const coreEntrySpecs: readonly CommandGroupDescriptorSpec<[ctx: ProgramContext]>
     async (program) => (await import("./register.audit.js")).registerAuditCommand(program),
   ],
   [
+    ["activate", "licence"],
+    async (program) =>
+      (await import("./register.yumi-licence.js")).registerYumiLicenceCommands(program),
+  ],
+  [
     ["doctor", "triage", "dashboard", "reset", "uninstall"],
     async (program, ctx) =>
       (await import("./register.maintenance.js")).registerMaintenanceCommands(program, ctx),

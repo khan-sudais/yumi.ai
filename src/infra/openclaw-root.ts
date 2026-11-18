@@ -82,7 +82,7 @@ function readPackageNameSync(dir: string): string | null {
 async function findPackageRoot(startDir: string, maxDepth = 12): Promise<string | null> {
   for (const current of iterAncestorDirs(startDir, maxDepth)) {
     const name = await readPackageName(current);
-    if (name === "openclaw") {
+    if (name === "openclaw" || name === "yumi-ai") {
       return current;
     }
   }
@@ -92,7 +92,7 @@ async function findPackageRoot(startDir: string, maxDepth = 12): Promise<string 
 function findPackageRootSync(startDir: string, maxDepth = 12): string | null {
   for (const current of iterAncestorDirs(startDir, maxDepth)) {
     const name = readPackageNameSync(current);
-    if (name === "openclaw") {
+    if (name === "openclaw" || name === "yumi-ai") {
       return current;
     }
   }

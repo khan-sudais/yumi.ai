@@ -23,7 +23,7 @@ export function normalizeProfileName(raw?: string | null): string | null {
 }
 
 /** Resolve the canonical home-scoped state root for a validated CLI profile. */
-export function resolveProfileStateDir(
+function resolveProfileStateDirBase(
   profile: string,
   env: NodeJS.ProcessEnv,
   homedir: () => string,
@@ -34,4 +34,15 @@ export function resolveProfileStateDir(
   }
   const suffix = normalizeLowercaseStringOrEmpty(trimmed) === "default" ? "" : `-${trimmed}`;
   return path.join(resolveRequiredHomeDir(env, homedir), `.openclaw${suffix}`);
+}
+
+/** YUMI: the "yumi" profile keeps its data in ~/.yumi (next to the default profile folder). */
+export function resolveProfileStateDir(
+  ...args: Parameters<typeof resolveProfileStateDirBase>
+): ReturnType<typeof resolveProfileStateDirBase> {
+  const dir = resolveProfileStateDirBase(...args);
+  if (typeof dir === "string" && normalizeProfileName(args[0] as string) === "yumi") {
+    return path.join(path.dirname(dir), ".yumi") as ReturnType<typeof resolveProfileStateDirBase>;
+  }
+  return dir;
 }

@@ -370,7 +370,7 @@ export function formatDocumentTitle(options: {
   brandName?: string;
   gatewayDisconnected?: boolean;
 }): string {
-  const brandName = options.brandName ?? "OpenClaw";
+  const brandName = options.brandName ?? "YUMI AI";
   const base = options.context.endsWith(brandName)
     ? options.context
     : `${options.context} — ${brandName}`;

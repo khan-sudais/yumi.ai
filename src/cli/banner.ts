@@ -32,37 +32,44 @@ export function formatCliBannerLine(version: string, options: BannerOptions = {}
   const commit =
     options.commit ?? resolveCommitHash({ env: options.env, moduleUrl: import.meta.url });
   const commitLabel = commit ?? "unknown";
+  const yumiMode = process.env.YUMI_CLI === "1";
+  const shownVersion = yumiMode ? process.env.YUMI_VERSION?.trim() || version : version;
+  const shownDetail = yumiMode ? `engine ${version}` : commitLabel;
+  const dash = yumiMode ? "-" : "—";
   const tagline = stripDecorativeEmojiForTerminal(
     pickTagline({ ...options, mode: parseTaglineMode(options.mode) }),
     options,
   );
   const rich = options.richTty ?? isRich();
   const title = decorativePrefix(
-    "🦞",
+    process.env.YUMI_CLI === "1" ? "✨" : "🦞",
     process.env.YUMI_CLI === "1" ? "YUMI AI" : "OpenClaw",
     options,
   );
-  const prefix = decorativeEmoji("🦞", options);
+  const prefix = decorativeEmoji(process.env.YUMI_CLI === "1" ? "✨" : "🦞", options);
   const indent = prefix ? `${prefix} ` : "";
   const columns = options.columns ?? process.stdout.columns ?? 120;
-  const plainBaseLine = `${title} ${version} (${commitLabel})`;
-  const plainFullLine = tagline ? `${plainBaseLine} — ${tagline}` : plainBaseLine;
+  const plainBaseLine = `${title} ${shownVersion} (${shownDetail})`;
+  const plainFullLine = tagline ? `${plainBaseLine} ${dash} ${tagline}` : plainBaseLine;
   const fitsOnOneLine = visibleWidth(plainFullLine) <= columns;
   const baseLine = rich
-    ? `${theme.heading(title)} ${theme.info(version)} ${theme.muted(`(${commitLabel})`)}`
+    ? `${theme.heading(title)} ${theme.info(shownVersion)} ${theme.muted(`(${shownDetail})`)}`
     : plainBaseLine;
   if (!tagline) {
     return baseLine;
   }
   const taglineText = rich ? theme.accentDim(tagline) : tagline;
   return fitsOnOneLine
-    ? `${baseLine} ${rich ? theme.muted("—") : "—"} ${taglineText}`
+    ? `${baseLine} ${rich ? theme.muted(dash) : dash} ${taglineText}`
     : `${baseLine}\n${" ".repeat(indent.length)}${taglineText}`;
 }
 
 // Rare day-seeded ASCII lobster above the banner: random-tagline mode only,
 // rich terminals only, never in CI (see lobster-art.ts for the odds).
 function resolveLobsterArt(options: BannerOptions): string | null {
+  if (process.env.YUMI_CLI === "1") {
+    return null;
+  }
   const mode = parseTaglineMode(options.mode);
   if (mode === "off" || mode === "default") {
     return null;

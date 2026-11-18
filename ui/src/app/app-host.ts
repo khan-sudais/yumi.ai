@@ -1,4 +1,7 @@
-import type { PropertyValues } from "lit";
+import { html, type PropertyValues } from "lit";
+// YUMI AI licence screen: loaded after start-up so the first page load stays within its size budget.
+let yumiLicenceGateLoad: Promise<unknown> | undefined;
+const loadYumiLicenceGate = () => (yumiLicenceGateLoad ??= import("../components/yumi-licence-gate.ts"));
 import { property, query, state } from "lit/decorators.js";
 import {
   formatDocumentTitle,
@@ -585,7 +588,7 @@ class OpenClawShell
         phase === "reload-required");
     let title = formatDocumentTitle({
       context: primaryContext,
-      brandName: context.theme.branding.brandName,
+      brandName: "YUMI AI",
       attentionCount: phase === "connected" ? context.overlays.snapshot.approvalQueue.length : 0,
       gatewayDisconnected,
     });
@@ -674,7 +677,12 @@ class OpenClawShell
     if (this.workspaceChromeVisible) {
       this.lazyCustomElements.preload(APP_SIDEBAR_ELEMENT);
     }
-    return renderApplicationShell(this);
+    void loadYumiLicenceGate();
+    const yumiGateway = this.context?.gateway.snapshot;
+    return html`${renderApplicationShell(this)}<yumi-licence-gate
+      .client=${yumiGateway?.client ?? null}
+      .connected=${yumiGateway?.phase === "connected"}
+    ></yumi-licence-gate>`;
   }
 }
 if (!customElements.get("openclaw-app")) {

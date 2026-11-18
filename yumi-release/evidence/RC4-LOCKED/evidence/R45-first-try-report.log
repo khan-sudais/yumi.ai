@@ -1,0 +1,27 @@
+﻿== R45 sandbox start 2026-11-18T18:52:14 ==
+step: copying npm cache (a few minutes)...
+step: npm install -g RC4 package...
+RESULT FAIL 1 install RC4 with npm (clean PC) - 72 s
+npm.cmd : npm error code ETARGET
+At C:\yumi\input\sandbox-test.ps1:41 char:8
++   $o = & 'C:\yumi\node\npm.cmd' install -g --prefix "$env:APPDATA\npm ...
++        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm error code ETARGET:String) [] 
+   , RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm error notarget No matching version found for 
+@agentclientprotocol/sdk@1.7.0.
+npm error notarget In most cases you or one of your dependencies are 
+requesting a package version that doesn't exist.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+npm error A complete log of this run can be found in: 
+C:\npmcache\_logs\2026-11-18T10_52_18_680Z-debug-0.log
+
+ERROR install failed
+RESULT PASS 10 npm uninstall
+== R45 sandbox end 2026-11-18T18:53:33 ==

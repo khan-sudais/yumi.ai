@@ -177,7 +177,7 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
       if (!config) {
         continue;
       }
-      const configPath = `${shortenHomePath(config.path)}${config.exists ? "" : " (missing)"}${config.valid ? "" : " (invalid)"}`;
+      const configPath = `${shortenHomePath(config.path)}${config.exists ? "" : " (missing)"}${config.valid === false ? " (invalid)" : ""}`;
       printInfo(`Config (${kind}):`, configPath);
       if (!config.valid && config.issues?.length) {
         const issueLabel =

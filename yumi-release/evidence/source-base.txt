@@ -1,0 +1,53 @@
+upstream OpenClaw commit: ff20c7a5a14f92a12f68cf0ab8c75107c57f820c (2026-11-02) Add YUMI Windows first-run launcher development milestone
+ M openclaw.mjs
+ M packages/terminal-core/src/links.ts
+ M scripts/write-cli-startup-metadata.ts
+ M src/agents/agent-tools.before-tool-call.policy.ts
+ M src/agents/harness/before-agent-run.ts
+ M src/agents/provider-transport-fetch.ts
+ M src/auto-reply/reply/dispatch-from-config.choose-route.ts
+ M src/cli/banner.ts
+ M src/cli/command-format.ts
+ M src/cli/daemon-cli/status.print.ts
+ M src/cli/failure-output.ts
+ M src/cli/help-format.ts
+ M src/cli/profile-utils.ts
+ M src/cli/program/command-registry-core.ts
+ M src/cli/program/core-command-descriptors.ts
+ M src/cli/program/help.ts
+ M src/cli/run-main.ts
+ M src/cli/terminal-interactivity.ts
+ M src/config/paths.ts
+ M src/gateway/methods/core-descriptors.ts
+ M src/gateway/server-methods/core-handlers.ts
+ M src/gateway/server.ts
+ M src/infra/openclaw-root.ts
+ M src/plugins/install-security-scan.runtime.ts
+ M ui/index.html
+ M ui/public/apple-touch-icon.png
+ M ui/public/favicon-32.png
+ M ui/public/favicon.ico
+ M ui/public/yumi-mark.svg
+ M ui/src/app-navigation.test.ts
+ M ui/src/app-navigation.ts
+ M ui/src/app/app-host.ts
+ M ui/src/components/login-gate.ts
+ M ui/src/i18n/locales/en-login.ts
+ M ui/src/i18n/locales/en-model-controls.ts
+ M ui/src/i18n/locales/en-plugin-management.ts
+ M ui/src/i18n/locales/en-settings.ts
+ M ui/src/main.ts
+ M yumi.mjs
+?? src/cli/program/register.yumi-licence.ts
+?? src/gateway/server-methods/yumi-licence.ts
+?? src/yumi/licence/config.ts
+?? src/yumi/licence/decide.ts
+?? src/yumi/licence/gates.ts
+?? src/yumi/licence/index.ts
+?? src/yumi/licence/manager.ts
+?? src/yumi/licence/signal.ts
+?? src/yumi/licence/store.ts
+?? ui/public/yumi-app-icon.png
+?? ui/public/yumi-logo-full.png
+?? ui/src/components/yumi-licence-gate.ts
+?? ui/src/styles/yumi-upstream-links.css

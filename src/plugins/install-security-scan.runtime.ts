@@ -28,6 +28,7 @@ import type {
   InstallPolicyWarningDetails,
   InstallSafetyOverrides,
 } from "./install-security-scan.types.js";
+import { yumiLicenceInstallBlockReason } from "../yumi/licence/gates.js";
 
 type InstallScanLogger = {
   warn?: (message: string) => void;
@@ -519,6 +520,12 @@ async function runBeforeInstallHook(params: {
   skill?: PluginHookBeforeInstallSkill;
   plugin?: PluginHookBeforeInstallPlugin;
 }): Promise<InstallSecurityScanResult | undefined> {
+  // YUMI AI licence: no skill/plugin installs while the licence is not active (or not in the plan).
+  const yumiInstallBlock = yumiLicenceInstallBlockReason();
+  if (yumiInstallBlock) {
+    params.logger.warn?.(`WARNING: ${params.installLabel} blocked: ${yumiInstallBlock}`);
+    return { blocked: { code: "security_scan_blocked", reason: yumiInstallBlock } };
+  }
   const hookRunner = getGlobalHookRunner();
   if (!hookRunner?.hasHooks("before_install")) {
     return undefined;

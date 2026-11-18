@@ -1,0 +1,16 @@
+﻿== R46 sandbox start 2026-11-18T21:42:14 ==
+step: npm install -g yumi-ai  (from https://registry.npmjs.org/, empty npm cache, like a new customer; several minutes)...
+RESULT PASS 1 npm install -g yumi-ai from npm (clean PC, no cache) - yumi-ai@1.0.0, 3573 s
+RESULT PASS 2 version - YUMI AI 1.0.0 (engine 2026.10.6)
+RESULT PASS 3 fresh install says Activate YUMI AI
+RESULT PASS 4 yumi activate on the real licence server (built-in k1/k2) - ✔ YUMI AI is active
+✔ YUMI AI is active
+  Plan: Standard  ·  Computers allowed: 1
+  Paid until: 12/18/2026, 5:51:52 PM
+  Last licence check: 11/18/2026, 10:41:58 PM
+  Support: Email: Robert.ho@foxmail.com
+
+RESULT PASS 5 gateway runs; dashboard licence status = active - YUMI AI is active
+RESULT PASS 6 gateway log shows the licence line
+INFO dashboard opened in the Sandbox Edge window (no lock screen while active)
+WAIT:suspend In YOUR admin panel: open the TEST licence -> On / off -> Suspended, reason Payment overdue -> Apply.

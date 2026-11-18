@@ -1,0 +1,7 @@
+YUMI AI 1.0.0 - npm release copy, made 2026-11-18 20:10
+Made from the locked RC4 package. Every file is byte-identical to RC4 except package.json,
+where only the "private": true line was removed (it blocked npm publish with EPRIVATE).
+No code, files, licence system or branding changed. RC4 tests (R45B 12/12) apply.
+Locked RC4 SHA256:    E3C59CCF94259B9D89239A3A0E4EEC66F8227769EF5DEADD260A74DE3BC720C3
+npm release SHA256:   BC8FFC293E7B315FA1C49C509122C4938892AE93178B9DF33DF18F85ED7DCC39
+npm release sha512:   sha512-1S5s1QgXcj59Jue5Zw1wXyoNSXxddjUnVKetLMTLWbf6U4+qMkcR3N3ooMhB3jnDu5M5XHe1nGo0+uXjN3dfIA==

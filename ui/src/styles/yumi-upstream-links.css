@@ -1,0 +1,20 @@
+/*
+ * YUMI AI frontend policy.
+ *
+ * Hide upstream documentation, promotional and
+ * software-download links until YUMI replacements exist.
+ *
+ * Does not change Gateway APIs, device pairing, tools,
+ * authentication, or agent behavior.
+ *
+ * Preserve source attribution and license notices.
+ */
+
+a[href*="://docs.openclaw.ai"],
+a[href*="://openclaw.ai"],
+a[href*="://www.openclaw.ai"],
+a[href^="https://github.com/openclaw/openclaw/releases"],
+a[href^="https://github.com/openclaw/openclaw-windows-node/releases"],
+a[href^="https://discord.gg/clawd"] {
+    display: none !important;
+}

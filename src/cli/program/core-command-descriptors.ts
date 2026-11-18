@@ -60,6 +60,8 @@ export const CORE_CLI_COMMAND_DESCRIPTORS: readonly NamedCommandDescriptor[] = [
     },
   ),
   command("dashboard", "Open the Control UI with your current token", false),
+  command("activate", "Activate YUMI AI on this computer with your licence key", false),
+  command("licence", "Show or check this computer's YUMI AI licence", true),
   command("reset", "Reset local config/state (keeps the CLI installed)", false),
   command("uninstall", "Uninstall the gateway service + local data", false),
   command("message", "Send, read, and manage messages and channel actions", true),

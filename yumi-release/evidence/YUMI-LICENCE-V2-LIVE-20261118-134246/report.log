@@ -1,0 +1,31 @@
+== V2 live test 2026-11-18T05:42:54.761Z | server https://licence.yumiservices.com | isolated folder D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-LICENCE-V2-LIVE-20261118-134246 ==
+[PASS] 1 licence server reachable over HTTPS - HTTP 200
+[PASS] 2 activate test licence (signature checked with your k1) - plan=Standard, computers allowed=1, paid until=2026-12-18T05:41:36Z, support="Email: Robert.ho@foxmail.com"
+[PASS] 3 answers signed by any other key are refused
+
+>>> In the admin panel: open the TEST licence -> "On / off" -> Set to "Suspended", reason "Payment overdue" -> Apply.
+    Then press Enter here.
+[PASS] 4 admin suspends -> YUMI locked with your reason - title="YUMI AI is suspended", message="Your YUMI AI payment is overdue. Please renew to continue using YUMI AI."
+
+>>> Now: "On / off" -> Set to "Blocked", reason "Other", own message: Test block from admin -> Apply.
+    Then press Enter here.
+[PASS] 5 admin blocks with own message -> shown exactly - message="Test block from admin"
+
+>>> Now: "On / off" -> Set to "On (active)" -> Apply.
+    Then press Enter here.
+[PASS] 6 admin turns it on -> YUMI works again - code=ok
+
+>>> Now: "Paid until" -> pick YESTERDAY's date -> Set date.
+    Then press Enter here.
+[PASS] 7 paid-until passed -> YUMI stops (plan ended) - message="Your YUMI AI plan has ended. Please renew to continue using YUMI AI."
+
+>>> Now: "Paid until" -> click "+ 30 days".
+    Then press Enter here.
+[PASS] 8 renewed -> YUMI works again - paid until=2026-12-18T05:49:50Z
+[PASS] 9 edited licence file -> locked
+[PASS] 10 next check repairs it from the server
+[PASS] 11 no internet -> still works, offline banner - YUMI AI cannot reach the licence server right now. It keeps working until 21 Nov 2026, 01:50 pm.
+[PASS] 12 deactivate -> seat freed (admin panel shows 'deactivated') - YUMI AI was deactivated on this computer. The device seat is free again.
+
+=== V2 RESULT: 12/12 PASS ===
+Report: D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-LICENCE-V2-LIVE-20261118-134246\report.log

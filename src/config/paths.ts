@@ -384,6 +384,9 @@ export function resolveGatewayPort(
   if (!profile) {
     return DEFAULT_GATEWAY_PORT;
   }
+  if (profile === "yumi") {
+    return 18790;
+  }
   // Keep byte-for-byte aligned with AppProfile.defaultGatewayPort in
   // apps/macos/Sources/OpenClaw/AppProfile.swift so both surfaces connect to the same Gateway.
   let hash = 2_166_136_261;

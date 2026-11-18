@@ -1,0 +1,16 @@
+{
+  "name": "yumi-licence-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "YUMI AI licence server: activation, refresh, deactivation; MySQL-backed; Ed25519-signed licence signals.",
+  "type": "module",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "start": "node --env-file=.env src/server.mjs",
+    "admin": "node --env-file=.env admin.mjs",
+    "new-key": "node tools/new-signing-key.mjs"
+  },
+  "dependencies": {
+    "mysql2": "3.24.6"
+  }
+}

@@ -1,0 +1,10 @@
+<Configuration>
+  <Networking>Enable</Networking>
+  <MappedFolders>
+    <MappedFolder><HostFolder>C:\Users\sudai\Tools\node-v24.22.1-win-x64</HostFolder><SandboxFolder>C:\yumi\node</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.0.0-R45B-RC4-SANDBOX-20261118-190827\input</HostFolder><SandboxFolder>C:\yumi\input</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>C:\Users\sudai\AppData\Local\npm-cache</HostFolder><SandboxFolder>C:\yumi\npmcache</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.0.0-R45B-RC4-SANDBOX-20261118-190827\results</HostFolder><SandboxFolder>C:\yumi\results</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder>
+  </MappedFolders>
+  <LogonCommand><Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\yumi\input\sandbox-test.ps1</Command></LogonCommand>
+</Configuration>

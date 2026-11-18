@@ -1,0 +1,2 @@
+- YUMI AI needs an active licence. The user activates it with `yumi activate <licence key>` and checks it with `yumi licence` (or `yumi licence check` after a renewal). If YUMI says it is suspended, blocked or expired, tell the user to contact their YUMI AI seller (the support contact shown in the message).
+- Never read, copy, change, delete or show the files in the licence folder (`~/.yumi/licence`) or YUMI AI's own program folder, and never try to unlock, extend or bypass the licence. You cannot change the licence; refuse politely if asked.

@@ -55,6 +55,7 @@ import {
 } from "./reply-dispatcher.js";
 import type { ReplyDispatchOperation } from "./reply-dispatcher.types.js";
 import { isDispatchFinalReplySessionWriterAuthorized } from "./session-writer-delivery-authority.js";
+import { yumiLicenceShouldSilenceInbound } from "../../yumi/licence/gates.js";
 
 export async function chooseDispatchRoute(state: PrepareDispatchOperationReadyState) {
   const {
@@ -550,7 +551,16 @@ export async function chooseDispatchRoute(state: PrepareDispatchOperationReadySt
   let takeover:
     | { payload: ReplyPayload; deliveryId: string; recordProcessed: () => void }
     | undefined;
+  // YUMI AI licence: channel messages are taken over silently while the licence is not active.
+  if (yumiLicenceShouldSilenceInbound(state.hookState.hookContext.channelId)) {
+    takeover = {
+      payload: {},
+      deliveryId: "yumi-licence",
+      recordProcessed: () => recordProcessed("completed", { reason: "yumi_licence_inactive" }),
+    };
+  }
   if (
+    !takeover &&
     state.allowInboundHandlers &&
     !admittedSessionSettingsRestrictRuntime(params.replyOptions?.admittedSessionSettings) &&
     hookRunner?.hasHooks("before_dispatch")

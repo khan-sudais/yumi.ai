@@ -1,0 +1,6 @@
+{
+  "name": "yumi-licence-client-module",
+  "private": true,
+  "type": "module",
+  "description": "Drop-in source for the YUMI engine: src/yumi/licence/"
+}

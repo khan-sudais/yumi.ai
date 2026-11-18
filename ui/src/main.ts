@@ -1,3 +1,4 @@
+import "./styles/yumi-upstream-links.css";
 import "./styles.css";
 import { inferControlUiPublicAssetPath } from "./app/public-assets.ts";
 import "./app/app-host.ts";
@@ -25,7 +26,7 @@ keyboardHintStyles.textContent = kbdStyles.cssText;
 document.head.append(keyboardHintStyles);
 
 for (const [selector, asset] of [
-  ['link[rel="icon"][type="image/svg+xml"]', "favicon.svg"],
+  ['link[rel="icon"][type="image/svg+xml"]', "yumi-mark.svg"],
   ['link[rel="icon"][type="image/png"]', "favicon-32.png"],
   ['link[rel="apple-touch-icon"]', "apple-touch-icon.png"],
   ['link[rel="manifest"]', "manifest.webmanifest"],

@@ -14,6 +14,10 @@ export function formatDocsLink(
       ? trimmed
       : `${DOCS_ROOT}${trimmed.startsWith("/") ? trimmed : `/${trimmed}`}`
     : DOCS_ROOT;
+  // YUMI AI has no public docs site yet: point to the built-in help instead of OpenClaw's website.
+  if (globalThis.process?.env?.YUMI_CLI === "1" && url.startsWith(DOCS_ROOT)) {
+    return "yumi --help";
+  }
   return formatTerminalLink(label ?? url, url, {
     fallback: opts?.fallback ?? url,
     force: opts?.force,

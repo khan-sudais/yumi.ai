@@ -1,0 +1,63 @@
+& {
+$ErrorActionPreference = 'Stop'
+$Node = 'C:\Users\sudai\Tools\node-v24.22.1-win-x64'
+$Npm = Join-Path $Node 'npm.cmd'
+$Pkg = 'D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.0.0-RC4-LOCKED\yumi-ai-1.0.0.tgz'
+$Sha = 'E3C59CCF94259B9D89239A3A0E4EEC66F8227769EF5DEADD260A74DE3BC720C3'
+$Reg = 'https://registry.npmjs.org/'
+$env:Path = "$Node;" + $env:Path
+$tmpRc = Join-Path $env:TEMP ('yumi-publish-' + [guid]::NewGuid().ToString('N') + '.npmrc')
+function NpmOut {
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try { $o = & $Npm @args 2>&1 | Out-String } finally { $ErrorActionPreference = $prev }
+  return $o
+}
+Write-Host "== P1. Publish YUMI AI 1.0.0 to npm =="
+try {
+  Write-Host "-- 1. Checks"
+  if (-not (Test-Path $Pkg)) { throw "locked RC4 package not found: $Pkg" }
+  if ((Get-FileHash $Pkg -Algorithm SHA256).Hash -ne $Sha) { throw 'locked RC4 package checksum does not match' }
+  $pj = (& tar.exe -xOf $Pkg package/package.json | Out-String) | ConvertFrom-Json
+  if ($pj.name -ne 'yumi-ai' -or $pj.version -ne '1.0.0') { throw ('package is ' + $pj.name + '@' + $pj.version + ', expected yumi-ai@1.0.0') }
+  Write-Host "[OK] locked RC4 package = yumi-ai@1.0.0 (SHA256 matches)"
+  $view = NpmOut view yumi-ai name --registry $Reg
+  if ($view -notmatch 'E404') { throw ('the name yumi-ai is not free on npm: ' + $view.Trim()) }
+  Write-Host "[OK] the name yumi-ai is still free on npm"
+
+  Write-Host "-- 2. Log in to npm (press Enter when asked; your browser opens; log in there with your 2-step code)"
+  & $Npm login --registry $Reg --userconfig $tmpRc --auth-type web
+  if ($LASTEXITCODE -ne 0) { throw 'npm login did not finish' }
+  $who = (NpmOut whoami --registry $Reg --userconfig $tmpRc).Trim()
+  Write-Host ("[OK] logged in as: " + $who)
+
+  Write-Host "-- 3. Publish (72 MB upload; npm may ask for your 2-step code or open the browser again)"
+  & $Npm publish $Pkg --access public --registry $Reg --userconfig $tmpRc
+  if ($LASTEXITCODE -ne 0) { throw 'npm publish did not finish' }
+
+  Write-Host "-- 4. Confirm npm has exactly the locked file"
+  $sha512 = [Security.Cryptography.SHA512]::Create()
+  $stream = [IO.File]::OpenRead($Pkg)
+  try { $localInt = 'sha512-' + [Convert]::ToBase64String($sha512.ComputeHash($stream)) } finally { $stream.Dispose() }
+  $remoteInt = ''
+  for ($i = 0; $i -lt 12 -and $remoteInt -ne $localInt; $i++) {
+    Start-Sleep -Seconds 5
+    $remoteInt = (NpmOut view 'yumi-ai@1.0.0' dist.integrity --registry $Reg).Trim()
+  }
+  if ($remoteInt -eq $localInt) {
+    Write-Host "[OK] npm has yumi-ai@1.0.0 and it is byte-for-byte the locked RC4 file"
+    Write-Host ""
+    Write-Host "=== PUBLISHED: https://www.npmjs.com/package/yumi-ai ==="
+    Write-Host "Customers:  npm install -g yumi-ai"
+    Write-Host "China:      npm install -g yumi-ai --registry=https://registry.npmmirror.com"
+  } else {
+    Write-Host ("[WARN] could not confirm yet (npm says: " + $remoteInt + "). Check https://www.npmjs.com/package/yumi-ai in a few minutes.")
+  }
+} finally {
+  if (Test-Path $tmpRc) {
+    [void](NpmOut logout --registry $Reg --userconfig $tmpRc)
+    Remove-Item -LiteralPath $tmpRc -Force -ErrorAction SilentlyContinue
+  }
+  Write-Host "[OK] npm login removed from this PC (log in again only when you publish an update)"
+}
+}

@@ -1,0 +1,80 @@
+ openclaw.mjs                                       |   4 +++
+ packages/terminal-core/src/links.ts                |   4 +++
+ scripts/write-cli-startup-metadata.ts              |   1 +
+ src/agents/agent-tools.before-tool-call.policy.ts  |   6 ++++
+ src/agents/harness/before-agent-run.ts             |   6 ++++
+ src/agents/provider-transport-fetch.ts             |   3 ++
+ .../reply/dispatch-from-config.choose-route.ts     |  10 ++++++
+ src/cli/banner.ts                                  |  19 +++++++----
+ src/cli/command-format.ts                          |   3 ++
+ src/cli/daemon-cli/status.print.ts                 |   2 +-
+ src/cli/failure-output.ts                          |   6 ++--
+ src/cli/help-format.ts                             |   6 +++-
+ src/cli/profile-utils.ts                           |  13 +++++++-
+ src/cli/program/command-registry-core.ts           |   5 +++
+ src/cli/program/core-command-descriptors.ts        |   2 ++
+ src/cli/program/help.ts                            |   5 +--
+ src/cli/run-main.ts                                |   2 +-
+ src/cli/terminal-interactivity.ts                  |   4 +--
+ src/config/paths.ts                                |   3 ++
+ src/gateway/methods/core-descriptors.ts            |   4 +++
+ src/gateway/server-methods/core-handlers.ts        |   1 +
+ src/gateway/server.ts                              |   2 ++
+ src/infra/openclaw-root.ts                         |   4 +--
+ src/plugins/install-security-scan.runtime.ts       |   7 +++++
+ ui/index.html                                      |   4 +--
+ ui/public/apple-touch-icon.png                     | Bin 5920 -> 23935 bytes
+ ui/public/favicon-32.png                           | Bin 1015 -> 1988 bytes
+ ui/public/favicon.ico                              | Bin 96542 -> 11896 bytes
+ ui/public/yumi-mark.svg                            |  10 +-----
+ ui/src/app-navigation.test.ts                      |  10 +++---
+ ui/src/app-navigation.ts                           |   2 +-
+ ui/src/app/app-host.ts                             |  14 +++++++--
+ ui/src/components/login-gate.ts                    |   2 +-
+ ui/src/i18n/locales/en-login.ts                    |   6 ++--
+ ui/src/i18n/locales/en-model-controls.ts           |   8 ++---
+ ui/src/i18n/locales/en-plugin-management.ts        |   4 +--
+ ui/src/i18n/locales/en-settings.ts                 |   2 +-
+ ui/src/main.ts                                     |   3 +-
+ yumi.mjs                                           |  35 ++++++++++++++++++---
+ 39 files changed, 166 insertions(+), 56 deletions(-)
+ M openclaw.mjs
+ M packages/terminal-core/src/links.ts
+ M scripts/write-cli-startup-metadata.ts
+ M src/agents/agent-tools.before-tool-call.policy.ts
+ M src/agents/harness/before-agent-run.ts
+ M src/agents/provider-transport-fetch.ts
+ M src/auto-reply/reply/dispatch-from-config.choose-route.ts
+ M src/cli/banner.ts
+ M src/cli/command-format.ts
+ M src/cli/daemon-cli/status.print.ts
+ M src/cli/failure-output.ts
+ M src/cli/help-format.ts
+ M src/cli/profile-utils.ts
+ M src/cli/program/command-registry-core.ts
+ M src/cli/program/core-command-descriptors.ts
+ M src/cli/program/help.ts
+ M src/cli/run-main.ts
+ M src/cli/terminal-interactivity.ts
+ M src/config/paths.ts
+ M src/gateway/methods/core-descriptors.ts
+ M src/gateway/server-methods/core-handlers.ts
+ M src/gateway/server.ts
+ M src/infra/openclaw-root.ts
+ M src/plugins/install-security-scan.runtime.ts
+ M ui/index.html
+ M ui/public/apple-touch-icon.png
+ M ui/public/favicon-32.png
+ M ui/public/favicon.ico
+ M ui/public/yumi-mark.svg
+ M ui/src/app-navigation.test.ts
+ M ui/src/app-navigation.ts
+ M ui/src/app/app-host.ts
+ M ui/src/components/login-gate.ts
+ M ui/src/i18n/locales/en-login.ts
+ M ui/src/i18n/locales/en-model-controls.ts
+ M ui/src/i18n/locales/en-plugin-management.ts
+ M ui/src/i18n/locales/en-settings.ts
+ M ui/src/main.ts
+ M yumi.mjs
+?? src/cli/program/register.yumi-licence.ts

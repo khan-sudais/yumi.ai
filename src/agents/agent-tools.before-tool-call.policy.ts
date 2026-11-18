@@ -55,6 +55,7 @@ import {
 import { admitSingleToolCallLoop } from "./tool-loop-admission.js";
 import { normalizeToolPolicyName } from "./tool-policy.js";
 import { getGatewayToolCallerIdentity } from "./tools/gateway-caller-context.js";
+import { yumiToolCallBlockReason } from "../yumi/licence/gates.js";
 
 const BEFORE_TOOL_CALL_HOOK_FAILURE_REASON =
   "Tool call blocked because before_tool_call hook failed";
@@ -116,6 +117,11 @@ export async function runBeforeToolCallHook(args: {
 }): Promise<HookOutcome> {
   const toolName = normalizeToolPolicyName(args.toolName || "tool");
   const params = args.params;
+  // YUMI AI licence: protect licence + program files; no tools while locked. No approval can override.
+  const yumiToolBlock = yumiToolCallBlockReason(toolName, params);
+  if (yumiToolBlock) {
+    return { blocked: true, kind: "veto", deniedReason: "plugin-before-tool-call", reason: yumiToolBlock, params };
+  }
   let loopWarning: ToolLoopWarning | undefined;
   const withLoopWarning = (outcome: HookOutcome): HookOutcome => {
     if (!outcome.blocked && loopWarning) {

@@ -1,0 +1,79 @@
+
+== 2. Copy R33 source (without node_modules/dist) ==
+  [OK]   copied to /home/sudais/yumi-build/YUMI-AI-1.0.0-R44-RC4/source
+
+== 3. Install dependencies (offline store) ==
+  [OK]   dependencies installed
+
+== 4. Apply L2 patch (check first, then apply) ==
+L2 patch check: 10 new files, 23 edits, 4 imports
+  [OK] all anchors found exactly once; no new file exists yet
+L2 patch check: 10 new files, 23 edits, 4 imports
+  [OK] all anchors found exactly once; no new file exists yet
+  [OK] applied: 10 files copied, 23 edits, 4 imports
+  [OK]   L2 applied (licence module, 6 gates, dashboard lock screen, yumi activate/licence, RC2 fix, help branding)
+
+== 5. Build (about 5 minutes) ==
+  [OK]   engine built
+  [OK]   dashboard built
+  [OK]   build contains licence server, k1, k2 and the dashboard lock screen
+  [OK]   pre-rendered help: YUMI mode (no OpenClaw docs links)
+
+== 6. Assemble RC4 stage from RC3 stage ==
+  shim import inserted at line 2
+  [INFO] bundled @openclaw/ai dist files: 124
+  licence facts added to AGENTS.md
+  [OK]   stage = RC3 + new dist (with RC3 safety shim) + new @openclaw/ai dist + licence facts + README activation
+
+== 7. Pack ==
+  [OK]   packed: 72M, SHA256 E3C59CCF94259B9D89239A3A0E4EEC66F8227769EF5DEADD260A74DE3BC720C3
+
+== 8. Install the package like a customer (isolated test folder) and smoke-test it ==
+  [OK]   test install done (/home/sudais/yumi-build/YUMI-AI-1.0.0-R44-RC4/smoke/prefix)
+    YUMI AI 1.0.0 (engine 2026.10.6)
+  [OK]   version: YUMI AI 1.0.0 (engine 2026.10.6)
+    ✖ Activate YUMI AI
+      Enter your licence key to start using YUMI AI.
+      Activate with: yumi activate YUMI-XXXXX-XXXXX-XXXXX-XXXXX
+  [OK]   licence status on a fresh install = not activated
+  [OK]   help lists activate + licence
+  [OK]   help: no OpenClaw docs links
+  [OK]   help usage line says yumi
+
+>>> Optional live check: paste a TEST licence key (Enter = skip): 
+    ✖ Activation failed: Cannot reach the YUMI AI licence server. Check your internet connection and try again.
+  [WARN] live activation did not succeed
+    ✖ Activate YUMI AI
+      Enter your licence key to start using YUMI AI.
+      Activate with: yumi activate YUMI-XXXXX-XXXXX-XXXXX-XXXXX
+    ! YUMI AI was deactivated on this computer, but the licence server could not be told. Ask support to remove this device if the seat is still in use.
+  [WARN] deactivate did not confirm
+
+== 9. Copy to Windows ==
+  [OK]   package copied: /mnt/d/Downloads/YUMI-AI-Release/release-candidates/YUMI-AI-1.0.0-RC4-CANDIDATE
+
+=================== RC4 BUILD REPORT ===================
+OK    toolchain, R33 source, RC3 stage, 934 GB free
+OK    copied to /home/sudais/yumi-build/YUMI-AI-1.0.0-R44-RC4/source
+OK    dependencies installed
+OK    L2 applied (licence module, 6 gates, dashboard lock screen, yumi activate/licence, RC2 fix, help branding)
+OK    engine built
+OK    dashboard built
+OK    build contains licence server, k1, k2 and the dashboard lock screen
+OK    pre-rendered help: YUMI mode (no OpenClaw docs links)
+OK    stage = RC3 + new dist (with RC3 safety shim) + new @openclaw/ai dist + licence facts + README activation
+OK    packed: 72M, SHA256 E3C59CCF94259B9D89239A3A0E4EEC66F8227769EF5DEADD260A74DE3BC720C3
+OK    test install done (/home/sudais/yumi-build/YUMI-AI-1.0.0-R44-RC4/smoke/prefix)
+OK    version: YUMI AI 1.0.0 (engine 2026.10.6)
+OK    licence status on a fresh install = not activated
+OK    help lists activate + licence
+OK    help: no OpenClaw docs links
+OK    help usage line says yumi
+WARN  live activation did not succeed
+WARN  deactivate did not confirm
+OK    package copied: /mnt/d/Downloads/YUMI-AI-Release/release-candidates/YUMI-AI-1.0.0-RC4-CANDIDATE
+--------------------------------------------------------
+RC4 package : /mnt/d/Downloads/YUMI-AI-Release/release-candidates/YUMI-AI-1.0.0-RC4-CANDIDATE\yumi-ai-1.0.0.tgz
+SHA256      : E3C59CCF94259B9D89239A3A0E4EEC66F8227769EF5DEADD260A74DE3BC720C3
+Work folder : /home/sudais/yumi-build/YUMI-AI-1.0.0-R44-RC4 (report.log, build logs)
+=== RC4 BUILD COMPLETE ===

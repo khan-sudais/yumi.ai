@@ -14,9 +14,9 @@ const enModelControls = {
             "Runs through Claude Code, using its native login or a selected saved account. An explicitly selected API-key account has separate API billing; CLI does not mean free or subscription-only.",
         },
         anthropicApi: {
-          label: "API · OpenClaw",
+          label: "API · YUMI AI",
           detail:
-            "Uses the configured Anthropic API connection with OpenClaw's runtime. API-key usage is billed separately from a Claude subscription.",
+            "Uses the configured Anthropic API connection with YUMI AI's runtime. API-key usage is billed separately from a Claude subscription.",
         },
         anthropicConfigured: {
           label: "Configured route",
@@ -26,9 +26,9 @@ const enModelControls = {
       },
       completionRoutes: {
         api: {
-          label: "API · OpenClaw",
+          label: "API · YUMI AI",
           detail:
-            "Uses the provider's API connection with OpenClaw's runtime. API usage is billed to that provider account.",
+            "Uses the provider's API connection with YUMI AI's runtime. API usage is billed to that provider account.",
         },
         cli: {
           label: "{runtime} · native",

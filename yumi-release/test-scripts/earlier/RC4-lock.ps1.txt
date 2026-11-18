@@ -1,0 +1,61 @@
+& {
+$ErrorActionPreference = 'Stop'
+$Rel = 'D:\Downloads\YUMI-AI-Release\release-candidates'
+$Cand = Join-Path $Rel 'YUMI-AI-1.0.0-RC4-CANDIDATE'
+$Lock = Join-Path $Rel 'YUMI-AI-1.0.0-RC4-LOCKED'
+$Sha = 'E3C59CCF94259B9D89239A3A0E4EEC66F8227769EF5DEADD260A74DE3BC720C3'
+Write-Host "== RC4 LOCK =="
+
+Write-Host "-- 1. Checks"
+if (Test-Path $Lock) { throw "refusing: $Lock already exists" }
+$pkg = Join-Path $Cand 'yumi-ai-1.0.0.tgz'
+if (-not (Test-Path $pkg)) { throw "package not found: $pkg" }
+if ((Get-FileHash $pkg -Algorithm SHA256).Hash -ne $Sha) { throw 'package checksum does not match RC4' }
+$r45b = Get-ChildItem $Rel -Directory -Filter 'YUMI-AI-1.0.0-R45B-RC4-SANDBOX-*' | Sort-Object Name | Select-Object -Last 1
+if (-not $r45b) { throw 'R45B evidence folder not found' }
+$rep = Join-Path $r45b.FullName 'results\report.log'
+$res = @(Get-Content -LiteralPath $rep -Encoding UTF8 | Where-Object { $_ -like 'RESULT *' })
+$pass = @($res | Where-Object { $_ -like 'RESULT PASS*' }).Count
+$fail = @($res | Where-Object { $_ -like 'RESULT FAIL*' }).Count
+if ($fail -gt 0 -or $pass -lt 10) { throw "R45B evidence is not a full pass ($pass pass, $fail fail)" }
+if (Test-Path (Join-Path $r45b.FullName 'results\key.txt')) { throw 'a key file is still in the R45B folder - delete it first' }
+Write-Host "[OK] package checksum = RC4; R45B evidence: $pass PASS, 0 FAIL"
+
+Write-Host "-- 2. Lock folder"
+New-Item -ItemType Directory -Path $Lock, (Join-Path $Lock 'evidence') | Out-Null
+Copy-Item $pkg $Lock
+Copy-Item (Join-Path $Cand 'SHA256.txt') $Lock
+foreach ($f in 'report.log', 'rc4-source-changes.txt', 'apply-l2.py') {
+  $p = Join-Path $Cand $f
+  if (Test-Path $p) { Copy-Item $p (Join-Path $Lock ('R44-build-' + $f)) }
+}
+Copy-Item $rep (Join-Path $Lock 'evidence\R45B-sandbox-report.log')
+Copy-Item (Join-Path $r45b.FullName 'input\sandbox-test.ps1') (Join-Path $Lock 'evidence\R45B-sandbox-test.ps1')
+$r45 = Get-ChildItem $Rel -Directory -Filter 'YUMI-AI-1.0.0-R45-RC4-SANDBOX-*' | Sort-Object Name | Select-Object -Last 1
+if ($r45) {
+  $p = Join-Path $r45.FullName 'results\report.log'
+  if (Test-Path $p) { Copy-Item $p (Join-Path $Lock 'evidence\R45-first-try-report.log') }
+}
+$lines = @(
+  ('YUMI AI 1.0.0 RC4 - LOCKED ' + (Get-Date -Format 'yyyy-MM-dd HH:mm')),
+  'RC4 = RC3 + licence system (L2: licence module, 6 gates, dashboard lock screen, yumi activate / yumi licence, AI guard) + RC4 help branding.',
+  'Built: R44 in WSL from the R33 source with the L2 kit (SHA256 f87d735587e41910f01bd45904d2f14cbdaa5d90a95a8af22858833020ec2118).',
+  'Licence server: https://licence.yumiservices.com  keys k1 lnSpbh6AvmizV7RRYwJA3F6w1o06y490f82Rbd4iWrE  k2 v6Y_HLWTAn-nLGEKcwwc7zHv49cZegq3nGszWCb0rPk',
+  ('Tested: R45B clean Windows Sandbox ' + $pass + '/' + $res.Count + ' PASS + 2 checks seen by the owner (lock screen on suspend, unlock on On).'),
+  '',
+  'SHA256 of every file:'
+)
+Get-ChildItem $Lock -Recurse -File | Sort-Object FullName | ForEach-Object {
+  $lines += ('{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash, $_.FullName.Substring($Lock.Length + 1))
+}
+[IO.File]::WriteAllLines((Join-Path $Lock 'RC4-MANIFEST.txt'), $lines)
+Get-ChildItem $Lock -Recurse -File | ForEach-Object { $_.IsReadOnly = $true }
+
+Write-Host "-- 3. Verify"
+$files = @(Get-ChildItem $Lock -Recurse -File)
+$notRo = @($files | Where-Object { -not $_.IsReadOnly }).Count
+$lockedPkg = Join-Path $Lock 'yumi-ai-1.0.0.tgz'
+$ok = ((Get-FileHash $lockedPkg -Algorithm SHA256).Hash -eq $Sha) -and ($notRo -eq 0)
+$files | ForEach-Object { Write-Host ('  ' + $_.FullName.Substring($Lock.Length + 1) + '  (' + [math]::Round($_.Length / 1KB) + ' KB, read-only)') }
+if ($ok) { Write-Host "=== RC4 LOCKED: $Lock ($($files.Count) files, all read-only, package SHA256 $Sha) ===" } else { Write-Host '=== RC4 LOCK CHECK FAILED ===' }
+}

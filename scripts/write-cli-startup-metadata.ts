@@ -402,6 +402,7 @@ function createIsolatedRootHelpRenderContext(
     OPENCLAW_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
     OPENCLAW_DISABLE_BUNDLED_PLUGINS: "",
     OPENCLAW_STATE_DIR: stateDir,
+    ...(process.env.YUMI_CLI ? { YUMI_CLI: process.env.YUMI_CLI, YUMI_VERSION: process.env.YUMI_VERSION ?? "" } : {}),
   };
   const config: OpenClawConfig = {
     agents: {

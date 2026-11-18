@@ -1,0 +1,446 @@
+// End-to-end tests for the PHP edition (Hostinger web hosting):
+// real MySQL + real PHP (two sites like hPanel subdomains) + setup page + admin panel + the real YUMI licence module.
+// Run:  node --import ./tests/register.mjs --test tests/php-e2e.test.mjs
+import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import { createHmac, randomBytes } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { LicenceManager } from "../client/src/yumi/licence/manager.ts";
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const DB = "yumi_php_test";
+const DBUSER = "yumi_php_t";
+const DBPASS = randomBytes(15).toString("base64url");
+const ADMIN_EMAIL = "owner@example.com";
+const ADMIN_PASS = "correct horse battery 9";
+const SOCK = process.env.TEST_DB_SOCKET || "/var/run/mysqld/mysqld.sock"; // e.g. a MariaDB socket
+const mysqlRoot = (sql) => execFileSync("mysql", ["-uroot", "-S", SOCK], { input: sql, stdio: ["pipe", "pipe", "pipe"] });
+
+const home = join(mkdtempSync(join(tmpdir(), "yumi-php-")), "home", "u123");
+const site = join(home, "domains", "yumiservices.com", "public_html");
+const adminDir = join(site, "admin");
+const licDir = join(site, "licence");
+const procs = [];
+const phpProblems = [];
+let A; // admin base url (host "localhost")
+let L; // licence base url (host "127.0.0.1")
+let PUB;
+let SECRET;
+let KEY;
+let LIC;
+
+// ---------- helpers ----------
+function totp(secretB32, offset = 0) {
+  const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const c of secretB32.replace(/\s/g, "").toUpperCase()) bits += alpha.indexOf(c).toString(2).padStart(5, "0");
+  const key = Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)));
+  const step = Math.floor(Date.now() / 30000) + offset;
+  const msg = Buffer.alloc(8);
+  msg.writeUInt32BE(Math.floor(step / 2 ** 32), 0);
+  msg.writeUInt32BE(step >>> 0, 4);
+  const h = createHmac("sha1", key).update(msg).digest();
+  const o = h[19] & 15;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, "0");
+}
+
+class Browser {
+  constructor(base) {
+    this.base = base;
+    this.cookie = "";
+    this.csrf = "";
+  }
+  async req(method, path, fields) {
+    const headers = {};
+    if (this.cookie) headers.cookie = this.cookie;
+    let body;
+    if (fields) {
+      headers["content-type"] = "application/x-www-form-urlencoded";
+      body = new URLSearchParams({ csrf: this.csrf, ...fields }).toString();
+    }
+    const res = await fetch(this.base + path, { method, headers, body, redirect: "manual" });
+    for (const c of res.headers.getSetCookie()) {
+      const kv = c.split(";")[0];
+      if (kv.startsWith("yumiadm=")) this.cookie = kv;
+    }
+    const text = await res.text();
+    const m = text.match(/name="csrf" value="([^"]+)"/);
+    if (m) this.csrf = m[1];
+    return { status: res.status, location: res.headers.get("location"), text, headers: res.headers };
+  }
+  get(path) {
+    return this.req("GET", path);
+  }
+  post(path, fields) {
+    return this.req("POST", path, fields);
+  }
+  async follow(r) {
+    return r.status === 303 ? this.get(r.location) : r;
+  }
+}
+
+function startPhp(dir, host) {
+  return new Promise((resolve, reject) => {
+    const p = spawn("php", ["-S", `${host}:0`, "-t", dir, join(dir, "index.php")], {
+      env: { ...process.env, YUMI_TEST_DB_SOCKET: SOCK },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    procs.push(p);
+    const onData = (d) => {
+      const text = String(d);
+      for (const line of text.split("\n")) if (/PHP (Warning|Notice|Fatal|Deprecated|Parse)/.test(line)) phpProblems.push(line);
+      const m = text.match(/Development Server \(http:\/\/[^:]+:(\d+)\) started/);
+      if (m) resolve(Number(m[1]));
+    };
+    p.stdout.on("data", onData);
+    p.stderr.on("data", onData);
+    p.on("exit", (c) => reject(new Error(`php exited ${c}`)));
+  });
+}
+
+const net = { up: true };
+const clock = { wall: Date.now(), mono: 5_000_000 };
+function client(name, extra = {}) {
+  const dir = join(home, "..", "pcs", name);
+  const skew = { s: 0 };
+  const m = new LicenceManager({
+    stateDir: dir,
+    serverUrl: L,
+    trustedKeys: { k1: PUB },
+    appVersion: "1.0.0-test",
+    now: () => Date.now() + skew.s * 1000,
+    mono: () => clock.mono,
+    fetchImpl: (u, i) => (net.up ? fetch(u, i) : Promise.reject(new TypeError("fetch failed"))),
+    random: () => 0.5,
+    ...extra,
+  });
+  m.skew = skew;
+  m.dir = dir;
+  return m;
+}
+const stateOf = (c) => JSON.parse(readFileSync(join(c.dir, "licence", "state.json"), "utf8"));
+
+const admin = new Browser("");
+const act = (fields) => admin.post("/licence", { id: LIC, ...fields });
+const auditActions = () => execFileSync("mysql", ["-uroot", "-S", SOCK, "-NBe", `SELECT action FROM ${DB}.audit_log`], { encoding: "utf8" });
+
+before(async () => {
+  mysqlRoot(`DROP DATABASE IF EXISTS ${DB}; CREATE DATABASE ${DB} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    DROP USER IF EXISTS '${DBUSER}'@'localhost'; CREATE USER '${DBUSER}'@'localhost' IDENTIFIED BY '${DBPASS}';
+    GRANT ALL PRIVILEGES ON ${DB}.* TO '${DBUSER}'@'localhost';`);
+  mkdirSync(site, { recursive: true });
+  cpSync(join(ROOT, "php-server"), adminDir, { recursive: true });
+  cpSync(join(ROOT, "php-server"), licDir, { recursive: true });
+  if (process.env.PHP_E2E_APACHE === "1") {
+    // Same tests through Apache + mod_php with the shipped .htaccess (closest to Hostinger's web server).
+    const { writeFileSync, chmodSync } = await import("node:fs");
+    execFileSync("chmod", ["-R", "a+rwX", join(home, "..", "..")]);
+    writeFileSync("/etc/apache2/sites-available/yumi-e2e.conf", [8091, 8092].map((port, i) => {
+      const dir = i === 0 ? adminDir : licDir;
+      return `Listen ${port}\n<VirtualHost *:${port}>\n DocumentRoot ${dir}\n SetEnv YUMI_TEST_DB_SOCKET ${SOCK}\n <Directory ${dir}>\n  AllowOverride All\n  Require all granted\n </Directory>\n</VirtualHost>\n`;
+    }).join(""));
+    execFileSync("a2ensite", ["yumi-e2e"]);
+    execFileSync("apachectl", ["graceful"]);
+    await new Promise((r) => setTimeout(r, 1500));
+    A = "http://localhost:8091";
+    L = "http://127.0.0.1:8092";
+  } else {
+    A = `http://localhost:${await startPhp(adminDir, "localhost")}`;
+    L = `http://127.0.0.1:${await startPhp(licDir, "127.0.0.1")}`;
+  }
+  admin.base = A;
+});
+
+after(async () => {
+  for (const p of procs) p.kill();
+  if (process.env.PHP_E2E_APACHE === "1") {
+    execFileSync("a2dissite", ["yumi-e2e"]);
+    execFileSync("apachectl", ["graceful"]);
+  }
+  rmSync(join(home, "..", ".."), { recursive: true, force: true });
+  mysqlRoot(`DROP DATABASE IF EXISTS ${DB}; DROP USER IF EXISTS '${DBUSER}'@'localhost';`);
+});
+
+describe("1. setup page", () => {
+  test("before setup: setup page shows, API says not installed", async () => {
+    const r = await admin.get("/");
+    assert.equal(r.status, 200);
+    assert.match(r.text, /YUMI AI server — setup/);
+    assert.doesNotMatch(r.text, /✖/, "all checks pass");
+    const h = await fetch(`${L}/v1/health`);
+    assert.equal(h.status, 503);
+  });
+
+  test("wrong database password is refused with a clear message", async () => {
+    const r = await admin.post("/setup", {
+      db_name: DB, db_user: DBUSER, db_pass: "wrong", admin_email: ADMIN_EMAIL, admin_pass: ADMIN_PASS, admin_pass2: ADMIN_PASS, support: "Email: help@example.com",
+    });
+    assert.equal(r.status, 200);
+    assert.match(r.text, /Could not connect to the database/);
+  });
+
+  test("setup creates tables, private folder, signing key and admin; 2-step code required", async () => {
+    let r = await admin.post("/setup", {
+      db_name: DB, db_user: DBUSER, db_pass: DBPASS, admin_email: ADMIN_EMAIL, admin_pass: ADMIN_PASS, admin_pass2: ADMIN_PASS, support: "Email: help@example.com",
+    });
+    assert.equal(r.status, 303, r.text.slice(0, 300));
+    r = await admin.follow(r);
+    SECRET = decodeURIComponent(r.text.match(/secret=([A-Z2-7]+)/)[1]);
+    let bad = await admin.post("/setup/2fa", { code: "000000" });
+    assert.match(bad.text, /did not match/);
+    r = await admin.post("/setup/2fa", { code: totp(SECRET) });
+    assert.equal(r.status, 303);
+    r = await admin.follow(r);
+    assert.match(r.text, /Setup complete/);
+    PUB = r.text.match(/k1 ([A-Za-z0-9_-]{43})/)[1];
+    const priv = join(home, "yumi-private");
+    assert.ok(existsSync(join(priv, "config.php")));
+    assert.equal(statSync(join(priv, "config.php")).mode & 0o777, 0o600);
+    assert.equal(statSync(join(priv, "keys", "k1.secret")).mode & 0o777, 0o600);
+    assert.ok(!priv.startsWith(site), "private folder is outside the website");
+  });
+
+  test("setup cannot run again; licence site finds the same private folder", async () => {
+    assert.equal((await admin.get("/setup")).status, 404);
+    const h = await (await fetch(`${L}/v1/health`)).json();
+    assert.equal(h.ok, true);
+  });
+
+  test("admin panel is not reachable on the licence address", async () => {
+    const r = await fetch(`${L}/login`);
+    assert.equal(r.status, 404);
+    assert.ok([403, 404].includes((await fetch(`${L}/app/schema.sql`)).status), "program files never served");
+  });
+});
+
+describe("2. admin login security", () => {
+  test("logout, then login needs password AND a fresh 2-step code", async () => {
+    await admin.post("/logout", {});
+    assert.equal((await admin.get("/")).status, 303);
+    await admin.get("/login");
+    let r = await admin.post("/login", { email: ADMIN_EMAIL, password: ADMIN_PASS, code: "" });
+    assert.match(r.text, /wrong/);
+    await admin.get("/login");
+    r = await admin.post("/login", { email: ADMIN_EMAIL, password: ADMIN_PASS, code: totp(SECRET, 1) });
+    assert.equal(r.status, 303, "logged in");
+    assert.equal(r.location, "/");
+    assert.match((await admin.get("/")).text, /Dashboard/);
+  });
+
+  test("forms without the security token change nothing", async () => {
+    const saved = admin.csrf;
+    admin.csrf = "forged";
+    const r = await admin.post("/licences/new", { email: "x@example.com", devices: "1", grace: "72", check: "60", period: "none" });
+    admin.csrf = saved;
+    assert.match(r.text, /form expired/);
+    assert.doesNotMatch((await admin.get("/licences")).text, /x@example\.com/);
+  });
+});
+
+describe("3. licences from the admin panel → YUMI", () => {
+  let c1;
+  let c2;
+  test("create a licence; key shown once", async () => {
+    await admin.get("/licences/new");
+    let r = await admin.post("/licences/new", {
+      email: "Buyer@Example.com", name: "Buyer", plan: "Pro", devices: "1", period: "days", days: "30", grace: "72", check: "60",
+      feat_chat: "1", feat_channels: "1", feat_automations: "1", feat_skills: "1", note: "first sale",
+    });
+    assert.equal(r.status, 303);
+    LIC = r.location.match(/id=(lic_[0-9a-z]+)/)[1];
+    r = await admin.follow(r);
+    KEY = r.text.match(/code class="copy big">(YUMI-[0-9A-Z-]+)</)[1];
+    assert.doesNotMatch((await admin.get(`/licence?id=${LIC}`)).text, new RegExp(KEY), "not shown again");
+  });
+
+  test("YUMI activates; second computer refused; admin allows 2", async () => {
+    c1 = client("pc1");
+    const a = await c1.activate(KEY);
+    assert.equal(a.ok, true, a.message);
+    assert.equal(a.view.plan, "Pro");
+    assert.equal(a.view.support, "Email: help@example.com");
+    c2 = client("pc2");
+    const b = await c2.activate(KEY);
+    assert.equal(b.error, "device_limit");
+    await admin.get(`/licence?id=${LIC}`);
+    await act({ do: "limits", plan: "Pro", devices: "2", grace: "72", check: "60" });
+    assert.equal((await c2.activate(KEY)).ok, true);
+    const again = await c2.activate(KEY);
+    assert.equal(again.ok, true, "re-activation on the same computer reuses its seat");
+  });
+
+  test("suspend with reason → YUMI locked with that text; turn on → works", async () => {
+    await admin.get(`/licence?id=${LIC}`);
+    await act({ do: "status", status: "suspended", reason: "payment_overdue", message: "" });
+    let v = await c1.checkNow();
+    assert.equal(v.code, "suspended");
+    assert.match(v.message, /payment is overdue/);
+    await act({ do: "status", status: "active", reason: "payment_overdue", message: "" });
+    v = await c1.checkNow();
+    assert.equal(v.code, "ok");
+  });
+
+  test("block with own message → shown exactly", async () => {
+    await admin.get(`/licence?id=${LIC}`);
+    await act({ do: "status", status: "blocked", reason: "other", message: "Call us please." });
+    assert.equal((await c1.checkNow()).message, "Call us please.");
+    await act({ do: "status", status: "active", reason: "other", message: "" });
+    assert.equal((await c1.checkNow()).code, "ok");
+  });
+
+  test("paid-until: date in the past → expired; +30 days → active; YUMI stops offline at the date", async () => {
+    await admin.get(`/licence?id=${LIC}`);
+    await act({ do: "until", until: "2020-01-01" });
+    assert.equal((await c1.checkNow()).code, "expired");
+    await act({ do: "extend", days: "30" });
+    assert.equal((await c1.checkNow()).code, "ok");
+    net.up = false;
+    c1.skew.s = 31 * 86400;
+    assert.equal(c1.status().code, "expired");
+    c1.skew.s = 0;
+    net.up = true;
+    await c1.checkNow();
+  });
+
+  test("plan switches: channels off reaches YUMI", async () => {
+    await admin.get(`/licence?id=${LIC}`);
+    await act({ do: "features", feat_chat: "1", feat_automations: "1", feat_skills: "1" });
+    const v = await c1.checkNow();
+    assert.equal(v.features.channels, false);
+    assert.equal(v.features.chat, true);
+    await act({ do: "features", feat_chat: "1", feat_channels: "1", feat_automations: "1", feat_skills: "1" });
+    assert.equal((await c1.checkNow()).features.channels, true);
+  });
+
+  test("remove a computer → locked; restore → works", async () => {
+    const dev = stateOf(c2).device_id;
+    await admin.get(`/licence?id=${LIC}`);
+    await act({ do: "device_remove", device: dev, reason: "device_removed" });
+    assert.equal((await c2.checkNow()).code, "device_removed");
+    await act({ do: "device_restore", device: dev });
+    assert.notEqual((await c2.checkNow()).code, "device_removed");
+  });
+
+  test("copied installation is detected and stopped", async () => {
+    const c3 = client("pc3-copy");
+    cpSync(join(c1.dir, "licence"), join(c3.dir, "licence"), { recursive: true });
+    let v1;
+    let v3;
+    for (let i = 0; i < 4; i++) {
+      v1 = await c1.checkNow();
+      v3 = await c3.checkNow();
+    }
+    assert.equal(v1.code, "device_removed");
+    assert.equal(v3.reason_code, "device_copied");
+    await admin.get(`/licence?id=${LIC}`);
+    await act({ do: "device_restore", device: stateOf(c1).device_id });
+    assert.equal((await c1.checkNow()).code, "ok");
+  });
+
+  test("tampered saved licence and fake key are rejected", async () => {
+    const fake = client("pc1", { trustedKeys: { k1: "A".repeat(43) } });
+    assert.equal(fake.status().code, "invalid");
+  });
+
+  test("customer deactivates → seat freed", async () => {
+    const d = await c2.deactivate();
+    assert.equal(d.ok, true);
+    assert.equal((await client("pc4").activate(KEY)).ok, true);
+  });
+
+  test("new licence key: old key stops activating, new key works", async () => {
+    await admin.get(`/licence?id=${LIC}`);
+    const r = await admin.follow(await act({ do: "reset_key", confirm: "1" }));
+    const newKey = r.text.match(/code class="copy big">(YUMI-[0-9A-Z-]+)</)[1];
+    assert.notEqual(newKey, KEY);
+    assert.equal((await client("pc5").activate(KEY)).error, "invalid_key");
+    await act({ do: "limits", plan: "Pro", devices: "5", grace: "72", check: "60" });
+    assert.equal((await client("pc6").activate(newKey)).ok, true);
+  });
+});
+
+describe("4. settings, reasons, backup key, activity", () => {
+  test("support text and reason text changes reach YUMI", async () => {
+    await admin.get("/settings");
+    await admin.post("/settings", { support_contact: "WeChat: yumi-help", locked_check_minutes: "5", warn_days: "7", copy_flag_limit: "3", display_timezone: "Asia/Shanghai" });
+    const page = (await admin.get("/settings")).text;
+    const fields = {};
+    for (const m of page.matchAll(/name="(title_[a-z_]+|msg_[a-z_]+)"[^>]*value="([^"]*)"/g)) fields[m[1]] = m[2].replaceAll("&#039;", "'").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
+    fields.msg_payment_overdue = "Please pay your YUMI AI invoice.";
+    await admin.post("/settings/reasons", fields);
+    const c = client("pc7");
+    await admin.get(`/licence?id=${LIC}`);
+    const r = await admin.follow(await act({ do: "reset_key", confirm: "1" }));
+    const k = r.text.match(/code class="copy big">(YUMI-[0-9A-Z-]+)</)[1];
+    assert.equal((await c.activate(k)).view.support, "WeChat: yumi-help");
+    await act({ do: "status", status: "suspended", reason: "payment_overdue", message: "" });
+    assert.equal((await c.checkNow()).message, "Please pay your YUMI AI invoice.");
+    await act({ do: "status", status: "active", reason: "payment_overdue", message: "" });
+  });
+
+  test("backup key downloads once and its secret is not kept on the server", async () => {
+    await admin.get("/settings");
+    const r = await admin.post("/settings/backup-key", {});
+    assert.match(r.headers.get("content-disposition") || "", /KEEP-OFFLINE/);
+    assert.match(r.text, /secret: [A-Za-z0-9+/=]{80,}/);
+    const priv = join(home, "yumi-private", "keys");
+    assert.ok(existsSync(join(priv, "k2.public.txt")));
+    assert.ok(!existsSync(join(priv, "k2.secret")));
+    await admin.get("/settings");
+    const again = await admin.follow(await admin.post("/settings/backup-key", {}));
+    assert.match(again.text, /already exists/);
+  });
+
+  test("activity shows admin changes and YUMI events", async () => {
+    const t = auditActions();
+    for (const a of ["setup_completed", "admin_login", "licence_created", "licence_changed", "device_activated", "possible_copy", "device_changed", "licence_key_replaced", "setting_changed", "reason_changed", "backup_key_created"]) {
+      assert.match(t, new RegExp(`^${a}$`, "m"), `missing ${a}`);
+    }
+    assert.match((await admin.get("/activity")).text, /licence changed/);
+  });
+});
+
+describe("5. API hardening and brute force", () => {
+  test("wrong method / type / size / json", async () => {
+    const post = (b, h = { "content-type": "application/json" }) => fetch(`${L}/v1/activate`, { method: "POST", headers: h, body: b });
+    assert.equal((await fetch(`${L}/v1/activate`)).status, 405);
+    assert.equal((await post("{}", { "content-type": "text/plain" })).status, 415);
+    assert.equal((await post(JSON.stringify({ x: "a".repeat(10000) }))).status, 413);
+    assert.equal((await post("{nope")).status, 400);
+    assert.equal((await fetch(`${L}/v1/nope`)).status, 404);
+  });
+
+  test("10 wrong licence keys → locked out", async () => {
+    const m = client("pc-brute");
+    const errors = [];
+    for (let i = 0; i < 12; i++) errors.push((await m.activate(`YUMI-AAAAA-AAAAA-AAAAA-AAAA${i % 10}`)).error);
+    const firstLock = errors.indexOf("too_many_attempts");
+    assert.ok(firstLock > 0 && firstLock <= 10, errors.join(","));
+    assert.ok(errors.slice(0, firstLock).every((e) => e === "invalid_key"));
+    assert.equal((await m.activate(KEY)).error, "too_many_attempts", "even the right key waits");
+  });
+
+  test("admin account locks after 5 wrong passwords", async () => {
+    const b = new Browser(A);
+    for (let i = 0; i < 5; i++) {
+      await b.get("/login");
+      await b.post("/login", { email: ADMIN_EMAIL, password: "wrong password!!", code: "123456" });
+    }
+    await b.get("/login");
+    const r = await b.post("/login", { email: ADMIN_EMAIL, password: ADMIN_PASS, code: totp(SECRET) });
+    assert.match(r.text, /locked/);
+  });
+});
+
+describe("6. clean run", () => {
+  test("no PHP warnings, notices or errors were logged", () => {
+    const log = join(home, "yumi-private", "logs", "php-error.log");
+    const fileLog = existsSync(log) ? readFileSync(log, "utf8") : "";
+    assert.equal(fileLog.trim(), "", fileLog.slice(0, 500));
+    assert.deepEqual(phpProblems, []);
+  });
+});
