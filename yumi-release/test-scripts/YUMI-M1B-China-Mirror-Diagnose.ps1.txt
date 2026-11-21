@@ -61,7 +61,13 @@ if ($mirrorOk) {
 }
 
 Write-Host ""
-Write-Host "China command that works in every case (YUMI AI itself from npmjs.org, everything else from the fast China mirror):"
-Write-Host ("   npm install -g https://registry.npmjs.org/yumi-ai/-/yumi-ai-" + $want + ".tgz --registry=https://registry.npmmirror.com")
+$mm3 = GetJson 'https://registry.npmmirror.com/yumi-ai'
+if ($mm3 -and $mm3.versions.$want.dist.integrity -eq $wantInt) {
+  Write-Host "China command (fast, the mirror has the right file; npm checks the file fingerprint while installing):"
+  Write-Host ("   npm install -g yumi-ai@" + $want + " --registry=https://registry.npmmirror.com")
+} else {
+  Write-Host "The mirror does not have the right file yet. China command until it does (YUMI AI from npmjs.org, the rest from the mirror):"
+  Write-Host ("   npm install -g https://registry.npmjs.org/yumi-ai/-/yumi-ai-" + $want + ".tgz --registry=https://registry.npmmirror.com")
+}
 Write-Host "A PC that already got the wrong tiny package: first  npm uninstall -g yumi-ai  then the command above."
 }
