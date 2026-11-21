@@ -22,7 +22,9 @@ export async function confirmNonClawHubInstall(params: {
     sourceClass: params.sourceClass,
     spec: params.spec,
   });
-  if (params.acknowledged || (process.stdin.isTTY && process.stdout.isTTY)) {
+  const interactive =
+    process.stdin.isTTY && process.stdout.isTTY && process.env.YUMI_AGENT_EXEC !== "1";
+  if (params.acknowledged || interactive) {
     params.runtime.log(theme.warn(warning));
     return params.acknowledged || (await promptYesNo("Install this non-ClawHub plugin source?"));
   }

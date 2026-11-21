@@ -42,6 +42,20 @@ describe("resolveClawHubInstallConfirmation", () => {
     expect(promptYesNo).toHaveBeenCalledWith("Proceed with installation?");
   });
 
+  it("does not prompt commands launched by the YUMI agent, even in a terminal", async () => {
+    setTty(true);
+    vi.stubEnv("YUMI_AGENT_EXEC", "1");
+    try {
+      const { resolveClawHubInstallConfirmation } =
+        await import("./clawhub-install-confirmation.js");
+
+      expect(resolveClawHubInstallConfirmation()).toBeUndefined();
+      expect(promptYesNo).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("does not prompt non-interactive callers", async () => {
     setTty(false);
     const { resolveClawHubInstallConfirmation } = await import("./clawhub-install-confirmation.js");

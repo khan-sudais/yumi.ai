@@ -2,6 +2,12 @@ import type { SystemRunExecutionContext } from "../../packages/gateway-protocol/
 
 export const OPENCLAW_CLI_ENV_VAR = "OPENCLAW_CLI";
 
+/**
+ * YUMI AI: set on every command YUMI launches itself (agent tools, scheduled jobs). Nobody is at the
+ * keyboard of those commands, so CLI questions must never wait for an answer (see src/cli/prompt.ts).
+ */
+export const YUMI_AGENT_EXEC_ENV_VAR = "YUMI_AGENT_EXEC";
+
 /** Child-shell routing hint; it does not authenticate or authorize a Gateway caller. */
 export const SUBAGENT_EXEC_ENV_VAR = "OPENCLAW_SUBAGENT_EXEC";
 
@@ -11,6 +17,7 @@ export function markOpenClawExecEnv<T extends Record<string, string | undefined>
   return {
     ...env,
     [OPENCLAW_CLI_ENV_VAR]: CLI_ENV_VALUE,
+    [YUMI_AGENT_EXEC_ENV_VAR]: CLI_ENV_VALUE,
   };
 }
 

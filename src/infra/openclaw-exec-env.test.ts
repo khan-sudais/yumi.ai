@@ -17,6 +17,7 @@ describe("markOpenClawExecEnv", () => {
     expect(marked).toEqual({
       PATH: "/usr/bin",
       OPENCLAW_CLI: OPENCLAW_CLI_ENV_VALUE,
+      YUMI_AGENT_EXEC: "1",
     });
     expect(marked).not.toBe(env);
     expect(env.OPENCLAW_CLI).toBe("0");

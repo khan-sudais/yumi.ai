@@ -13,7 +13,7 @@ Your AI, your way. YUMI AI is a personal AI assistant that runs on your own comp
 
 In mainland China, a faster download mirror can be used:
 
-    npm install -g yumi-ai --registry=https://registry.npmmirror.com
+    npm install -g yumi-ai@1.1.0 --registry=https://registry.npmmirror.com
 
 ## Get started
 

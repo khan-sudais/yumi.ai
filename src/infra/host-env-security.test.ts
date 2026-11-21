@@ -145,6 +145,7 @@ describe("sanitizeHostExecEnv", () => {
       OPENCLAW_PROFILE: "node-proof",
       OPENCLAW_SYSTEMD_UNIT: "custom-gateway.service",
       OPENCLAW_CLI: OPENCLAW_CLI_ENV_VALUE,
+      YUMI_AGENT_EXEC: "1",
     });
   });
 
@@ -160,6 +161,7 @@ describe("sanitizeHostExecEnv", () => {
     expect(sanitizeHostExecEnv({ baseEnv: serviceEnv })).toEqual({
       ...serviceEnv,
       OPENCLAW_CLI: OPENCLAW_CLI_ENV_VALUE,
+      YUMI_AGENT_EXEC: "1",
     });
   });
 
@@ -191,7 +193,7 @@ NODE_REPL_HISTORY=/tmp/node-repl-history | NODE_V8_COVERAGE=/tmp/coverage | OK=1
     });
 
     expect(env).toEqual(
-      envRecord(`OPENCLAW_CLI=${OPENCLAW_CLI_ENV_VALUE} | PATH=/usr/bin:/bin
+      envRecord(`OPENCLAW_CLI=${OPENCLAW_CLI_ENV_VALUE} | YUMI_AGENT_EXEC=1 | PATH=/usr/bin:/bin
 AWS_CONFIG_FILE=/tmp/aws-config | KUBECONFIG=/tmp/kubeconfig
 GOOGLE_APPLICATION_CREDENTIALS=/tmp/gcp.json | AWS_SHARED_CREDENTIALS_FILE=/tmp/aws-credentials
 AWS_WEB_IDENTITY_TOKEN_FILE=/tmp/aws-web-token | AZURE_AUTH_LOCATION=/tmp/azure-auth.json
@@ -218,6 +220,7 @@ RUSTUP_TOOLCHAIN=/tmp/rustup-toolchain | RUSTUP_UPDATE_ROOT=https://mirror.examp
 
     expect(env).toEqual({
       OPENCLAW_CLI: OPENCLAW_CLI_ENV_VALUE,
+      YUMI_AGENT_EXEC: "1",
       PATH: "/usr/bin:/bin",
       GOOD: "1",
       "NOT-PORTABLE": "x",

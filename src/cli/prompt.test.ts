@@ -72,6 +72,20 @@ describe("promptYesNo", () => {
     expect(resultYes).toBe(true);
   });
 
+  it("takes the default without reading input for commands launched by the YUMI agent", async () => {
+    vi.stubEnv("YUMI_AGENT_EXEC", "1");
+    const write = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+    try {
+      await expect(promptYesNo("Continue?", true)).resolves.toBe(true);
+      await expect(promptYesNo("Continue?", false)).resolves.toBe(false);
+      expect(readlineState.createInterface).not.toHaveBeenCalled();
+      expect(write).toHaveBeenCalledWith("Continue? [y/N] (answered automatically: default)\n");
+    } finally {
+      write.mockRestore();
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("rejects when input closes before an answer is received", async () => {
     readlineState.question.mockReturnValueOnce(new Promise<string>(() => {}));
 

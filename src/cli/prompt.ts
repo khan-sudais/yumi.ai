@@ -50,6 +50,11 @@ export async function promptYesNo(question: string, defaultYes = false): Promise
 }
 
 export async function promptText(question: string): Promise<string> {
+  // YUMI AI: a command launched by YUMI itself has nobody to answer; take the default instead of waiting.
+  if (process.env.YUMI_AGENT_EXEC === "1") {
+    output.write(`${question}(answered automatically: default)\n`);
+    return "";
+  }
   const rl = readline.createInterface({ input, output });
   return await questionUntilClose(rl, question).finally(() => {
     rl.close();
