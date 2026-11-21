@@ -4,6 +4,7 @@
 import { resolveStateDir } from "../../config/state-dir.js";
 import { LICENCE_SERVER_URL, LICENCE_TRUSTED_KEYS } from "./config.js";
 import type { LicenceView } from "./decide.js";
+import { yumiAppVersion } from "./install.js";
 import { LicenceManager } from "./manager.js";
 
 export type { LicenceView } from "./decide.js";
@@ -24,7 +25,11 @@ export class LicenceLockedError extends Error {
   readonly view: LicenceView;
   readonly feature: LicenceFeature;
   constructor(view: LicenceView, feature: LicenceFeature) {
-    super(view.allowed ? `Your YUMI AI plan does not include ${FEATURE_NAMES[feature]}.` : `${view.title}. ${view.message}`);
+    super(
+      view.allowed
+        ? `Your YUMI AI plan does not include ${FEATURE_NAMES[feature]}.`
+        : `${view.title}. ${view.message}`,
+    );
     this.name = "LicenceLockedError";
     this.view = view;
     this.feature = feature;
@@ -39,7 +44,7 @@ export function resolveYumiStateDir(env: NodeJS.ProcessEnv = process.env): strin
 }
 
 /** The one manager for this process (built-in server + keys; nothing configurable). */
-export function getLicenceManager(appVersion = process.env.YUMI_VERSION || "0.0.0"): LicenceManager {
+export function getLicenceManager(appVersion = yumiAppVersion()): LicenceManager {
   if (!active) {
     active = new LicenceManager({
       stateDir: resolveYumiStateDir(),
@@ -69,5 +74,6 @@ export function licenceView(): LicenceView {
 /** Fail-closed gate: throws LicenceLockedError when YUMI may not work right now. */
 export function assertLicenceAllowed(feature: LicenceFeature): void {
   const view = licenceView();
-  if (!view.allowed || view.features[feature] === false) throw new LicenceLockedError(view, feature);
+  if (!view.allowed || view.features[feature] === false)
+    throw new LicenceLockedError(view, feature);
 }

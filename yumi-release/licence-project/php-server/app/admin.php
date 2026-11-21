@@ -579,6 +579,11 @@ function admin_settings(array $me, string $method, string $path): void
             admin_backup_key($actor);
             return;
         }
+        if ($path === '/settings/updates') {
+            admin_save_updates($actor);
+            redirect('/settings');
+            return;
+        }
         if ($path === '/settings/reasons') {
             foreach (load_reasons() as $code => $r) {
                 $t = post_str('title_' . $code, 80);
@@ -649,6 +654,7 @@ function admin_settings(array $me, string $method, string $path): void
         . '<label class="check"><input type="checkbox" name="offline_until_paid" value="1"' . (($s['offline_until_paid'] ?? '1') === '1' ? ' checked' : '') . '> '
         . 'Licences with a paid-until date keep working offline until that date (recommended). Licences with no end date use their own “Works offline for (hours)”.</label>'
         . '<button class="primary">Save</button></form>'
+        . admin_updates_form($s)
         . '<form method="post" action="' . e(url('/settings/reasons')) . '" class="card">' . csrf_field()
         . '<h2>Reasons (the text customers see)</h2><table class="list"><tr><th>Code</th><th>Title (for you)</th><th>Message to customer</th></tr>' . $reasonsRows
         . '<tr><td><input name="new_code" placeholder="new_code" maxlength="40"></td><td><input name="new_title" placeholder="New reason title" maxlength="80"></td><td><input name="new_msg" placeholder="Message to customer" maxlength="300"></td></tr></table>'
@@ -663,6 +669,95 @@ function admin_settings(array $me, string $method, string $path): void
               . 'It lets you move to a new server without updating every YUMI.</p><button>Create backup key (download)</button></form>')
         . '</div>';
     page('Settings', $body, ['active' => '/settings', 'email' => $me['email']]);
+}
+
+/** Asks npm for the file fingerprint of yumi-ai@<version>. Returns [integrity, null] or [null, problem text]. */
+function npm_integrity(string $version): array
+{
+    $base = rtrim((string) (Yumi::$config['npm_registry'] ?? 'https://registry.npmjs.org'), '/');
+    $url = $base . '/yumi-ai/' . rawurlencode($version);
+    $ctx = stream_context_create(['http' => [
+        'timeout' => 20,
+        'ignore_errors' => true,
+        'header' => "Accept: application/json\r\nUser-Agent: yumi-licence-admin\r\n",
+    ]]);
+    $raw = @file_get_contents($url, false, $ctx);
+    $code = 0;
+    $headers = function_exists('http_get_last_response_headers') ? (http_get_last_response_headers() ?? []) : ($http_response_header ?? []);
+    foreach ($headers as $h) {
+        if (preg_match('#^HTTP/\S+\s+(\d{3})#', $h, $m)) $code = (int) $m[1];
+    }
+    if ($raw === false || $code === 0) return [null, 'This server could not reach npm to check version ' . $version . '. Try again in a minute.'];
+    if ($code === 404) return [null, 'Version ' . $version . ' of yumi-ai is not on npm. Publish it first, then save here.'];
+    $j = json_decode((string) $raw, true);
+    $integrity = is_array($j) ? ($j['dist']['integrity'] ?? null) : null;
+    if ($code !== 200 || !is_string($integrity) || !preg_match('#^sha512-[A-Za-z0-9+/]{86}==$#', $integrity) || ($j['version'] ?? null) !== $version) {
+        return [null, 'npm gave an unexpected answer for version ' . $version . ' (HTTP ' . $code . '). Try again later.'];
+    }
+    return [$integrity, null];
+}
+
+function admin_save_updates(string $actor): void
+{
+    $latest = post_str('update_latest', 32);
+    $min = post_str('update_min', 32);
+    $vals = [
+        'update_latest' => $latest,
+        'update_min' => $min,
+        'update_notes_en' => post_str('update_notes_en', 300),
+        'update_notes_zh' => post_str('update_notes_zh', 300),
+        'update_integrity' => '',
+    ];
+    if ($latest === '' && $min !== '') {
+        flash('error', 'A minimum version needs a latest version to update to.');
+        return;
+    }
+    if (($latest !== '' && !is_yumi_version($latest)) || ($min !== '' && !is_yumi_version($min))) {
+        flash('error', 'Write versions like 1.1.0 (or 1.1.0-beta.1).');
+        return;
+    }
+    if ($min !== '' && version_compare($min, $latest, '>')) {
+        flash('error', 'The minimum version cannot be newer than the latest version.');
+        return;
+    }
+    if ($latest !== '') {
+        [$integrity, $problem] = npm_integrity($latest);
+        if ($integrity === null) {
+            flash('error', $problem);
+            return;
+        }
+        $vals['update_integrity'] = $integrity;
+    }
+    $cur = load_settings();
+    foreach ($vals as $k => $v) {
+        if (($cur[$k] ?? '') !== $v) {
+            q('INSERT INTO settings (name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)', [$k, $v]);
+            audit($actor, 'setting_changed', null, null, ['name' => $k, 'value' => $v]);
+        }
+    }
+    flash('ok', $latest === ''
+        ? 'Update offers turned off.'
+        : 'Saved. Computers see version ' . $latest . ' at their next licence check (within about an hour).');
+}
+
+function admin_updates_form(array $s): string
+{
+    $v = fn (string $k) => e((string) ($s[$k] ?? ''));
+    $latest = (string) ($s['update_latest'] ?? '');
+    $integrity = (string) ($s['update_integrity'] ?? '');
+    $state = ($latest !== '' && $integrity !== '')
+        ? '<p>Offering <b>' . e($latest) . '</b> (npm file fingerprint <code>' . e(substr($integrity, 0, 22)) . '…</code>).'
+          . (($s['update_min'] ?? '') !== '' ? ' Computers below <b>' . $v('update_min') . '</b> must update before they can be used.' : ' Updating is voluntary.') . '</p>'
+        : '<p class="muted">No update is offered right now.</p>';
+    return '<form method="post" action="' . e(url('/settings/updates')) . '" class="card">' . csrf_field()
+        . '<h2>YUMI AI updates</h2>' . $state
+        . '<p class="muted">Publish the new version on npm first. When you save, this server checks the version on npm and remembers its file fingerprint; '
+        . 'YUMI only installs a file with exactly that fingerprint. YUMI 1.1 and newer show an “Update now” button; 1.0 does not.</p>'
+        . '<div class="grid2"><label>Latest version (empty = no update offered)<input name="update_latest" value="' . $v('update_latest') . '" maxlength="32" placeholder="1.1.0"></label>'
+        . '<label>Minimum version (empty = voluntary; set only after you tested the latest)<input name="update_min" value="' . $v('update_min') . '" maxlength="32" placeholder="1.1.0"></label></div>'
+        . '<label>What’s new — English (max 300 characters)<textarea name="update_notes_en" maxlength="300" rows="2">' . $v('update_notes_en') . '</textarea></label>'
+        . '<label>What’s new — 中文 (max 300 characters)<textarea name="update_notes_zh" maxlength="300" rows="2">' . $v('update_notes_zh') . '</textarea></label>'
+        . '<button class="primary">Save update settings</button></form>';
 }
 
 function admin_backup_key(string $actor): void
@@ -754,7 +849,7 @@ function yumi_admin(string $path, string $method): void
         redirect('/login');
         return;
     }
-    if ($method === 'POST' && !csrf_ok() && !in_array($path, ['/licence', '/settings', '/settings/reasons', '/settings/backup-key', '/account', '/account/reset-2fa', '/licences/new'], true)) {
+    if ($method === 'POST' && !csrf_ok() && !in_array($path, ['/licence', '/settings', '/settings/reasons', '/settings/updates', '/settings/backup-key', '/account', '/account/reset-2fa', '/licences/new'], true)) {
         http_response_code(403);
         return;
     }
@@ -776,6 +871,7 @@ function yumi_admin(string $path, string $method): void
             return;
         case '/settings':
         case '/settings/reasons':
+        case '/settings/updates':
         case '/settings/backup-key':
             admin_settings($me, $method, $path);
             return;

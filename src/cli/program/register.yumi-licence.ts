@@ -1,11 +1,12 @@
 // YUMI AI licence commands: `yumi activate <key>`, `yumi licence status|check|deactivate`.
 import type { Command } from "commander";
 import { defaultRuntime } from "../../runtime.js";
-import type { LicenceView } from "../../yumi/licence/index.js";
 import { getLicenceManager, yumiLicencePayload } from "../../yumi/licence/gates.js";
+import type { LicenceView } from "../../yumi/licence/index.js";
 import { runCommandWithRuntime } from "../cli-utils.js";
 
-const when = (unixS: number | null) => (unixS ? new Date(unixS * 1000).toLocaleString() : "no end date");
+const when = (unixS: number | null) =>
+  unixS ? new Date(unixS * 1000).toLocaleString() : "no end date";
 
 function printView(v: LicenceView): void {
   const log = defaultRuntime.log;
@@ -14,10 +15,19 @@ function printView(v: LicenceView): void {
   if (v.plan) log(`  Plan: ${v.plan}  ·  Computers allowed: ${v.devices_allowed ?? "?"}`);
   if (v.paid_until !== null || v.plan) log(`  Paid until: ${when(v.paid_until)}`);
   if (v.last_ok) log(`  Last licence check: ${when(v.last_ok)}`);
-  const off = Object.entries(v.features).filter(([, on]) => !on).map(([k]) => k);
+  const off = Object.entries(v.features)
+    .filter(([, on]) => !on)
+    .map(([k]) => k);
   if (v.allowed && off.length > 0) log(`  Not in your plan: ${off.join(", ")}`);
   if (v.support) log(`  Support: ${v.support}`);
-  if (v.code === "not_activated") log("  Activate with: yumi activate YUMI-XXXXX-XXXXX-XXXXX-XXXXX");
+  if (v.code === "not_activated")
+    log("  Activate with: yumi activate YUMI-XXXXX-XXXXX-XXXXX-XXXXX");
+  if (v.update?.available) {
+    log(
+      `  ${v.update.required ? "Update required" : "Update available"}: YUMI AI ${v.update.latest} (this computer: ${v.update.current})`,
+    );
+    log("  Update with: yumi update");
+  }
 }
 
 export function registerYumiLicenceCommands(program: Command): void {
@@ -30,12 +40,27 @@ export function registerYumiLicenceCommands(program: Command): void {
       await runCommandWithRuntime(defaultRuntime, async () => {
         const result = await getLicenceManager().activate(String(key ?? ""));
         if (opts.json) {
-          defaultRuntime.log(JSON.stringify({ ok: result.ok, error: result.error ?? null, message: result.message ?? null, licence: yumiLicencePayload(result.view) }, null, 2));
+          defaultRuntime.log(
+            JSON.stringify(
+              {
+                ok: result.ok,
+                error: result.error ?? null,
+                message: result.message ?? null,
+                licence: yumiLicencePayload(result.view),
+              },
+              null,
+              2,
+            ),
+          );
         } else if (result.ok) {
           printView(result.view);
-          defaultRuntime.log("  YUMI AI is ready. If the gateway is running it picks this up within a minute.");
+          defaultRuntime.log(
+            "  YUMI AI is ready. If the gateway is running it picks this up within a minute.",
+          );
         } else {
-          defaultRuntime.error(`✖ Activation failed: ${result.message ?? result.error ?? "unknown error"}`);
+          defaultRuntime.error(
+            `✖ Activation failed: ${result.message ?? result.error ?? "unknown error"}`,
+          );
         }
         if (!result.ok) process.exitCode = 1;
       });
@@ -81,7 +106,9 @@ export function registerYumiLicenceCommands(program: Command): void {
     .action(async (opts: { yes?: boolean; json?: boolean }) => {
       await runCommandWithRuntime(defaultRuntime, async () => {
         if (!opts.yes) {
-          defaultRuntime.error("This stops YUMI AI on this computer. Run again with --yes to confirm.");
+          defaultRuntime.error(
+            "This stops YUMI AI on this computer. Run again with --yes to confirm.",
+          );
           process.exitCode = 1;
           return;
         }

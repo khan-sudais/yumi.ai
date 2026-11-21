@@ -1,5 +1,6 @@
 // Admin operations. Used by admin.mjs today and by the admin panel back end later.
 // The admin panel can also edit MySQL directly; these functions show exactly which columns to change.
+import { isYumiVersion } from "./status.mjs";
 import { generateLicenceKey, licenceKeyHash, licenceKeyHint, newPublicId, normalizeLicenceKey } from "./util.mjs";
 
 export class AdminError extends Error {}
@@ -201,6 +202,79 @@ export async function setSetting(pool, actor, name, value) {
       name,
       String(value).slice(0, 500),
     ]);
+  });
+}
+
+/** Asks npm for the file fingerprint of yumi-ai@<version>. */
+export async function npmIntegrity(version, { registry = "https://registry.npmjs.org", fetchImpl = fetch } = {}) {
+  let res;
+  try {
+    res = await fetchImpl(`${registry.replace(/\/+$/, "")}/yumi-ai/${encodeURIComponent(version)}`, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch {
+    throw new AdminError(`could not reach npm to check version ${version}; try again in a minute`);
+  }
+  if (res.status === 404) throw new AdminError(`version ${version} of yumi-ai is not on npm; publish it first`);
+  const json = await res.json().catch(() => null);
+  const integrity = json?.dist?.integrity;
+  if (res.status !== 200 || json?.version !== version || typeof integrity !== "string" || !/^sha512-[A-Za-z0-9+/]{86}==$/.test(integrity)) {
+    throw new AdminError(`npm gave an unexpected answer for version ${version} (HTTP ${res.status})`);
+  }
+  return integrity;
+}
+
+/** Semver order (same as YUMI's own): true when a is newer than b. */
+function versionGreater(a, b) {
+  const [ca, pa] = a.split(/-(.*)/s);
+  const [cb, pb] = b.split(/-(.*)/s);
+  const na = ca.split(".").map(Number);
+  const nb = cb.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if (na[i] !== nb[i]) return na[i] > nb[i];
+  if (pa === pb) return false;
+  if (pa === undefined) return true;
+  if (pb === undefined) return false;
+  const xa = pa.split(".");
+  const xb = pb.split(".");
+  for (let i = 0; i < Math.max(xa.length, xb.length); i++) {
+    const x = xa[i];
+    const y = xb[i];
+    if (x === y) continue;
+    if (x === undefined) return false;
+    if (y === undefined) return true;
+    const nx = /^\d+$/.test(x);
+    const ny = /^\d+$/.test(y);
+    if (nx && ny) return Number(x) > Number(y);
+    if (nx !== ny) return ny;
+    return x > y;
+  }
+  return false;
+}
+
+/** Settings → YUMI AI updates. latest "" = no offer. */
+export async function setUpdate(pool, actor, { latest = "", min = "", notesEn = "", notesZh = "" }, npm = {}) {
+  if (latest === "" && min !== "") throw new AdminError("a minimum version needs a latest version to update to");
+  if ((latest !== "" && !isYumiVersion(latest)) || (min !== "" && !isYumiVersion(min))) {
+    throw new AdminError("write versions like 1.1.0 (or 1.1.0-beta.1)");
+  }
+  if (min !== "" && versionGreater(min, latest)) throw new AdminError("the minimum version cannot be newer than the latest version");
+  const values = {
+    update_latest: latest,
+    update_min: min,
+    update_notes_en: [...String(notesEn).trim()].slice(0, 300).join(""),
+    update_notes_zh: [...String(notesZh).trim()].slice(0, 300).join(""),
+    update_integrity: latest === "" ? "" : await npmIntegrity(latest, npm),
+  };
+  return withActor(pool, actor, async (conn) => {
+    for (const [name, value] of Object.entries(values)) {
+      await conn.query("INSERT INTO settings (name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [name, value]);
+      await conn.query("INSERT INTO audit_log (actor, action, detail) VALUES (?, 'setting_changed', JSON_OBJECT('name', ?, 'value', ?))", [
+        actor,
+        name,
+        value,
+      ]);
+    }
   });
 }
 

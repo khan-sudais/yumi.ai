@@ -72,5 +72,5 @@ version that fits: `yumi plugins install <package>@<version> --force`, and tell 
 ## Licence, updates, health
 
 - Licence: `yumi licence`, after a renewal `yumi licence check`.
-- Update YUMI AI: `npm install -g yumi-ai@latest` (the user runs it in Command Prompt; YUMI restarts afterwards).
+- Update YUMI AI: the user clicks “Update now” in the dashboard banner, or runs `yumi update` in Command Prompt (it stops YUMI, installs the new version, checks it and starts YUMI again; if anything fails it puts the old version back). You cannot run it yourself from a chat. `yumi update --check` only shows whether a newer version exists.
 - Health: `yumi gateway status`, `yumi doctor`, `yumi doctor --fix`, recent logs `yumi logs`.

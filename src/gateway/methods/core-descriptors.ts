@@ -726,4 +726,7 @@ export const CORE_GATEWAY_METHOD_SPECS = [
   ["yumi.licence.status", "yumi-licence", "operator.read", "2026.10"],
   ["yumi.licence.check", "yumi-licence", "operator.read", "2026.10"],
   ["yumi.licence.activate", "yumi-licence", "operator.admin", "2026.10", CONTROL_PLANE_WRITE],
+  // YUMI AI updates (dashboard banner / "Update now")
+  ["yumi.update.status", "yumi-update", "operator.read", "2026.10"],
+  ["yumi.update.run", "yumi-update", "operator.admin", "2026.10", CONTROL_PLANE_WRITE],
 ] as const satisfies readonly CoreGatewayMethodSpecRow[];

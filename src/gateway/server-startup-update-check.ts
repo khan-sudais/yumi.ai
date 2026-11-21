@@ -92,6 +92,11 @@ export function createDeferredGatewayUpdateCheck(params: {
       return;
     }
     started = true;
+    // YUMI AI: no upstream update check (it targets the "openclaw" package and overseas hosts); YUMI's own
+    // update offer arrives with the signed licence check.
+    if (process.env.OPENCLAW_PROFILE === "yumi") {
+      return;
+    }
     runWatcher = startUpdateRunWatcher({
       lifecycle,
       broadcast: (event, payload) =>
@@ -156,8 +161,7 @@ export function createDeferredGatewayUpdateCheck(params: {
           }
         })().catch((err: unknown) => {
           if (!stopped) {
-            // YUMI AI: upstream updates are off (YUMI releases update YUMI); nothing to warn about.
-            void err;
+            params.log.warn(`gateway update status failed to initialize: ${String(err)}`);
           }
         });
       })();

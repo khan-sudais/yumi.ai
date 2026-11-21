@@ -2,11 +2,10 @@
 //   gateway start · agent runs (chat / channels / automations) · inbound channel messages ·
 //   every model request · skill/plugin installs · every AI tool call.
 // Every gate fails CLOSED: if the licence cannot be read, YUMI is treated as locked.
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { getLicenceManager, licenceView, resolveYumiStateDir, startLicence } from "./index.js";
 import type { LicenceFeature, LicenceView } from "./index.js";
+import { yumiInstallRoot } from "./install.js";
 
 const FEATURE_NAMES: Record<LicenceFeature, string> = {
   chat: "AI chat",
@@ -41,7 +40,8 @@ export function yumiLicenceFeatureMessage(feature: LicenceFeature): string | und
   const v = safeView();
   if (!v) return CHECK_FAILED;
   if (!v.allowed) return lockedText(v);
-  if (v.features[feature] === false) return `Your YUMI AI plan does not include ${FEATURE_NAMES[feature]}.`;
+  if (v.features[feature] === false)
+    return `Your YUMI AI plan does not include ${FEATURE_NAMES[feature]}.`;
   return undefined;
 }
 
@@ -84,33 +84,6 @@ export function yumiLicenceInstallBlockReason(): string | undefined {
 
 // ---------------------------------------------------------------- AI tool guard
 
-let installRootCache: string | null | undefined;
-
-/** YUMI's own program folder (…/node_modules/yumi-ai), found from this compiled file. */
-export function yumiInstallRoot(): string | null {
-  if (installRootCache !== undefined) return installRootCache;
-  installRootCache = null;
-  try {
-    let dir = dirname(fileURLToPath(import.meta.url));
-    for (let i = 0; i < 8; i++) {
-      const pkg = join(dir, "package.json");
-      if (existsSync(pkg)) {
-        const name = JSON.parse(readFileSync(pkg, "utf8"))?.name;
-        if (name === "yumi-ai" || name === "openclaw") {
-          installRootCache = dir;
-          break;
-        }
-      }
-      const parent = dirname(dir);
-      if (parent === dir) break;
-      dir = parent;
-    }
-  } catch {
-    installRootCache = null;
-  }
-  return installRootCache;
-}
-
 const READ_ONLY_TOOLS = new Set(["read", "ls", "list", "glob", "grep", "find", "view"]);
 const norm = (s: string) => s.toLowerCase().replaceAll("\\\\", "/").replaceAll("\\", "/");
 
@@ -132,7 +105,10 @@ export function yumiToolCallBlockReason(toolName: string, params: unknown): stri
   try {
     licenceDirs.push(norm(resolve(resolveYumiStateDir(), "licence")));
   } catch {}
-  if (licenceDirs.some((d) => text.includes(d)) || /\.yumi\/licence|licence\/(device\.key|state\.json)/.test(text)) {
+  if (
+    licenceDirs.some((d) => text.includes(d)) ||
+    /\.yumi\/licence|licence\/(device\.key|state\.json)/.test(text)
+  ) {
     return "Blocked: YUMI AI's licence files are protected. The licence can only be changed by your YUMI AI seller.";
   }
   if (!READ_ONLY_TOOLS.has(toolName.toLowerCase())) {
@@ -148,11 +124,15 @@ export function yumiToolCallBlockReason(toolName: string, params: unknown): stri
 
 // ---------------------------------------------------------------- gateway
 
-export function startYumiLicence(log?: { info: (msg: string) => void; warn: (msg: string) => void }): void {
+export function startYumiLicence(log?: {
+  info: (msg: string) => void;
+  warn: (msg: string) => void;
+}): void {
   try {
     const manager = startLicence();
     const first = manager.current();
-    const line = (v: LicenceView) => `YUMI AI licence: ${v.title}${v.allowed ? "" : ` — ${v.message}`}`;
+    const line = (v: LicenceView) =>
+      `YUMI AI licence: ${v.title}${v.allowed ? "" : ` — ${v.message}`}`;
     if (first.allowed) log?.info(line(first));
     else log?.warn(line(first));
     manager.onChange((v) => {
@@ -180,7 +160,18 @@ export function yumiLicencePayload(v: LicenceView) {
     offlineUntil: v.offline_until,
     lastCheck: v.last_ok,
     features: v.features,
+    update: v.update
+      ? {
+          current: v.update.current,
+          latest: v.update.latest,
+          min: v.update.min,
+          notesEn: v.update.notes_en,
+          notesZh: v.update.notes_zh,
+          available: v.update.available,
+          required: v.update.required,
+        }
+      : null,
   };
 }
 
-export { getLicenceManager };
+export { getLicenceManager, yumiInstallRoot };

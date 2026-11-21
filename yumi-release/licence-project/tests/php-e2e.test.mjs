@@ -444,6 +444,134 @@ describe("4. settings, reasons, backup key, activity", () => {
   });
 });
 
+describe("4b. YUMI AI updates (Settings → YUMI AI updates)", () => {
+  // Fake npm registry: this server asks npm for the file fingerprint when the admin saves a version.
+  const FAKE_INT = (n) => `sha512-${Buffer.alloc(64, n).toString("base64")}`;
+  const published = { "1.1.0": FAKE_INT(1), "1.2.0-beta.1": FAKE_INT(2) };
+  let registry;
+  let cU;
+  const saveUpdates = async (fields) =>
+    admin.follow(await admin.post("/settings/updates", { update_latest: "", update_min: "", update_notes_en: "", update_notes_zh: "", ...fields }));
+  const settingsPage = async () => (await admin.get("/settings")).text;
+
+  before(async () => {
+    const http = await import("node:http");
+    const { writeFileSync } = await import("node:fs");
+    registry = http.createServer((req, res) => {
+      const m = req.url.match(/^\/yumi-ai\/([^/?]+)$/);
+      const v = m ? decodeURIComponent(m[1]) : null;
+      if (v && published[v]) {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ name: "yumi-ai", version: v, dist: { integrity: published[v], tarball: "x" } }));
+      } else {
+        res.writeHead(404, { "content-type": "application/json" });
+        res.end('{"error":"Not found"}');
+      }
+    });
+    await new Promise((r) => registry.listen(0, "127.0.0.1", r));
+    const cfg = join(home, "yumi-private", "config.php");
+    const text = readFileSync(cfg, "utf8").replace(/\);\s*$/, `  'npm_registry' => 'http://127.0.0.1:${registry.address().port}',\n);\n`);
+    writeFileSync(cfg, text);
+    await admin.get("/licences/new");
+    const r = await admin.follow(await admin.post("/licences/new", {
+      email: "upd@example.com", name: "Updater", plan: "Pro", devices: "3", period: "days", days: "30", grace: "72", check: "60",
+      feat_chat: "1", feat_channels: "1", feat_automations: "1", feat_skills: "1", note: "update tests",
+    }));
+    const key = r.text.match(/code class="copy big">(YUMI-[0-9A-Z-]+)</)[1];
+    cU = client("pc-upd", { appVersion: "1.0.0" });
+    assert.equal((await cU.activate(key)).ok, true);
+  });
+  after(() => registry?.close());
+
+  test("no offer by default", async () => {
+    assert.equal((await cU.checkNow()).update, null);
+    assert.match(await settingsPage(), /No update is offered right now/);
+  });
+
+  test("admin offers 1.1.0 → YUMI 1.0.0 sees it with npm's fingerprint; voluntary; a 1.1.0 YUMI sees nothing new", async () => {
+    await admin.get("/settings");
+    const r = await saveUpdates({ update_latest: "1.1.0", update_notes_en: "Faster in China.", update_notes_zh: "中国网络下更快。" });
+    assert.match(r.text, /Computers see version 1\.1\.0/);
+    assert.match(await settingsPage(), /Offering <b>1\.1\.0<\/b>/);
+    const v = await cU.checkNow();
+    assert.equal(v.code, "ok");
+    assert.equal(v.allowed, true);
+    assert.deepEqual(v.update, {
+      current: "1.0.0", latest: "1.1.0", integrity: published["1.1.0"], min: null,
+      notes_en: "Faster in China.", notes_zh: "中国网络下更快。", available: true, required: false,
+    });
+    const newer = client("pc-upd", { appVersion: "1.1.0" });
+    assert.equal(newer.status().update.available, false);
+    assert.match(auditActions(), /setting_changed/);
+  });
+
+  test("refused: version not on npm, minimum newer than latest, bad version text — nothing changes", async () => {
+    await admin.get("/settings");
+    let r = await saveUpdates({ update_latest: "9.9.9" });
+    assert.match(r.text, /Version 9\.9\.9 of yumi-ai is not on npm/);
+    r = await saveUpdates({ update_latest: "1.1.0", update_min: "1.2.0" });
+    assert.match(r.text, /minimum version cannot be newer/);
+    r = await saveUpdates({ update_latest: "latest" });
+    assert.match(r.text, /Write versions like 1\.1\.0/);
+    r = await saveUpdates({ update_min: "1.0.0" });
+    assert.match(r.text, /needs a latest version/);
+    assert.equal((await cU.checkNow()).update.latest, "1.1.0", "the earlier offer is untouched");
+  });
+
+  test("minimum version: older YUMI locks only after an online check, keeps working offline, works again once updated", async () => {
+    await admin.get("/settings");
+    await saveUpdates({ update_latest: "1.1.0", update_min: "1.1.0" });
+    let v = await cU.checkNow();
+    assert.equal(v.code, "update_required");
+    assert.equal(v.allowed, false);
+    assert.equal(v.update.required, true);
+    assert.match(v.message, /\(1\.0\.0\) can no longer be used\. Update to 1\.1\.0/);
+    net.up = false;
+    v = await cU.checkNow();
+    assert.equal(v.code, "offline", "cannot update while offline, so it keeps working");
+    assert.equal(v.allowed, true);
+    net.up = true;
+    assert.equal((await cU.checkNow()).code, "update_required");
+    const updated = client("pc-upd", { appVersion: "1.1.0" }); // same computer after the update
+    v = await updated.checkNow();
+    assert.equal(v.code, "ok");
+    assert.equal(v.update.required, false);
+    const unknown = client("pc-upd", { appVersion: "unknown" }); // version cannot be read: never locked by updates
+    assert.equal(unknown.status().code, "ok");
+    assert.equal(unknown.status().update, null);
+  });
+
+  test("prerelease versions order correctly (1.2.0-beta.1 is newer than 1.1.0, older than 1.2.0)", async () => {
+    await admin.get("/settings");
+    await saveUpdates({ update_latest: "1.2.0-beta.1" });
+    const v = await client("pc-upd", { appVersion: "1.1.0" }).checkNow();
+    assert.equal(v.update.available, true);
+    assert.equal(client("pc-upd", { appVersion: "1.2.0" }).status().update.available, false);
+  });
+
+  test("long notes and support text never push the signal past what YUMI 1.0 accepts (4096)", async () => {
+    await admin.get("/settings");
+    await admin.post("/settings", {
+      support_contact: "W".repeat(200), locked_check_minutes: "5", warn_days: "7", copy_flag_limit: "3", display_timezone: "UTC", offline_until_paid: "1",
+    });
+    await saveUpdates({ update_latest: "1.1.0", update_notes_en: "E".repeat(300), update_notes_zh: "新".repeat(300) });
+    const v = await cU.checkNow();
+    const token = stateOf(cU).token;
+    assert.ok(token.length <= 4096, `token ${token.length} chars`);
+    assert.equal(v.update.latest, "1.1.0", "the offer itself is kept");
+    await admin.post("/settings", {
+      support_contact: "Email: help@example.com", locked_check_minutes: "5", warn_days: "7", copy_flag_limit: "3", display_timezone: "UTC", offline_until_paid: "1",
+    });
+  });
+
+  test("turning offers off: empty latest removes the offer", async () => {
+    await admin.get("/settings");
+    const r = await saveUpdates({});
+    assert.match(r.text, /Update offers turned off/);
+    assert.equal((await cU.checkNow()).update, null);
+  });
+});
+
 describe("5. API hardening and brute force", () => {
   test("wrong method / type / size / json", async () => {
     const post = (b, h = { "content-type": "application/json" }) => fetch(`${L}/v1/activate`, { method: "POST", headers: h, body: b });

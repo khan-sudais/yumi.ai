@@ -10,6 +10,8 @@ export const CONTROL_UI_ROOT_PUBLIC_ASSETS = [
   "favicon.svg",
   "manifest.webmanifest",
   "sw.js",
+  // YUMI AI logo (login screen, chat welcome, favicon set).
+  "yumi-mark.svg",
 ] as const;
 export type ControlUiRootPublicAsset = (typeof CONTROL_UI_ROOT_PUBLIC_ASSETS)[number];
 

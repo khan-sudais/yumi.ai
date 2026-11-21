@@ -1,0 +1,116 @@
+// YUMI AI update helper: a standalone script (Node built-ins only) that the updater writes to a temporary folder
+// and runs from there, because npm replaces YUMI's own program files while it works. It must never import anything
+// from the installed package. Plain string concatenation only (no template literals) so it can live in String.raw.
+//
+// Steps: stop the background YUMI (if it was running) → npm install -g yumi-ai@target (fastest registry first) →
+// check the installed version → if anything failed, install the previous version again → start YUMI again.
+// Every step is written to the update log; the last line is "RESULT ok|rolled-back|failed …".
+export const YUMI_UPDATE_HELPER_SCRIPT = String.raw`
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+
+const p = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const consoleMode = p.mode === "console";
+fs.mkdirSync(path.dirname(p.log), { recursive: true });
+const logFd = fs.openSync(p.log, "a");
+
+function log(line) {
+  fs.writeSync(logFd, new Date().toISOString() + " " + line + "\n");
+  if (consoleMode) process.stdout.write(line + "\n");
+}
+
+function sleep(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+function alive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e && e.code === "EPERM";
+  }
+}
+
+function run(args, timeoutS, showOutput) {
+  const r = spawnSync(p.node, args, {
+    stdio: ["ignore", showOutput && consoleMode ? "inherit" : logFd, showOutput && consoleMode ? "inherit" : logFd],
+    timeout: timeoutS * 1000,
+    windowsHide: true,
+    env: process.env,
+  });
+  return r.status === 0 && !r.error;
+}
+
+function installedVersion() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(p.pkgRoot, "package.json"), "utf8")).version || null;
+  } catch {
+    return null;
+  }
+}
+
+function install(version) {
+  for (const registry of p.registries) {
+    log("Installing YUMI AI " + version + " from " + registry + " …");
+    const ok = run(
+      [p.npmCli, "install", "-g", "yumi-ai@" + version, "--registry=" + registry, "--prefix", p.prefix,
+        "--no-fund", "--no-audit", "--loglevel=warn"],
+      p.installTimeoutS,
+      true,
+    );
+    if (ok && installedVersion() === version) return true;
+    log("  that did not work" + (ok ? " (installed version is " + installedVersion() + ")" : ""));
+  }
+  return false;
+}
+
+function works(version) {
+  const r = spawnSync(p.node, [p.entry, "--version"], { encoding: "utf8", timeout: 120000, windowsHide: true, env: process.env });
+  return r.status === 0 && String(r.stdout).indexOf(version) !== -1;
+}
+
+let result = "failed";
+let detail = "";
+try {
+  log("YUMI AI update: " + p.previous + " -> " + p.target);
+  if (p.service) {
+    log("Stopping YUMI AI …");
+    run([p.entry, "gateway", "stop", "--force"], 180, false);
+  }
+  if (p.waitPid) {
+    for (let i = 0; i < 120 && alive(p.waitPid); i++) sleep(500);
+    if (alive(p.waitPid)) log("  YUMI AI (process " + p.waitPid + ") is still running; trying anyway");
+  }
+  if (install(p.target) && works(p.target)) {
+    result = "ok";
+    detail = p.target;
+  } else {
+    log("The new version could not be installed. Putting back YUMI AI " + p.previous + " …");
+    if (installedVersion() === p.previous && works(p.previous)) {
+      result = "rolled-back";
+      detail = p.previous + " (npm left the previous version in place)";
+    } else if (install(p.previous) && works(p.previous)) {
+      result = "rolled-back";
+      detail = p.previous;
+    } else {
+      detail = "YUMI AI could not be installed. Run in Command Prompt: npm install -g yumi-ai@" + p.previous;
+    }
+  }
+} catch (e) {
+  detail = String(e && e.message ? e.message : e);
+} finally {
+  if (p.service) {
+    log("Starting YUMI AI …");
+    if (!run([p.entry, "gateway", "start"], 180, false)) log("  YUMI AI did not start. Run in Command Prompt: yumi gateway start");
+  }
+  log("RESULT " + result + " " + detail);
+  fs.closeSync(logFd);
+  // This script and its parameters lived in a private temporary folder; remove it.
+  try {
+    fs.rmSync(path.dirname(process.argv[2]), { recursive: true, force: true });
+  } catch {}
+}
+process.exit(result === "ok" ? 0 : result === "rolled-back" ? 3 : 1);
+`;

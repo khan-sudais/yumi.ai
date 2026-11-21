@@ -73,7 +73,7 @@ function build_signal(array $licence, array $device, int $rank, int $seq, string
     if ($status === 'active' && $paidTs !== null && $paidTs > $offlineUntil && setting_int($settings, 'offline_until_paid', 1) === 1) {
         $offlineUntil = $paidTs;
     }
-    return [
+    $payload = [
         'v' => 1,
         'typ' => 'yumi-licence',
         'iss' => Yumi::$config['issuer'] ?? 'yumi-licence',
@@ -96,6 +96,47 @@ function build_signal(array $licence, array $device, int $rank, int $seq, string
         'nonce' => $nonce,
         'iat' => $now,
     ];
+    $upd = update_offer($settings);
+    return $upd === null ? $payload : fit_update_offer($payload, $upd);
+}
+
+/** Version text YUMI understands: 1.2.3 or 1.2.3-beta.1 */
+function is_yumi_version(string $v): bool
+{
+    return strlen($v) <= 32 && (bool) preg_match('/^\d{1,4}\.\d{1,4}\.\d{1,6}(-[0-9A-Za-z.-]{1,20})?$/', $v);
+}
+
+/** "YUMI AI updates" settings -> the signed offer (latest version + its npm file fingerprint, minimum version, notes). */
+function update_offer(array $settings): ?array
+{
+    $latest = (string) ($settings['update_latest'] ?? '');
+    $integrity = (string) ($settings['update_integrity'] ?? '');
+    if (!is_yumi_version($latest) || !preg_match('#^sha512-[A-Za-z0-9+/]{86}==$#', $integrity)) return null;
+    $min = (string) ($settings['update_min'] ?? '');
+    $notes = function (string $k) use ($settings): ?string {
+        $t = trim((string) ($settings[$k] ?? ''));
+        return $t === '' ? null : mb_substr($t, 0, 300);
+    };
+    return [
+        'latest' => $latest,
+        'integrity' => $integrity,
+        'min' => is_yumi_version($min) ? $min : null,
+        'notes_en' => $notes('update_notes_en'),
+        'notes_zh' => $notes('update_notes_zh'),
+    ];
+}
+
+// YUMI 1.0 refuses a signal token longer than 4096 characters, so the offer must never push the token over it:
+// notes are dropped first, then the whole offer (the licence itself always gets through).
+const SIGNAL_PAYLOAD_MAX_BYTES = 2800; // payload JSON bytes; base64 + header + signature stays well under 4096
+
+function fit_update_offer(array $payload, array $upd): array
+{
+    foreach ([$upd, ['notes_en' => null, 'notes_zh' => null] + $upd] as $candidate) {
+        $try = $payload + ['upd' => $candidate];
+        if (strlen(json_encode($try, YUMI_JSON)) <= SIGNAL_PAYLOAD_MAX_BYTES) return $try;
+    }
+    return $payload;
 }
 
 /** Device position among the licence's active devices (oldest = 1). */

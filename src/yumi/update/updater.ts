@@ -1,0 +1,271 @@
+// YUMI AI updater (yumi update + the dashboard's "Update now"). One owner for updating the yumi-ai npm package;
+// the upstream updater stays off in YUMI because it can only update the "openclaw" package layout.
+//
+// Trust: the version and its npm file fingerprint come from the signed licence signal (Settings → YUMI AI updates).
+// Each registry must report exactly that fingerprint for the version, and npm checks the downloaded file against
+// it, so a fast mirror can be used without trusting it. Without an offer (not activated, older server) the
+// fingerprint from npmjs.org is used, which is what a plain "npm install -g" trusts too.
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join } from "node:path";
+import {
+  disableUpdatedPackageCompileCacheEnv,
+  stripGatewayServiceMarkerEnv,
+} from "../../cli/update-cli/update-command-service-env.js";
+import type { UpdateView } from "../licence/decide.js";
+import { resolveYumiStateDir } from "../licence/index.js";
+import { yumiAppVersion, yumiInstallRoot } from "../licence/install.js";
+import { compareVersions, isYumiVersion } from "../licence/update-offer.js";
+import { YUMI_UPDATE_HELPER_SCRIPT } from "./helper-script.js";
+
+/** Fastest answer wins; the China mirror is listed first so it wins ties. */
+export const YUMI_REGISTRIES = [
+  "https://registry.npmmirror.com",
+  "https://registry.npmjs.org",
+] as const;
+const NPMJS = "https://registry.npmjs.org";
+
+export interface RegistryProbe {
+  registry: string;
+  ms: number;
+  latest: string | null;
+  integrities: Record<string, string>;
+}
+
+export async function probeRegistry(
+  registry: string,
+  fetchImpl: typeof fetch = fetch,
+  timeoutMs = 10_000,
+): Promise<RegistryProbe | null> {
+  const started = performance.now();
+  try {
+    const res = await fetchImpl(`${registry}/yumi-ai`, {
+      headers: { accept: "application/vnd.npm.install-v1+json" },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (res.status !== 200) return null;
+    const json = (await res.json()) as {
+      "dist-tags"?: Record<string, unknown>;
+      versions?: Record<string, { dist?: { integrity?: unknown } }>;
+    };
+    const integrities: Record<string, string> = {};
+    for (const [v, m] of Object.entries(json.versions ?? {})) {
+      if (typeof m?.dist?.integrity === "string") integrities[v] = m.dist.integrity;
+    }
+    const latest = json["dist-tags"]?.latest;
+    return {
+      registry,
+      ms: performance.now() - started,
+      latest: isYumiVersion(latest) ? latest : null,
+      integrities,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export interface YumiUpdatePlan {
+  mode: "console" | "background";
+  previous: string;
+  target: string;
+  integrity: string;
+  /** Registries that serve the target with exactly this fingerprint, fastest first. */
+  registries: string[];
+  node: string;
+  npmCli: string;
+  entry: string;
+  pkgRoot: string;
+  prefix: string;
+  log: string;
+  service: boolean;
+  waitPid: number | null;
+  installTimeoutS: number;
+  env: NodeJS.ProcessEnv;
+}
+
+export type PlanResult =
+  | { ok: true; plan: YumiUpdatePlan }
+  | { ok: false; upToDate?: boolean; message: string };
+
+/** Where this YUMI lives: …/node_modules/yumi-ai inside an "npm install -g" folder. */
+export function resolveGlobalInstall(
+  pkgRoot: string | null,
+  platform = process.platform,
+): { pkgRoot: string; prefix: string } | null {
+  if (!pkgRoot || basename(dirname(pkgRoot)) !== "node_modules") return null;
+  const modules = dirname(pkgRoot);
+  if (platform === "win32") return { pkgRoot, prefix: dirname(modules) };
+  return basename(dirname(modules)) === "lib"
+    ? { pkgRoot, prefix: dirname(dirname(modules)) }
+    : null;
+}
+
+/** npm that came with this Node (no shell needed: run npm-cli.js with node itself). */
+export function resolveNpmCli(node = process.execPath, platform = process.platform): string | null {
+  const candidates =
+    platform === "win32"
+      ? [join(dirname(node), "node_modules", "npm", "bin", "npm-cli.js")]
+      : [
+          join(dirname(dirname(node)), "lib", "node_modules", "npm", "bin", "npm-cli.js"),
+          join(dirname(node), "node_modules", "npm", "bin", "npm-cli.js"),
+        ];
+  return candidates.find((c) => existsSync(c)) ?? null;
+}
+
+export interface PlanOptions {
+  mode: "console" | "background";
+  /** Explicit version (yumi update --version X); otherwise the seller's offer, otherwise npm's latest. */
+  version?: string;
+  offer: UpdateView | null;
+  service: boolean;
+  waitPid?: number | null;
+  force?: boolean;
+  fetchImpl?: typeof fetch;
+  /** Test seams. */
+  pkgRoot?: string | null;
+  node?: string;
+  npmCli?: string | null;
+  previous?: string;
+  stateDir?: string;
+}
+
+export async function planYumiUpdate(o: PlanOptions): Promise<PlanResult> {
+  const install = resolveGlobalInstall(o.pkgRoot !== undefined ? o.pkgRoot : yumiInstallRoot());
+  if (!install) {
+    return {
+      ok: false,
+      message:
+        "This YUMI AI was not installed with “npm install -g yumi-ai”, so it cannot update itself. Update it the way it was installed.",
+    };
+  }
+  const node = o.node ?? process.execPath;
+  const npmCli = o.npmCli !== undefined ? o.npmCli : resolveNpmCli(node);
+  if (!npmCli)
+    return {
+      ok: false,
+      message: `npm was not found next to Node.js (${node}). Reinstall Node.js 24 LTS, then try again.`,
+    };
+  const previous = o.previous ?? yumiAppVersion();
+  if (!isYumiVersion(previous))
+    return { ok: false, message: "The installed YUMI AI version could not be read." };
+  if (o.version !== undefined && !isYumiVersion(o.version))
+    return { ok: false, message: "Write the version like 1.1.0." };
+
+  const probes = (
+    await Promise.all(YUMI_REGISTRIES.map((r) => probeRegistry(r, o.fetchImpl)))
+  ).filter((p): p is RegistryProbe => p !== null);
+  if (probes.length === 0)
+    return {
+      ok: false,
+      message:
+        "No download server could be reached (registry.npmmirror.com, registry.npmjs.org). Check the internet connection.",
+    };
+  const npmjs = probes.find((p) => p.registry === NPMJS) ?? null;
+  const target = o.version ?? o.offer?.latest ?? npmjs?.latest ?? probes[0]!.latest;
+  if (!target) return { ok: false, message: "The newest YUMI AI version could not be found." };
+  if (!o.force && compareVersions(target, previous) === 0) {
+    return { ok: false, upToDate: true, message: `YUMI AI ${previous} is already installed.` };
+  }
+  if (!o.force && !o.version && compareVersions(target, previous) < 0) {
+    return {
+      ok: false,
+      upToDate: true,
+      message: `YUMI AI ${previous} is newer than the offered ${target}; nothing to do.`,
+    };
+  }
+  const integrity =
+    o.offer?.latest === target ? o.offer.integrity : (npmjs ?? probes[0]!).integrities[target];
+  if (!integrity)
+    return { ok: false, message: `YUMI AI ${target} is not on the download servers.` };
+  const registries = probes
+    .filter((p) => p.integrities[target] === integrity)
+    .sort((a, b) => a.ms - b.ms)
+    .map((p) => p.registry);
+  if (registries.length === 0) {
+    return {
+      ok: false,
+      message: `The download servers do not have the exact YUMI AI ${target} file yet (the China mirror can take up to an hour after a release). Try again later.`,
+    };
+  }
+  const stateDir = o.stateDir ?? resolveYumiStateDir();
+  return {
+    ok: true,
+    plan: {
+      mode: o.mode,
+      previous,
+      target,
+      integrity,
+      registries,
+      node,
+      npmCli,
+      entry: join(install.pkgRoot, "yumi.mjs"),
+      pkgRoot: install.pkgRoot,
+      prefix: install.prefix,
+      log: join(stateDir, "logs", "yumi-update.log"),
+      service: o.service,
+      waitPid: o.waitPid ?? null,
+      installTimeoutS: 45 * 60,
+      env: disableUpdatedPackageCompileCacheEnv(
+        withoutAgentMarker(stripGatewayServiceMarkerEnv(process.env)),
+      ),
+    },
+  };
+}
+
+function withoutAgentMarker(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const out = { ...env };
+  delete out.YUMI_AGENT_EXEC;
+  return out;
+}
+
+function writeHelper(plan: YumiUpdatePlan): { script: string; params: string } {
+  const dir = mkdtempSync(join(tmpdir(), "yumi-update-"));
+  const script = join(dir, "yumi-update-helper.mjs");
+  const params = join(dir, "params.json");
+  writeFileSync(script, YUMI_UPDATE_HELPER_SCRIPT, { mode: 0o600 });
+  // The environment (it can hold API keys) is handed to the helper process only, never written to disk.
+  const { env: _env, ...onDisk } = plan;
+  writeFileSync(params, `${JSON.stringify(onDisk)}\n`, { mode: 0o600 });
+  mkdirSync(dirname(plan.log), { recursive: true });
+  return { script, params };
+}
+
+/** yumi update in a terminal: runs the helper here, shows its progress, returns its exit code (0 ok, 3 rolled back). */
+export function runYumiUpdateInConsole(plan: YumiUpdatePlan): number {
+  const { script, params } = writeHelper(plan);
+  const r = spawnSync(plan.node, [script, params], {
+    stdio: "inherit",
+    env: plan.env,
+    windowsHide: true,
+  });
+  return r.status ?? 1;
+}
+
+/** Dashboard "Update now": the helper outlives this gateway (it stops it, updates, and starts it again). */
+export function startYumiUpdateInBackground(plan: YumiUpdatePlan): void {
+  const { script, params } = writeHelper(plan);
+  const child = spawn(plan.node, [script, params], {
+    detached: true,
+    stdio: "ignore",
+    env: plan.env,
+    windowsHide: true,
+  });
+  child.unref();
+}
+
+/** Last line "RESULT …" of the update log, for the dashboard after YUMI restarts. */
+export function readLastYumiUpdateResult(
+  stateDir = resolveYumiStateDir(),
+): { at: string; result: string; detail: string } | null {
+  try {
+    const lines = readFileSync(join(stateDir, "logs", "yumi-update.log"), "utf8")
+      .trimEnd()
+      .split("\n");
+    for (let i = lines.length - 1; i >= 0 && i >= lines.length - 400; i--) {
+      const m = /^(\S+) RESULT (ok|rolled-back|failed) ?(.*)$/.exec(lines[i]!);
+      if (m) return { at: m[1]!, result: m[2]!, detail: m[3] ?? "" };
+    }
+  } catch {}
+  return null;
+}

@@ -4,7 +4,15 @@ import { hostname, platform, release as osRelease } from "node:os";
 import { performance } from "node:perf_hooks";
 import { decide } from "./decide.js";
 import type { LicenceView } from "./decide.js";
-import { fingerprint, newDeviceKey, newNonce, publicRawFromPrivatePem, signReplace, signRequest, verifySignal } from "./signal.js";
+import {
+  fingerprint,
+  newDeviceKey,
+  newNonce,
+  publicRawFromPrivatePem,
+  signReplace,
+  signRequest,
+  verifySignal,
+} from "./signal.js";
 import type { LicenceSignal } from "./signal.js";
 import { LicenceStore } from "./store.js";
 import type { StoredState } from "./store.js";
@@ -36,7 +44,8 @@ export interface ActivateResult {
 type Loaded = { state: StoredState | null; signal: LicenceSignal | null; invalid: boolean };
 type HttpResult = { reached: boolean; status: number; json: any };
 
-const NETWORK_MESSAGE = "Cannot reach the YUMI AI licence server. Check your internet connection and try again.";
+const NETWORK_MESSAGE =
+  "Cannot reach the YUMI AI licence server. Check your internet connection and try again.";
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 export class LicenceManager {
@@ -54,7 +63,8 @@ export class LicenceManager {
 
   constructor(opts: LicenceManagerOptions) {
     const url = new URL(opts.serverUrl);
-    const local = url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
+    const local =
+      url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
     if (url.protocol !== "https:" && !(url.protocol === "http:" && local)) {
       throw new Error("licence server must use https");
     }
@@ -116,14 +126,30 @@ export class LicenceManager {
     const l = this.#load();
     const localNow = this.#o.now() / 1000;
     const now = localNow + (l.state?.offset ?? 0);
-    const view = decide({ now, state: l.state, signal: l.signal, invalid: l.invalid });
+    const view = decide({
+      now,
+      state: l.state,
+      signal: l.signal,
+      invalid: l.invalid,
+      appVersion: this.#o.appVersion,
+    });
     // Remember how far time has moved (clock-rollback protection). Written at most every 5 minutes.
-    if (l.state && l.signal && view.code !== "clock_changed" && now > l.state.high_water + 60 && now - this.#lastHighWaterWrite >= 300) {
+    if (
+      l.state &&
+      l.signal &&
+      view.code !== "clock_changed" &&
+      now > l.state.high_water + 60 &&
+      now - this.#lastHighWaterWrite >= 300
+    ) {
       const release = this.#store.tryLock();
       if (release) {
         try {
           const fresh = this.#store.readState();
-          if (fresh.kind === "ok" && fresh.state.token === l.state.token && now > fresh.state.high_water) {
+          if (
+            fresh.kind === "ok" &&
+            fresh.state.token === l.state.token &&
+            now > fresh.state.high_water
+          ) {
             fresh.state.high_water = Math.floor(now);
             this.#store.writeState(fresh.state);
             this.#lastHighWaterWrite = now;
@@ -246,7 +272,12 @@ export class LicenceManager {
       if (r.kind !== "ok" || !pem) return this.#evaluate();
       const st = r.state;
       const nonce = newNonce();
-      const body = JSON.stringify({ device_id: st.device_id, last_seq: st.seq, nonce, app_version: this.#o.appVersion });
+      const body = JSON.stringify({
+        device_id: st.device_id,
+        last_seq: st.seq,
+        nonce,
+        app_version: this.#o.appVersion,
+      });
       const res = await this.#request("/v1/refresh", body, pem);
       const localNow = this.#o.now() / 1000;
       const signal = this.#verifyAnswer(res, nonce, st.public_key);
@@ -262,7 +293,11 @@ export class LicenceManager {
       } else {
         st.last_attempt = Math.floor(localNow + st.offset);
         st.last_attempt_failed = true;
-        st.last_error = !res.reached ? "network" : res.status === 200 ? "untrusted_response" : String(res.json?.error ?? `http_${res.status}`).slice(0, 40);
+        st.last_error = !res.reached
+          ? "network"
+          : res.status === 200
+            ? "untrusted_response"
+            : String(res.json?.error ?? `http_${res.status}`).slice(0, 40);
       }
       this.#store.writeState(st);
       return this.#evaluate();
@@ -278,7 +313,13 @@ export class LicenceManager {
       release = this.#store.tryLock();
       if (!release) await new Promise((r) => setTimeout(r, 250));
     }
-    if (!release) return { ok: false, error: "busy", message: "A licence check is running. Try again in a minute.", view: this.#evaluate() };
+    if (!release)
+      return {
+        ok: false,
+        error: "busy",
+        message: "A licence check is running. Try again in a minute.",
+        view: this.#evaluate(),
+      };
     try {
       const old = this.#store.readState();
       const oldPem = this.#store.readDeviceKey();
@@ -294,15 +335,22 @@ export class LicenceManager {
       };
       if (old.kind === "ok" && oldPem) {
         try {
-          payload.replaces = { device_id: old.state.device_id, sig: signReplace(oldPem, publicRaw) };
+          payload.replaces = {
+            device_id: old.state.device_id,
+            sig: signReplace(oldPem, publicRaw),
+          };
         } catch {}
       }
       const body = JSON.stringify(payload);
       const res = await this.#request("/v1/activate", body, privatePem);
-      if (!res.reached) return { ok: false, error: "network", message: NETWORK_MESSAGE, view: this.#evaluate() };
+      if (!res.reached)
+        return { ok: false, error: "network", message: NETWORK_MESSAGE, view: this.#evaluate() };
       const signal = this.#verifyAnswer(res, nonce, publicRaw);
       if (!signal) {
-        const error = res.status === 200 ? "untrusted_response" : String(res.json?.error ?? `http_${res.status}`).slice(0, 40);
+        const error =
+          res.status === 200
+            ? "untrusted_response"
+            : String(res.json?.error ?? `http_${res.status}`).slice(0, 40);
         const message =
           res.status === 200
             ? "The licence server answer could not be verified."
@@ -329,7 +377,12 @@ export class LicenceManager {
       });
       this.#lastAttemptMono = this.#o.mono();
       const view = this.#evaluate();
-      return { ok: view.allowed, error: view.allowed ? undefined : view.code, message: view.message, view };
+      return {
+        ok: view.allowed,
+        error: view.allowed ? undefined : view.code,
+        message: view.message,
+        view,
+      };
     } finally {
       release();
     }
@@ -339,18 +392,29 @@ export class LicenceManager {
   async deactivate(): Promise<{ ok: boolean; message: string }> {
     const r = this.#store.readState();
     const pem = this.#store.readDeviceKey();
+    if (r.kind === "none" && !pem) {
+      return { ok: true, message: "YUMI AI is not activated on this computer." };
+    }
     let told = false;
     if (r.kind === "ok" && pem) {
-      const res = await this.#request("/v1/deactivate", JSON.stringify({ device_id: r.state.device_id, nonce: newNonce() }), pem);
+      const res = await this.#request(
+        "/v1/deactivate",
+        JSON.stringify({ device_id: r.state.device_id, nonce: newNonce() }),
+        pem,
+      );
       told = res.status === 200 && res.json?.ok === true;
     }
     this.#store.clear();
     this.#evaluate();
     return told
-      ? { ok: true, message: "YUMI AI was deactivated on this computer. The device seat is free again." }
+      ? {
+          ok: true,
+          message: "YUMI AI was deactivated on this computer. The device seat is free again.",
+        }
       : {
           ok: false,
-          message: "YUMI AI was deactivated on this computer, but the licence server could not be told. Ask support to remove this device if the seat is still in use.",
+          message:
+            "YUMI AI was deactivated on this computer, but the licence server could not be told. Ask support to remove this device if the seat is still in use.",
         };
   }
 }

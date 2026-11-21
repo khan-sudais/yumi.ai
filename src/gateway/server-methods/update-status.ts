@@ -49,6 +49,12 @@ export const updateStatusHandlers: GatewayRequestHandlers = {
     if (!assertValidParams(params, validateUpdateStatusParams, "update.status", respond)) {
       return;
     }
+    if (process.env.OPENCLAW_PROFILE === "yumi") {
+      // YUMI AI updates itself (yumi.update.*); the upstream install detection has nothing to report here
+      // and only produced "Installation ownership could not be determined" plus slow npm lookups.
+      respond(true, { sentinel: null, updateAvailable: null });
+      return;
+    }
     const warn = (stage: string, error: unknown) =>
       context?.logGateway?.warn(`update.status ${stage} failed: ${formatErrorMessage(error)}`);
     const lifecycle = currentUpdateCheckLifecycle();

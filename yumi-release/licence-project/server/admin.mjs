@@ -24,6 +24,8 @@ const HELP = `YUMI AI licence admin
   device-restore <dev_id>                                        undo removal / copy flag
   reasons                                                        reason codes for --reason
   setting <name> <value>                                         support_contact | locked_check_minutes | warn_days | copy_flag_limit | offline_until_paid (1/0)
+  update <version> [--min V] [--notes-en T] [--notes-zh T]       offer a YUMI AI update (version must be on npm)
+  update off                                                     stop offering updates
   audit [<ref>]                                                  change history
 
   <ref> = lic_… id, customer email, or licence key.`;
@@ -137,6 +139,11 @@ export async function main(argv, pool, actor = `admin-cli:${process.env.USER || 
       for (const r of rows) console.log(`${r.code.padEnd(20)} ${r.title} — ${r.message}`);
       return rows;
     }
+    case "update":
+      if (pos[0] === "off") await A.setUpdate(pool, actor, {});
+      else await A.setUpdate(pool, actor, { latest: pos[0] ?? "", min: opt.min ?? "", notesEn: opt.notesEn ?? "", notesZh: opt.notesZh ?? "" });
+      console.log(pos[0] === "off" ? "update offers turned off" : `offering YUMI AI ${pos[0]}${opt.min ? ` (minimum ${opt.min})` : ""}`);
+      break;
     case "setting":
       await A.setSetting(pool, actor, pos[0], pos.slice(1).join(" "));
       console.log(`setting ${pos[0]} updated`);

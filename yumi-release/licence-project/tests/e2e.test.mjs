@@ -481,6 +481,54 @@ describe("F. admin device control, deactivation, audit, DB permissions", () => {
   });
 });
 
+describe("H. YUMI AI updates (same protocol as the PHP edition)", () => {
+  const INT = `sha512-${Buffer.alloc(64, 7).toString("base64")}`;
+  const npm = {
+    registry: "https://npm.test",
+    fetchImpl: async (url) =>
+      url.endsWith("/yumi-ai/1.1.0")
+        ? new Response(JSON.stringify({ name: "yumi-ai", version: "1.1.0", dist: { integrity: INT } }), { status: 200 })
+        : new Response('{"error":"Not found"}', { status: 404 }),
+  };
+  let cU;
+  before(async () => {
+    const r = await A.createLicence(adminPool, ADMIN, { email: "upd@example.com", devices: "2", days: "30" });
+    cU = client("pc-upd-node", { appVersion: "1.0.0" });
+    assert.equal((await cU.activate(r.key)).ok, true);
+  });
+
+  test("offer reaches YUMI with npm's fingerprint; minimum locks an older YUMI only when online", async () => {
+    await A.setUpdate(adminPool, ADMIN, { latest: "1.1.0", notesEn: "New", notesZh: "新" }, npm);
+    let v = await cU.checkNow();
+    assert.equal(v.code, "ok");
+    assert.deepEqual(v.update, { current: "1.0.0", latest: "1.1.0", integrity: INT, min: null, notes_en: "New", notes_zh: "新", available: true, required: false });
+    await A.setUpdate(adminPool, ADMIN, { latest: "1.1.0", min: "1.1.0" }, npm);
+    assert.equal((await cU.checkNow()).code, "update_required");
+    net.up = false;
+    assert.equal((await cU.checkNow()).code, "offline");
+    net.up = true;
+    assert.equal((await client("pc-upd-node", { appVersion: "1.1.0" }).checkNow()).code, "ok");
+  });
+
+  test("refused: not on npm, minimum newer than latest, bad text", async () => {
+    await assert.rejects(A.setUpdate(adminPool, ADMIN, { latest: "9.9.9" }, npm), /not on npm/);
+    await assert.rejects(A.setUpdate(adminPool, ADMIN, { latest: "1.1.0", min: "1.2.0" }, npm), /cannot be newer/);
+    await assert.rejects(A.setUpdate(adminPool, ADMIN, { latest: "latest" }, npm), /write versions like/);
+    await assert.rejects(A.setUpdate(adminPool, ADMIN, { min: "1.0.0" }, npm), /needs a latest version/);
+  });
+
+  test("long notes keep the token within YUMI 1.0's 4096 limit; off removes the offer", async () => {
+    await A.setSetting(adminPool, ADMIN, "support_contact", "W".repeat(200));
+    await A.setUpdate(adminPool, ADMIN, { latest: "1.1.0", notesEn: "E".repeat(300), notesZh: "新".repeat(300) }, npm);
+    const v = await client("pc-upd-node", { appVersion: "1.1.0" }).checkNow();
+    assert.ok(readState(cU).token.length <= 4096, `token ${readState(cU).token.length}`);
+    assert.equal(v.update.latest, "1.1.0");
+    await A.setUpdate(adminPool, ADMIN, {});
+    assert.equal((await cU.checkNow()).update, null);
+    await A.setSetting(adminPool, ADMIN, "support_contact", "WeChat: yumi-support");
+  });
+});
+
 describe("G. brute force", () => {
   test("10 wrong keys from one address → locked out for an hour", async () => {
     const srv = createLicenceApp({ pool: apiPool, signer: { privateKey: signKey, kid: "k1" }, log: { error() {} } });

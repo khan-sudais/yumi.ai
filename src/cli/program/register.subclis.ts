@@ -159,7 +159,14 @@ const entrySpecs: readonly CommandGroupDescriptorSpec<
   ],
   [["secrets"], async (program) => (await import("../secrets-cli.js")).registerSecretsCli(program)],
   [["skills"], async (program) => (await import("../skills-cli.js")).registerSkillsCli(program)],
-  [["update"], async (program) => (await import("../update-cli.js")).registerUpdateCli(program)],
+  [
+    ["update"],
+    async (program) =>
+      // YUMI AI: YUMI's own updater; the upstream one can only update the "openclaw" package.
+      process.env.YUMI_CLI === "1" || process.env.OPENCLAW_PROFILE === "yumi"
+        ? (await import("./register.yumi-update.js")).registerYumiUpdateCommand(program)
+        : (await import("../update-cli.js")).registerUpdateCli(program),
+  ],
   [
     ["completion"],
     async (program) => (await import("../completion-cli.js")).registerCompletionCli(program),

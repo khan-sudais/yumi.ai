@@ -14,6 +14,7 @@ type CoreGatewayHandlerModuleLoader = () => Promise<GatewayRequestHandlers>;
 const CORE_GATEWAY_HANDLER_MODULES = {
   agent: () => import("./agent.js").then((module) => module.agentHandlers),
   "yumi-licence": () => import("./yumi-licence.js").then((module) => module.yumiLicenceHandlers),
+  "yumi-update": () => import("./yumi-update.js").then((module) => module.yumiUpdateHandlers),
   "agent-identity": () =>
     import("./agent-identity.js").then((module) => module.agentIdentityHandlers),
   agents: () => import("./agents.js").then((module) => module.agentsHandlers),

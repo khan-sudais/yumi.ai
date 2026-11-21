@@ -7,7 +7,9 @@ const RETIRED_DEFAULT_REMOTE_MODEL_CATALOG_URL =
   "https://catalog.openclaw.ai/models/v1/catalog.json";
 
 export function isRemoteModelCatalogRefreshEnabled(config: OpenClawConfig): boolean {
-  return config.models?.catalogRefresh?.enabled !== false;
+  // YUMI AI: off unless turned on in the config; the catalog host is overseas (slow or blocked in mainland
+  // China) and YUMI ships its own catalog in the package.
+  return config.models?.catalogRefresh?.enabled ?? process.env.OPENCLAW_PROFILE !== "yumi";
 }
 
 export function resolveRemoteCatalogUrl(config: OpenClawConfig): string {

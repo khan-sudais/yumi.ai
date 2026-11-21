@@ -1,5 +1,6 @@
 import { getOrCreatePromise } from "../../../../src/shared/lazy-promise.ts";
 import { getSafeLocalStorage } from "../../local-storage.ts";
+import { yumiBrandText } from "../../yumi/brand.ts";
 import { en } from "../locales/en.ts";
 import {
   DEFAULT_LOCALE,
@@ -10,7 +11,6 @@ import {
   type Locale,
 } from "./registry.ts";
 import type { TranslationMap } from "./types.ts";
-import { yumiBrandText } from "../../yumi/brand.ts";
 
 function lookupTranslation(map: TranslationMap | undefined, keys: readonly string[]): unknown {
   let value: unknown = map;
@@ -32,7 +32,8 @@ type LocaleTranslationLoader = (locale: Locale) => Promise<TranslationMap | null
 
 export { SUPPORTED_LOCALES, isSupportedLocale };
 
-const RTL_LOCALES = new Set<Locale>(["ar", "fa"]);
+// YUMI AI ships English + 简体中文 only; kept for upstream locales that read right to left.
+const RTL_LOCALES = new Set<string>(["ar", "fa"]);
 
 function syncDocumentLocale(locale: Locale): void {
   if (typeof document === "undefined") {

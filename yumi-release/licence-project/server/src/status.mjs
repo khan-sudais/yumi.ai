@@ -56,6 +56,33 @@ export function computeStatus({ licence, device, rank, reasons, now }) {
   return { status: "active", reason_code: null, message: null };
 }
 
+const VERSION_RE = /^\d{1,4}\.\d{1,4}\.\d{1,6}(-[0-9A-Za-z.-]{1,20})?$/;
+export const isYumiVersion = (v) => typeof v === "string" && v.length <= 32 && VERSION_RE.test(v);
+const INTEGRITY_RE = /^sha512-[A-Za-z0-9+/]{86}==$/;
+
+/** "YUMI AI updates" settings -> the signed offer (same rules as the PHP edition). */
+export function updateOffer(settings) {
+  const latest = settings.get("update_latest") ?? "";
+  const integrity = settings.get("update_integrity") ?? "";
+  if (!isYumiVersion(latest) || !INTEGRITY_RE.test(integrity)) return null;
+  const min = settings.get("update_min") ?? "";
+  const note = (k) => {
+    const v = (settings.get(k) ?? "").trim();
+    return v === "" ? null : [...v].slice(0, 300).join("");
+  };
+  return { latest, integrity, min: isYumiVersion(min) ? min : null, notes_en: note("update_notes_en"), notes_zh: note("update_notes_zh") };
+}
+
+// YUMI 1.0 refuses signal tokens longer than 4096 characters: drop the notes first, then the offer.
+export const SIGNAL_PAYLOAD_MAX_BYTES = 2800;
+export function fitUpdateOffer(payload, upd) {
+  for (const candidate of [upd, { ...upd, notes_en: null, notes_zh: null }]) {
+    const tryPayload = { ...payload, upd: candidate };
+    if (Buffer.byteLength(JSON.stringify(tryPayload)) <= SIGNAL_PAYLOAD_MAX_BYTES) return tryPayload;
+  }
+  return payload;
+}
+
 export function buildSignal({ licence, device, rank, reasons, settings, now, seq, nonce, issuer }) {
   const st = computeStatus({ licence, device, rank, reasons, now });
   const nowS = Math.floor(now / 1000);
@@ -64,7 +91,7 @@ export function buildSignal({ licence, device, rank, reasons, settings, now, seq
   let offlineUntil = nowS + clamp(licence.offline_grace_hours, 1, 8760) * 3600;
   const paidS = toUnix(licence.paid_until);
   if (st.status === "active" && paidS !== null && paidS > offlineUntil && intSetting(settings, "offline_until_paid", 1) === 1) offlineUntil = paidS;
-  return {
+  const payload = {
     v: PROTOCOL_VERSION,
     typ: "yumi-licence",
     iss: issuer,
@@ -87,6 +114,8 @@ export function buildSignal({ licence, device, rank, reasons, settings, now, seq
     nonce,
     iat: nowS,
   };
+  const upd = updateOffer(settings);
+  return upd ? fitUpdateOffer(payload, upd) : payload;
 }
 
 export function signSignal(payload, signer) {

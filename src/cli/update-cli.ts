@@ -141,14 +141,6 @@ export function registerUpdateCli(program: Command) {
     .command("update")
     .description("Update OpenClaw and inspect update channel status");
 
-  update.hook("preAction", () => {
-    if (process.env.YUMI_CLI === "1" || process.env.OPENCLAW_PROFILE === "yumi") {
-      process.stderr.write(
-        "YUMI AI upstream updates are disabled. Updates are managed through official YUMI releases.\n",
-      );
-      process.exit(1);
-    }
-  });
   for (const [flags, description, defaultValue] of UPDATE_OPTION_SPECS) {
     update.option(flags, description, defaultValue);
   }

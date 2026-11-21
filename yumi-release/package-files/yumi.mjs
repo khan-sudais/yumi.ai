@@ -8,6 +8,9 @@ import { fileURLToPath } from "node:url";
 process.env.YUMI_CLI = "1";
 process.env.OPENCLAW_DISABLE_CLI_STARTUP_HELP_FAST_PATH = "1";
 process.env.OPENCLAW_PROFILE = "yumi";
+// Upstream auto-update and its "latest version" check (telemetry.openclaw.ai) stay off: YUMI updates itself
+// through `yumi update` (same as the background service, see src/daemon/service-env.ts).
+process.env.OPENCLAW_NO_AUTO_UPDATE = "1";
 
 const runningAsService = Boolean(process.env.OPENCLAW_SERVICE_MARKER?.trim());
 if (!runningAsService || !process.env.OPENCLAW_STATE_DIR?.trim()) {

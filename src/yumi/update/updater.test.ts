@@ -1,0 +1,260 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import type { UpdateView } from "../licence/decide.js";
+import { YUMI_UPDATE_HELPER_SCRIPT } from "./helper-script.js";
+import {
+  planYumiUpdate,
+  readLastYumiUpdateResult,
+  resolveGlobalInstall,
+  type YumiUpdatePlan,
+} from "./updater.js";
+
+const INT = (n: number) => `sha512-${Buffer.alloc(64, n).toString("base64")}`;
+const MIRROR = "https://registry.npmmirror.com";
+const NPMJS = "https://registry.npmjs.org";
+
+function fakeFetch(
+  servers: Record<
+    string,
+    { delayMs?: number; latest: string; versions: Record<string, string> } | "down"
+  >,
+): typeof fetch {
+  return (async (url: string | URL) => {
+    const base = String(url).replace(/\/yumi-ai$/, "");
+    const s = servers[base];
+    if (!s || s === "down") throw new TypeError("fetch failed");
+    await new Promise((r) => setTimeout(r, s.delayMs ?? 0));
+    const versions = Object.fromEntries(
+      Object.entries(s.versions).map(([v, integrity]) => [v, { dist: { integrity } }]),
+    );
+    return new Response(JSON.stringify({ "dist-tags": { latest: s.latest }, versions }), {
+      status: 200,
+    });
+  }) as typeof fetch;
+}
+
+const offer = (over: Partial<UpdateView> = {}): UpdateView => ({
+  current: "1.0.0",
+  latest: "1.1.0",
+  integrity: INT(1),
+  min: null,
+  notes_en: null,
+  notes_zh: null,
+  available: true,
+  required: false,
+  ...over,
+});
+
+const base = {
+  mode: "background" as const,
+  service: true,
+  pkgRoot: "/usr/lib/node_modules/yumi-ai",
+  node: "/usr/bin/node",
+  npmCli: "/usr/lib/node_modules/npm/bin/npm-cli.js",
+  previous: "1.0.0",
+  stateDir: "/tmp/yumi-state",
+};
+
+describe("resolveGlobalInstall", () => {
+  it("finds the npm -g prefix on Windows and Linux/macOS, refuses other layouts", () => {
+    expect(
+      resolveGlobalInstall(
+        "C:\\Users\\a\\AppData\\Roaming\\npm\\node_modules\\yumi-ai".replaceAll("\\", "/"),
+        "win32",
+      ),
+    ).toEqual({
+      pkgRoot: "C:/Users/a/AppData/Roaming/npm/node_modules/yumi-ai",
+      prefix: "C:/Users/a/AppData/Roaming/npm",
+    });
+    expect(resolveGlobalInstall("/usr/local/lib/node_modules/yumi-ai", "linux")).toEqual({
+      pkgRoot: "/usr/local/lib/node_modules/yumi-ai",
+      prefix: "/usr/local",
+    });
+    expect(resolveGlobalInstall("/home/a/src/yumi.ai", "linux")).toBeNull();
+    expect(resolveGlobalInstall(null, "linux")).toBeNull();
+  });
+});
+
+describe("planYumiUpdate", () => {
+  it("uses the signed offer; only registries with exactly that fingerprint; fastest first", async () => {
+    const r = await planYumiUpdate({
+      ...base,
+      offer: offer(),
+      fetchImpl: fakeFetch({
+        [MIRROR]: { delayMs: 5, latest: "1.1.0", versions: { "1.0.0": INT(0), "1.1.0": INT(1) } },
+        [NPMJS]: { delayMs: 60, latest: "1.1.0", versions: { "1.0.0": INT(0), "1.1.0": INT(1) } },
+      }),
+    });
+    expect(r.ok && r.plan).toMatchObject({
+      target: "1.1.0",
+      previous: "1.0.0",
+      integrity: INT(1),
+      registries: [MIRROR, NPMJS],
+      prefix: "/usr",
+    });
+  });
+
+  it("drops a mirror that serves a different file, and refuses when nobody has the signed file", async () => {
+    const r = await planYumiUpdate({
+      ...base,
+      offer: offer(),
+      fetchImpl: fakeFetch({
+        [MIRROR]: { latest: "0.0.0-stage", versions: { "1.1.0": INT(9) } },
+        [NPMJS]: { latest: "1.1.0", versions: { "1.1.0": INT(1) } },
+      }),
+    });
+    expect(r.ok && r.plan.registries).toEqual([NPMJS]);
+    const none = await planYumiUpdate({
+      ...base,
+      offer: offer(),
+      fetchImpl: fakeFetch({ [MIRROR]: { latest: "1.0.0", versions: {} }, [NPMJS]: "down" }),
+    });
+    expect(none).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("do not have the exact YUMI AI 1.1.0 file yet"),
+    });
+  });
+
+  it("without an offer: npm's latest and npmjs.org's fingerprint; up to date is not an error", async () => {
+    const fetchImpl = fakeFetch({
+      [MIRROR]: { latest: "1.1.0", versions: { "1.1.0": INT(1) } },
+      [NPMJS]: { latest: "1.1.0", versions: { "1.1.0": INT(1) } },
+    });
+    const r = await planYumiUpdate({ ...base, offer: null, fetchImpl });
+    expect(r.ok && r.plan).toMatchObject({ target: "1.1.0", integrity: INT(1) });
+    const same = await planYumiUpdate({ ...base, previous: "1.1.0", offer: null, fetchImpl });
+    expect(same).toMatchObject({ ok: false, upToDate: true });
+  });
+
+  it("explains a non-global install and missing npm", async () => {
+    expect(
+      await planYumiUpdate({ ...base, pkgRoot: "/home/a/yumi.ai", offer: null }),
+    ).toMatchObject({ ok: false, message: expect.stringContaining("npm install -g yumi-ai") });
+    expect(await planYumiUpdate({ ...base, npmCli: null, offer: null })).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("npm was not found"),
+    });
+  });
+});
+
+// ---------------------------------------------------------------- the real helper against a fake npm and a fake YUMI
+
+const FAKE_NPM = `
+import fs from "node:fs";
+import path from "node:path";
+const a = process.argv.slice(2);
+const spec = a.find((x) => x.startsWith("yumi-ai@")).slice(8);
+const reg = a.find((x) => x.startsWith("--registry=")).slice(11);
+const prefix = a[a.indexOf("--prefix") + 1];
+fs.appendFileSync(process.env.FAKE_CALLS, "npm " + spec + " " + reg + "\\n");
+const fail = (process.env.FAKE_FAIL || "").split(",");
+if (fail.includes(spec) || fail.includes(reg)) { console.error("npm ERR! EBUSY"); process.exit(1); }
+const dir = path.join(prefix, "lib", "node_modules", "yumi-ai");
+fs.mkdirSync(dir, { recursive: true });
+fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "yumi-ai", version: spec }));
+`;
+const FAKE_YUMI = `
+import fs from "node:fs";
+const v = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
+const a = process.argv.slice(2);
+if (a[0] === "--version") { if (process.env.FAKE_BROKEN === v) process.exit(1); console.log("YUMI AI " + v + " (engine x)"); process.exit(0); }
+fs.appendFileSync(process.env.FAKE_CALLS, a.join(" ") + " (" + v + ")\\n");
+`;
+
+describe("update helper (real script)", () => {
+  let dir: string;
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  function setup(env: Record<string, string>) {
+    dir = mkdtempSync(join(tmpdir(), "yumi-upd-test-"));
+    const prefix = join(dir, "prefix");
+    const pkgRoot = join(prefix, "lib", "node_modules", "yumi-ai");
+    mkdirSync(pkgRoot, { recursive: true });
+    writeFileSync(
+      join(pkgRoot, "package.json"),
+      JSON.stringify({ name: "yumi-ai", version: "1.0.0" }),
+    );
+    writeFileSync(join(pkgRoot, "yumi.mjs"), FAKE_YUMI);
+    // npm -g replaces the package folder, so the fake YUMI entry has to survive: keep it next to package.json.
+    writeFileSync(join(dir, "npm-cli.mjs"), FAKE_NPM);
+    // Like the real updater: the helper runs from its own folder and removes that folder when done.
+    const run = join(dir, "run");
+    mkdirSync(run);
+    writeFileSync(join(run, "helper.mjs"), YUMI_UPDATE_HELPER_SCRIPT);
+    const calls = join(dir, "calls.txt");
+    writeFileSync(calls, "");
+    const plan: YumiUpdatePlan = {
+      mode: "background",
+      previous: "1.0.0",
+      target: "1.1.0",
+      integrity: INT(1),
+      registries: [MIRROR, NPMJS],
+      node: process.execPath,
+      npmCli: join(dir, "npm-cli.mjs"),
+      entry: join(pkgRoot, "yumi.mjs"),
+      pkgRoot,
+      prefix,
+      log: join(dir, "state", "logs", "yumi-update.log"),
+      service: true,
+      waitPid: null,
+      installTimeoutS: 60,
+      env: {},
+    };
+    const { env: _unused, ...onDisk } = plan;
+    writeFileSync(join(run, "params.json"), JSON.stringify(onDisk));
+    const r = spawnSync(process.execPath, [join(run, "helper.mjs"), join(run, "params.json")], {
+      encoding: "utf8",
+      env: { ...process.env, FAKE_CALLS: calls, ...env },
+    });
+    const version = JSON.parse(readFileSync(join(pkgRoot, "package.json"), "utf8")).version;
+    expect(existsSync(run)).toBe(false);
+    return {
+      code: r.status,
+      calls: readFileSync(calls, "utf8").trim().split("\n"),
+      version,
+      last: readLastYumiUpdateResult(join(dir, "state")),
+    };
+  }
+
+  it("stops YUMI, installs from the fastest registry, checks the version, starts YUMI", () => {
+    const r = setup({});
+    expect(r.code).toBe(0);
+    expect(r.version).toBe("1.1.0");
+    expect(r.calls).toEqual([
+      "gateway stop --force (1.0.0)",
+      `npm 1.1.0 ${MIRROR}`,
+      "gateway start (1.1.0)",
+    ]);
+    expect(r.last).toMatchObject({ result: "ok", detail: "1.1.0" });
+  });
+
+  it("falls back to the next registry when the first one fails", () => {
+    const r = setup({ FAKE_FAIL: MIRROR });
+    expect(r.code).toBe(0);
+    expect(r.calls).toEqual([
+      "gateway stop --force (1.0.0)",
+      `npm 1.1.0 ${MIRROR}`,
+      `npm 1.1.0 ${NPMJS}`,
+      "gateway start (1.1.0)",
+    ]);
+  });
+
+  it("puts the previous version back when the new one cannot be installed, and starts YUMI again", () => {
+    const r = setup({ FAKE_FAIL: "1.1.0" });
+    expect(r.code).toBe(3);
+    expect(r.version).toBe("1.0.0");
+    expect(r.calls.at(-1)).toBe("gateway start (1.0.0)");
+    expect(r.last).toMatchObject({ result: "rolled-back" });
+  });
+
+  it("puts the previous version back when the new one is installed but does not run", () => {
+    const r = setup({ FAKE_BROKEN: "1.1.0" });
+    expect(r.code).toBe(3);
+    expect(r.version).toBe("1.0.0");
+    expect(r.calls).toContain(`npm 1.0.0 ${MIRROR}`);
+    expect(r.calls.at(-1)).toBe("gateway start (1.0.0)");
+  });
+});
