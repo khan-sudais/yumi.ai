@@ -1,0 +1,67 @@
+& {
+$ErrorActionPreference = 'Stop'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
+$Direct = 'https://registry-direct.npmmirror.com/-/package/yumi-ai/syncs'
+function GetJson([string]$url) { try { return Invoke-RestMethod -Uri $url -TimeoutSec 60 -Headers @{ Accept = 'application/json' } } catch { return $null } }
+function Names($obj) { if ($null -eq $obj) { return @() } ; return @($obj.PSObject.Properties | ForEach-Object { $_.Name }) }
+Write-Host "== M1B. China mirror: find out why it gives the wrong YUMI AI file =="
+
+Write-Host "-- 1. Official npm server (npmjs.org)"
+$np = GetJson 'https://registry.npmjs.org/yumi-ai'
+if ($null -eq $np) { throw 'cannot read yumi-ai from registry.npmjs.org - check the internet connection and run again' }
+$want = $np.'dist-tags'.latest
+$wantInt = $np.versions.$want.dist.integrity
+$mb = [math]::Round($np.versions.$want.dist.unpackedSize / 1MB)
+Write-Host ("   latest = " + $want + "   (unpacked size " + $mb + " MB)")
+Write-Host ("   versions = " + ((Names $np.versions) -join ', '))
+
+Write-Host "-- 2. China mirror (npmmirror.com)"
+$mm = GetJson 'https://registry.npmmirror.com/yumi-ai'
+$mLatest = if ($mm) { $mm.'dist-tags'.latest } else { '(none)' }
+$mNames = Names $(if ($mm) { $mm.versions } else { $null })
+Write-Host ("   latest = " + $mLatest)
+Write-Host ("   versions = " + $(if ($mNames.Count) { $mNames -join ', ' } else { '(none)' }))
+$mirrorOk = ($mLatest -eq $want) -and ($mNames -contains $want) -and ($mm.versions.$want.dist.integrity -eq $wantInt)
+if ($mirrorOk) {
+  Write-Host ("[OK] the China mirror already serves yumi-ai " + $want + ", the same file as npmjs.org")
+} else {
+  Write-Host ("[PROBLEM] the China mirror does not serve yumi-ai " + $want + " (customers get: " + $mLatest + ")")
+  Write-Host "-- 3. Ask the mirror to copy yumi-ai again and read its own copy log"
+  $task = $null
+  try { $task = Invoke-RestMethod -Method Put -Uri $Direct -TimeoutSec 60 } catch { Write-Host ("[WARN] copy request failed: " + $_.Exception.Message) }
+  if ($task -and $task.id) {
+    Write-Host ("   copy task " + $task.id + " started, waiting for it to finish (up to 10 min)")
+    $state = $task.state
+    for ($i = 1; $i -le 60 -and ($state -eq 'waiting' -or $state -eq 'processing' -or -not $state); $i++) {
+      Start-Sleep -Seconds 10
+      $t = GetJson ($Direct + '/' + $task.id)
+      if ($t) { $state = $t.state }
+    }
+    Write-Host ("   copy task state = " + $state)
+    $log = ''
+    try { $log = (Invoke-WebRequest -UseBasicParsing -Uri ($Direct + '/' + $task.id + '/log') -TimeoutSec 60).Content } catch { Write-Host ("[WARN] could not read the copy log: " + $_.Exception.Message) }
+    if ($log -is [byte[]]) { $log = [Text.Encoding]::UTF8.GetString($log) }
+    $lines = @($log -split "`n" | Where-Object { $_ -match 'large|skipped|Synced version|fail|error' } | Select-Object -First 12)
+    foreach ($l in $lines) { Write-Host ("   log: " + (($l -replace '[^\x20-\x7E]', '').Trim())) }
+    if ($log -match 'large package version') {
+      Write-Host ""
+      Write-Host "[CAUSE FOUND] The China mirror only copies very large packages that are on its allow list."
+      Write-Host ("              yumi-ai " + $want + " is " + $mb + " MB, so the mirror skipped it and kept only the tiny placeholder.")
+      Write-Host "              Fix: the allow-list request (GitHub, steps in the chat). Until it is accepted, use the China command below."
+    } elseif ($state -eq 'success') {
+      $mm2 = GetJson 'https://registry.npmmirror.com/yumi-ai'
+      if ($mm2 -and $mm2.versions.$want.dist.integrity -eq $wantInt) { Write-Host ("[OK] the mirror copied yumi-ai " + $want + " now") }
+      else { Write-Host "[INFO] copy finished but the mirror still has no correct file - send this whole output to the chat" }
+    } else {
+      Write-Host "[INFO] send this whole output to the chat"
+    }
+  } else {
+    Write-Host "[INFO] the mirror did not accept the copy request - send this whole output to the chat"
+  }
+}
+
+Write-Host ""
+Write-Host "China command that works in every case (YUMI AI itself from npmjs.org, everything else from the fast China mirror):"
+Write-Host ("   npm install -g https://registry.npmjs.org/yumi-ai/-/yumi-ai-" + $want + ".tgz --registry=https://registry.npmmirror.com")
+Write-Host "A PC that already got the wrong tiny package: first  npm uninstall -g yumi-ai  then the command above."
+}

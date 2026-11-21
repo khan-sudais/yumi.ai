@@ -245,10 +245,10 @@ html[lang="zh-CN"] .kicker { letter-spacing: .2em; }
   background: var(--code-bg); color: var(--code-text); border: 1px solid rgba(255, 255, 255, .06);
 }
 .code[hidden] { display: none; }
-.code .prompt { font-family: var(--mono); font-size: 14px; color: var(--term-prompt); user-select: none; -webkit-user-select: none; }
+.code .prompt { align-self: flex-start; padding-top: 5px; font-family: var(--mono); font-size: 14px; color: var(--term-prompt); user-select: none; -webkit-user-select: none; }
 .code code {
-  flex: 1; min-width: 0; font-size: 14.5px; white-space: nowrap; overflow-x: auto;
-  scrollbar-width: thin; padding: 4px 0;
+  flex: 1; min-width: 0; font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere;
+  padding: 4px 0;
 }
 .copy {
   flex: none; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;

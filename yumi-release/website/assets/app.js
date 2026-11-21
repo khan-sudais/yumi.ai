@@ -68,7 +68,7 @@
     'h2.q': 'The install is slow or stuck',
     'h2.a': 'Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop, then run the command for the other region instead. What was already downloaded is kept.',
     'h7.q': 'The install finished in seconds but there is no yumi command',
-    'h7.a': 'The mirror may not have the newest version yet. Run <code>npm uninstall -g yumi-ai</code>, then the install command above (it includes the version number).',
+    'h7.a': 'You probably got a wrong, tiny package. Run <code>npm uninstall -g yumi-ai</code>, then copy and run the install command above again.',
     'h3.q': 'PowerShell says “running scripts is disabled”',
     'h3.a': 'That is a default Windows security setting. Run the same commands in Command Prompt (cmd) instead.',
     'h4.q': 'Moving to a new computer',
