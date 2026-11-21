@@ -15,3 +15,11 @@ Released: `yumi-ai@1.0.0` on npm (https://www.npmjs.com/package/yumi-ai). The ex
 
 Secrets are never stored here: the signing key, database login and admin login live only on the hosting (`yumi-private/`), and the backup key k2 secret is offline with the owner.
 Note: `licence-project/client/src/yumi/licence/manager.ts` already contains the 1.0.1 wording fix for `licence deactivate` on a never-activated PC; the engine source in this repository is exactly what built 1.0.0.
+
+## Branch yumi-1.1 (work in progress, not released)
+`main` and `release/1.0.0` stay exactly as YUMI AI 1.0.0. Branch `yumi-1.1` holds the 1.1 work:
+- engine: YUMI branding everywhere (dashboard, terminal, AI instructions), dashboard English + 简体中文 only,
+  bilingual licence lock screen (applied with `licence-project/engine-patch/b1/apply-b1.py`);
+- `pnpm-lock.yaml` added (it was missing on main because the source's .gitignore excludes it);
+- licence server: offline until the paid-until date (`licence-project/php-server`, not uploaded to Hostinger yet);
+- `website/`: the ai.yumiservices.com page; `docs/YUMI_AI_1.1_Plan.md`: the 1.1 plan.

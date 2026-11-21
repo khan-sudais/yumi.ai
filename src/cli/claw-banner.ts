@@ -1,4 +1,4 @@
-// Shared OpenClaw banner: the dot-matrix lobster mascot beside the OPENCLAW
+// Shared YUMI AI banner: the dot-matrix sparkle beside the YUMI AI
 // wordmark, with a short startup animation on rich interactive terminals.
 // Used by the wizard flows (doctor/onboard/configure) and the foreground
 // gateway run; non-TTY and CI paths always get the plain static banner.
@@ -14,27 +14,26 @@ import { sleep as defaultSleep } from "../utils/sleep.js";
 // Mascot and wordmark are separate so they can be tinted independently; the
 // wordmark starts on mascot row 3, keeping the claws above the text line.
 const MASCOT_ART = [
-  " •●●:.        .:●●•",
-  ":●●●●:        :●●●●:",
-  ".●●●●:.:•●●•:.:●●●●.",
-  " .●●●: •●●●●• :●●●.",
-  " ..:••●●●●●●●●••:..",
-  ".::••••●●●●●●••••::.",
-  " . .:  •●●●●•  :. .",
-  "    .  :●●●●:  .",
-  "      .●●●●●●.",
-  "       :••••:",
+  "         •          ",
+  "        :●:         ",
+  "        ●●●         ",
+  "     .:●●●●●:.      ",
+  " .:•●●●●●●●●●●●•:.  ",
+  "     .:●●●●●:.      ",
+  "        ●●●         ",
+  "        :●:         ",
+  "         •          ",
+  "                    ",
 ] as const;
-// Claw tips with the pincer notch widened; swapping the top two rows in and
-// out produces the "snip".
-const MASCOT_OPEN_ROWS = ["•●•.:.        .:.•●•", ":●●●•:        :•●●●:"] as const;
+// YUMI AI sparkle: no claws to snip, so the open frame equals the closed one.
+const MASCOT_OPEN_ROWS = ["         •          ", "        :●:         "] as const;
 const MASCOT_WIDTH = 20;
 const WORDMARK_ROW_OFFSET = 3;
 
 const WORDMARK_ART = [
-  "█▀▀▀█ █▀▀▀█ █▀▀▀▀ █▄  █ █▀▀▀▀ █     █▀▀▀█ █   █",
-  "█   █ █▀▀▀▀ █▀▀▀  █ ▀▄█ █     █     █▀▀▀█ █▄▀▄█",
-  "▀▀▀▀▀ ▀     ▀▀▀▀▀ ▀   ▀ ▀▀▀▀▀ ▀▀▀▀▀ ▀   ▀ ▀   ▀",
+  "█   █ █   █ █▄ ▄█ ▀▀█▀▀   █▀▀▀█ ▀▀█▀▀            ",
+  " ▀█▀  █   █ █ ▀ █   █     █▀▀▀█   █              ",
+  "  ▀   ▀▀▀▀▀ ▀   ▀ ▀▀▀▀▀   ▀   ▀ ▀▀▀▀▀            ",
 ] as const;
 const GAP = 3;
 const BANNER_WIDTH = MASCOT_WIDTH + GAP + 48;
@@ -89,7 +88,7 @@ function composeFrame(params: {
 
 function plainTitleLine(): string {
   const icon = decorativeEmoji("🦞");
-  return supportsDecorativeEmoji() && icon ? `${icon} OPENCLAW ${icon}` : "OPENCLAW";
+  return supportsDecorativeEmoji() && icon ? `${icon} YUMI AI ${icon}` : "YUMI AI";
 }
 
 // One combined entrance: a left-to-right molt wipe reveals the color, a

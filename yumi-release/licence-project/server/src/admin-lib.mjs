@@ -189,7 +189,7 @@ export async function restoreDevice(pool, actor, deviceId) {
 }
 
 export async function setSetting(pool, actor, name, value) {
-  const names = ["support_contact", "locked_check_minutes", "warn_days", "copy_flag_limit"];
+  const names = ["support_contact", "locked_check_minutes", "warn_days", "copy_flag_limit", "offline_until_paid"];
   if (!names.includes(name)) throw new AdminError(`setting must be one of: ${names.join(", ")}`);
   return withActor(pool, actor, async (conn) => {
     await conn.query("INSERT INTO settings (name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [

@@ -24,6 +24,88 @@ type RequestingClient = {
 const REFRESH_MS = 60_000;
 const when = (s: number | null) => (s ? new Date(s * 1000).toLocaleString() : "");
 
+// Language follows the dashboard (it sets <html lang>): 简体中文 for zh, otherwise English.
+const isZh = () => (document.documentElement.lang || navigator.language || "").toLowerCase().startsWith("zh");
+
+const ZH_TITLES: Record<string, string> = {
+  not_activated: "激活 YUMI AI",
+  invalid: "授权数据有问题",
+  clock_changed: "请检查电脑的日期和时间",
+  blocked: "YUMI AI 已被停用",
+  suspended: "YUMI AI 已暂停使用",
+  expired: "你的 YUMI AI 套餐已到期",
+  device_removed: "这台电脑已从授权中移除",
+  offline_too_long: "需要检查授权",
+};
+
+// Standard English texts (YUMI and the licence server defaults) -> Chinese. Texts the owner typed in the
+// admin panel are shown exactly as written.
+const ZH_MESSAGES: Record<string, string> = {
+  "Enter your licence key to start using YUMI AI.": "请输入授权码，开始使用 YUMI AI。",
+  "The licence data on this computer is damaged or was changed. Click “Check again”, or enter your licence key again.":
+    "这台电脑上的授权数据已损坏或被修改。请点击“重新检查”，或重新输入授权码。",
+  "This computer’s clock was moved back. Set the correct date and time, connect to the internet, then click “Check again”.":
+    "这台电脑的时钟被调回了。请设置正确的日期和时间，连接网络后点击“重新检查”。",
+  "Your YUMI AI licence is blocked. Please contact support.": "你的 YUMI AI 授权已被停用，请联系客服。",
+  "Your YUMI AI licence is suspended. Please contact support.": "你的 YUMI AI 授权已暂停，请联系客服。",
+  "Your YUMI AI plan has ended. Please renew to continue.": "你的 YUMI AI 套餐已到期，请续费后继续使用。",
+  "This computer was removed from your YUMI AI licence.": "这台电脑已从你的 YUMI AI 授权中移除。",
+  "Your YUMI AI payment is overdue. Please renew to continue using YUMI AI.": "你的 YUMI AI 款项已逾期，请续费后继续使用。",
+  "Your YUMI AI plan has ended. Please renew to continue using YUMI AI.": "你的 YUMI AI 套餐已到期，请续费后继续使用。",
+  "Your YUMI AI licence has been suspended. Please contact support.": "你的 YUMI AI 授权已被暂停，请联系客服。",
+  "This YUMI AI licence was refunded and is no longer active.": "此 YUMI AI 授权已退款，不再有效。",
+  "Your YUMI AI licence was blocked because the terms of use were broken. Please contact support.":
+    "由于违反使用条款，你的 YUMI AI 授权已被停用，请联系客服。",
+  "This licence is already in use on the maximum number of devices. Remove a device or upgrade your plan.":
+    "此授权已在允许的最多台电脑上使用。请移除一台电脑或升级套餐。",
+  "This computer was removed from your YUMI AI licence. Enter your licence key again or contact support.":
+    "这台电脑已从你的 YUMI AI 授权中移除。请重新输入授权码或联系客服。",
+  "This YUMI AI installation looks copied from another computer. Please contact support.":
+    "这个 YUMI AI 安装看起来是从另一台电脑复制的，请联系客服。",
+  "Your YUMI AI licence is not active. Please contact support.": "你的 YUMI AI 授权当前无效，请联系客服。",
+};
+
+function zhMessage(l: LicencePayload): string {
+  const m = l.message ?? "";
+  if (ZH_MESSAGES[m]) return ZH_MESSAGES[m];
+  if (m.startsWith("Your YUMI AI plan ended on ")) return `你的 YUMI AI 套餐已于 ${when(l.paidUntil)} 到期，请续费后继续使用。`;
+  if (m.startsWith("Your YUMI AI plan ends on ")) return `你的 YUMI AI 套餐将于 ${when(l.paidUntil)} 到期，请及时续费。`;
+  if (m.startsWith("YUMI AI could not reach the licence server since "))
+    return "YUMI AI 已有一段时间无法连接授权服务器。请连接网络后点击“重新检查”。";
+  return m;
+}
+
+const TEXT = {
+  en: {
+    checkAgain: "Check again",
+    checking: "Checking…",
+    key: "Licence key",
+    activate: "Activate",
+    support: "Support",
+    offline: (d: string) => `YUMI AI is working offline until ${d}.`,
+    noGateway: "Could not reach YUMI AI. Is the gateway running?",
+    activationFailed: "Activation failed. Check the key and your internet connection.",
+    hintBefore: "You can also run ",
+    hintMiddle: " or ",
+    hintAfter: " in a terminal.",
+    keyWord: "KEY",
+  },
+  zh: {
+    checkAgain: "重新检查",
+    checking: "检查中…",
+    key: "授权码",
+    activate: "激活",
+    support: "客服",
+    offline: (d: string) => `YUMI AI 正在离线工作，可使用至 ${d}。`,
+    noGateway: "无法连接 YUMI AI，请确认 YUMI 正在运行。",
+    activationFailed: "激活失败。请检查授权码和网络连接。",
+    hintBefore: "也可以在终端中运行 ",
+    hintMiddle: " 或 ",
+    hintAfter: "。",
+    keyWord: "授权码",
+  },
+};
+
 class YumiLicenceGate extends LitElement {
   static override styles = css`
     :host { position: relative; z-index: 2147483000; font-family: inherit; }
@@ -60,6 +142,11 @@ class YumiLicenceGate extends LitElement {
   private _busy = false;
   private _error = "";
   private _timer: ReturnType<typeof setInterval> | undefined;
+  private _langObserver: MutationObserver | undefined;
+
+  private get tx() {
+    return isZh() ? TEXT.zh : TEXT.en;
+  }
 
   set client(value: RequestingClient | null | undefined) {
     const changed = value !== this._client;
@@ -90,10 +177,13 @@ class YumiLicenceGate extends LitElement {
     }
     super.connectedCallback();
     this._timer = setInterval(() => void this.refresh(), REFRESH_MS);
+    this._langObserver = new MutationObserver(() => this.requestUpdate());
+    this._langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     if (this._timer) clearInterval(this._timer);
+    this._langObserver?.disconnect();
   }
 
   private async call<T>(method: string, params?: unknown): Promise<T | null> {
@@ -120,7 +210,7 @@ class YumiLicenceGate extends LitElement {
     const next = await this.call<LicencePayload>("yumi.licence.check");
     this._busy = false;
     if (next) this._licence = next;
-    else this._error = "Could not reach YUMI AI. Is the gateway running?";
+    else this._error = this.tx.noGateway;
     this.requestUpdate();
   }
 
@@ -137,7 +227,7 @@ class YumiLicenceGate extends LitElement {
       { key },
     );
     this._busy = false;
-    if (!result) this._error = "Activation failed. Check the key and your internet connection.";
+    if (!result) this._error = this.tx.activationFailed;
     else {
       this._licence = result.licence;
       if (!result.ok) this._error = result.message ?? "Activation failed.";
@@ -149,36 +239,38 @@ class YumiLicenceGate extends LitElement {
   override render() {
     const l = this._licence;
     if (!l || !this._connected) return nothing;
+    const tx = this.tx;
+    const zh = isZh();
     if (l.allowed) {
       if (l.code === "offline") {
-        return html`<div class="banner" role="status">YUMI AI is working offline until ${when(l.offlineUntil)}.
-          <button ?disabled=${this._busy} @click=${() => void this.checkAgain()}>Check again</button></div>`;
+        return html`<div class="banner" role="status">${tx.offline(when(l.offlineUntil))}
+          <button ?disabled=${this._busy} @click=${() => void this.checkAgain()}>${tx.checkAgain}</button></div>`;
       }
       if (l.code === "expiring_soon") {
-        return html`<div class="banner" role="status">${l.message}${l.support ? ` · ${l.support}` : ""}</div>`;
+        return html`<div class="banner" role="status">${zh ? zhMessage(l) : l.message}${l.support ? ` · ${l.support}` : ""}</div>`;
       }
       return nothing;
     }
     const askKey = ["not_activated", "device_removed", "invalid", "expired", "blocked", "suspended"].includes(l.code);
     return html`<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="yumi-lic-title">
       <div class="panel">
-        <h2 id="yumi-lic-title">${l.title}</h2>
-        <p>${l.message}</p>
-        ${l.support ? html`<p class="support">Support: ${l.support}</p>` : nothing}
+        <h2 id="yumi-lic-title">${zh ? (ZH_TITLES[l.code] ?? l.title) : l.title}</h2>
+        <p>${zh ? zhMessage(l) : l.message}</p>
+        ${l.support ? html`<p class="support">${tx.support}: ${l.support}</p>` : nothing}
         <div class="row">
           <button class="primary" ?disabled=${this._busy} @click=${() => void this.checkAgain()}>
-            ${this._busy ? "Checking…" : "Check again"}
+            ${this._busy ? tx.checking : tx.checkAgain}
           </button>
         </div>
         ${askKey
           ? html`<form @submit=${(e: Event) => void this.activate(e)}>
-              <label class="muted" for="yumi-lic-key">Licence key</label>
+              <label class="muted" for="yumi-lic-key">${tx.key}</label>
               <input id="yumi-lic-key" name="key" autocomplete="off" spellcheck="false" placeholder="YUMI-XXXXX-XXXXX-XXXXX-XXXXX" />
-              <div class="row"><button type="submit" ?disabled=${this._busy}>Activate</button></div>
+              <div class="row"><button type="submit" ?disabled=${this._busy}>${tx.activate}</button></div>
             </form>`
           : nothing}
         ${this._error ? html`<p class="error">${this._error}</p>` : nothing}
-        <p class="muted">You can also run <code>yumi licence check</code> or <code>yumi activate KEY</code> in a terminal.</p>
+        <p class="muted">${tx.hintBefore}<code>yumi licence check</code>${tx.hintMiddle}<code>yumi activate ${tx.keyWord}</code>${tx.hintAfter}</p>
       </div>
     </div>`;
   }

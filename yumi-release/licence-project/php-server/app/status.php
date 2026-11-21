@@ -65,6 +65,14 @@ function build_signal(array $licence, array $device, int $rank, int $seq, string
     $settings = load_settings();
     [$status, $code, $message] = compute_status($licence, $device, $rank, $reasons, $now);
     $support = $settings['support_contact'] ?? '';
+    // How long YUMI keeps working when it cannot reach this server.
+    // Default: a licence with a paid-until date works offline until that date (YUMI still stops ON that date, even offline).
+    // No end date (or the setting turned off): "Works offline for (hours)" from the licence.
+    $offlineUntil = $now + clampi((int) $licence['offline_grace_hours'], 1, 8760) * 3600;
+    $paidTs = ts($licence['paid_until']);
+    if ($status === 'active' && $paidTs !== null && $paidTs > $offlineUntil && setting_int($settings, 'offline_until_paid', 1) === 1) {
+        $offlineUntil = $paidTs;
+    }
     return [
         'v' => 1,
         'typ' => 'yumi-licence',
@@ -79,7 +87,7 @@ function build_signal(array $licence, array $device, int $rank, int $seq, string
         'plan' => mb_substr((string) $licence['plan_name'], 0, 60),
         'devices_allowed' => (int) $licence['devices_allowed'],
         'paid_until' => ts($licence['paid_until']),
-        'offline_until' => $now + clampi((int) $licence['offline_grace_hours'], 1, 8760) * 3600,
+        'offline_until' => $offlineUntil,
         'check_every' => clampi((int) $licence['check_every_minutes'], 5, 1440) * 60,
         'check_every_locked' => clampi(setting_int($settings, 'locked_check_minutes', 5), 1, 60) * 60,
         'warn_days' => clampi(setting_int($settings, 'warn_days', 7), 0, 60),

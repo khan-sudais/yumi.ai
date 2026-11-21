@@ -306,6 +306,46 @@ describe("3. licences from the admin panel → YUMI", () => {
     await c1.checkNow();
   });
 
+  test("offline: a paid period works offline until its end date; no end date or setting off uses the hours", async () => {
+    const DAY = 86400;
+    const ymd = (d) => new Date(Date.now() + d * DAY * 1000).toISOString().slice(0, 10);
+    const settings = (on) => admin.post("/settings", {
+      support_contact: "Email: help@example.com", locked_check_minutes: "5", warn_days: "7", copy_flag_limit: "3", display_timezone: "UTC",
+      ...(on ? { offline_until_paid: "1" } : {}),
+    });
+    const offlineAfter = async (days) => {
+      net.up = false;
+      await c1.checkNow();
+      c1.skew.s = days * DAY;
+      const code = c1.status().code;
+      c1.skew.s = 0;
+      net.up = true;
+      await c1.checkNow();
+      return code;
+    };
+    await admin.get(`/licence?id=${LIC}`);
+    await act({ do: "until", until: ymd(20) });
+    await c1.checkNow();
+    assert.equal(await offlineAfter(10), "offline", "paid 20 days: still works after 10 days without the server");
+    assert.equal(await offlineAfter(19), "offline", "paid 20 days: still works after 19 days without the server");
+    assert.equal(await offlineAfter(21), "expired", "stops on the paid-until date even offline");
+    await admin.get("/settings");
+    await settings(false);
+    await c1.checkNow();
+    assert.equal(await offlineAfter(2), "offline", "setting off: 72 hours still allowed");
+    assert.equal(await offlineAfter(4), "offline_too_long", "setting off: back to the 72-hour limit");
+    await admin.get("/settings");
+    await settings(true);
+    assert.match((await admin.get("/settings")).text, /name="offline_until_paid" value="1" checked/);
+    await admin.get(`/licence?id=${LIC}`);
+    await act({ do: "until", until: "none" });
+    await c1.checkNow();
+    assert.equal(await offlineAfter(2), "offline", "no end date: 72 hours allowed");
+    assert.equal(await offlineAfter(4), "offline_too_long", "no end date: uses the licence hours");
+    await act({ do: "extend", days: "30" });
+    assert.equal((await c1.checkNow()).code, "ok");
+  });
+
   test("plan switches: channels off reaches YUMI", async () => {
     await admin.get(`/licence?id=${LIC}`);
     await act({ do: "features", feat_chat: "1", feat_automations: "1", feat_skills: "1" });

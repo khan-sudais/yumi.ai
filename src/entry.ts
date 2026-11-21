@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // Boots the OpenClaw CLI entry point under Node.
+// YUMI AI: terminal branding must load before every other module.
+import "./yumi/terminal-brand-early.js";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { format } from "node:util";

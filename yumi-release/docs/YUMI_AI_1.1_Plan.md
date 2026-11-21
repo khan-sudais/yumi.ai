@@ -1,0 +1,107 @@
+# YUMI AI 1.1.0 — plan (draft for owner approval, 20 Nov 2026)
+
+Diagnosis below comes from the published `yumi-ai@1.0.0` package (installed fresh from npm and searched file by file).
+
+## A. Where each "OpenClaw" comes from
+
+| Owner's screenshot | Source found | Fix in 1.1 |
+|---|---|---|
+| Settings → **Ask YUMI AI** opens a chat titled "OpenClaw · System setup and care", box "Message OpenClaw…" | Page `/custodian` = built-in setup assistant. Title + placeholder are dashboard texts (`custodian.title = "OpenClaw"`, `placeholder = "Message OpenClaw…"`) in the dashboard language files | Rename in all language files |
+| Its answer "I can help with OpenClaw setup…" | The AI's built-in system prompt: "You are a personal assistant running inside OpenClaw." (all agents), plus helper prompts ("OpenClaw's realtime voice layer", "exec safety reviewer", "dashboard widget safety reviewer") and 2 setup-assistant skill files | Change every built-in prompt to YUMI AI |
+| **Talk** → trigger words `openclaw, claude, computer` | Engine default voice-wake words (`DEFAULT_TRIGGERS` in voicewake). Saying one of them wakes the voice assistant on a device with a microphone | New defaults (e.g. `yumi`, `hey yumi`); replace the old defaults if a customer never changed them |
+| **Devices** → `openclaw-control-ui` | That is the customer's own browser dashboard; it connects as a device with the internal client name `openclaw-control-ui` | Show a friendly label "YUMI AI dashboard (browser)". Keep the internal name (changing it would break existing pairings) |
+| **MCP** page text + "MCP operator commands" `openclaw mcp …` | Dashboard texts. MCP = standard way to plug extra tools (databases, browsers, company systems) into the AI. The commands are terminal checks: status, doctor, login, reload | Text → YUMI AI, commands → `yumi mcp status --verbose`, `yumi mcp doctor --probe`, `yumi mcp login <name>`, `yumi mcp reload`; remove the outside "Learn more" link |
+| "/" command menu in a new chat | Command descriptions from the engine's command list | Covered by the rename pass |
+| Settings footer `2026.10.6 · git@ff20c7a*`, Devices "2026.10.6" | Engine version shown instead of the product version | Show "YUMI AI 1.1.0 (engine 2026.10.6)" |
+
+Size of the job (1.0.0): ~6 visible English dashboard strings left, but **~115–120 per translated language × 19 languages** (e.g. zh-CN 118, zh-TW 117, ja-JP 115), and **~475 English sentences in the engine** (CLI help, messages, prompts). Also found: "Join the OpenClaw community on {platform}" prompts (outside links), `docs.openclaw.ai` links, CLI help lines ("Chat with OpenClaw", "Update OpenClaw…", "Run the OpenClaw debug proxy", "Search the live OpenClaw docs").
+
+Other findings:
+- **Upstream updates are already off** in 1.0.0 (`yumi update status` → "YUMI AI upstream updates are disabled. Updates are managed through official YUMI releases."). There is no YUMI update channel yet.
+- Engine contains a version/telemetry ping to `telemetry.openclaw.ai` (off unless the user opts in) — switch off permanently.
+- **Channels**: only Telegram is inside the package. Feishu/Lark, QQ bot, Discord, Slack, WhatsApp are downloaded as add-ons from npm (`@openclaw/feishu` …). The newest add-ons need engine **2026.11.6+** (`@openclaw/feishu@2026.11.6` peer `openclaw >=2026.11.6`, pluginApi `>=2026.11.6`); YUMI runs **2026.10.6** → very likely why adding channels fails.
+- **Skills / promos** come from ClawHub (`clawhub.ai`, OpenClaw's overseas store) — may be slow/blocked in China; also blocked on purpose when a plan's "skills" switch is off or the licence is locked.
+- Licence signal parser ignores unknown fields → new signed fields (update info) can be added without breaking 1.0.0.
+
+## A2. Findings from the first real customer install (20 Nov, Windows 11, Chinese locale)
+
+From the owner's log + terminal screenshot (log contains a real licence key — not copied anywhere):
+- **Terminal / onboarding still show OpenClaw**: window title `openclaw-gateway`; big "OPENCLAW" ASCII logo (shown twice: onboarding and gateway start); "Hi — I'm OpenClaw. I keep this system running."; "Windows detected - OpenClaw runs great on WSL2! … https://docs.openclaw.ai/windows"; "Security disclaimer: OpenClaw runs an AI agent … https://docs.openclaw.ai/gateway/security"; "run `openclaw onboard --classic`"; "Run `openclaw gateway run`"; "openclaw gateway install"; "Run openclaw to open the TUI, or openclaw dashboard"; joke taglines after the version line; log folder `%TEMP%\openclaw\openclaw-yumi-<date>.log`.
+- **"Recommended installs"** lists Ollama, LM Studio, Claude Code, Codex CLI with outside links — not useful for China customers.
+- **Every start prints an error**: "update status failed to initialize: Installation ownership could not be determined. Run openclaw gateway status --deep … retry openclaw update …" (the disabled upstream updater still initialises).
+- **Slow in China**: gateway start ~55–60 s with a phase of exactly ~30 s (`cli.command.config-ready 30130 ms`) = a network timeout; `models.list` 63–67 s; first chat message 65 s. The engine fetches catalogs from overseas hosts: `catalog.openclaw.ai` (model catalog), `models.opencode.ai`, `clawhub.ai/v1/feeds/plugins` (add-on catalog). These are slow/blocked from China, so YUMI waits for timeouts.
+- **Tavily web search failed**: `tools.web.search.provider: web_search provider is not available: tavily (install or enable plugin "tavily" …)`. Tavily is **not inside the YUMI package** and is not on npm (`@openclaw/tavily` = 404), so it must come from ClawHub (overseas). The AI then tried to install it itself; the install asked **"Proceed with installation? [y/N]"** inside the gateway window, the AI's tool waited forever ("stalled session … blocked_tool_call" for 8+ minutes) and later installs were refused ("Another plugin or config operation is already running").
+- Activation, licence check, model setup (Volcano Engine), dashboard and chat all worked.
+
+## S. Licence server change — offline time (can go live before 1.1, no customer update needed)
+
+Today: the server tells YUMI "works offline until now + N hours" (N = the licence's "Works offline for (hours)", default 72, max 8760). YUMI 1.0.0 simply obeys this value, and separately always stops at the paid-until date.
+- **Right now, without any change**: in the admin panel set "Works offline for (hours)" on a licence, e.g. 744 (31 days). The computer receives it at its next successful check-in (about hourly).
+- **Proposed server rule (S1)**: new option per licence/plan **"Works offline until the paid-until date"** (default for licences with an end date). Licences with no end date use a long fixed time (proposal 30 days). Paid-until still stops YUMI on that date, even offline (unchanged).
+- Trade-offs the owner accepts with S1: while a computer is offline, Suspend/Block and copy detection only take effect when it next connects (the customer has paid for that period anyway); turning the computer's clock back is still detected and locks YUMI.
+
+## B/F/P additions from the customer install
+- B: terminal title `yumi-gateway`; YUMI logo/banner instead of the OPENCLAW art; YUMI onboarding texts (no WSL2 advice — YUMI supports native Windows), YUMI security notice without outside links; fixed tagline "Your AI, your way."; log folder `yumi`; remove the "Installation ownership" startup error (YUMI updater replaces it).
+- B: "Recommended installs" → YUMI's own short list of China-friendly AI providers (Volcano Engine, DeepSeek, Qwen, Kimi, Zhipu), no outside links.
+- **P (new) — speed in China**: use the model/add-on catalogs that ship inside the package, never wait on overseas catalog hosts at start-up (optionally serve our own catalog copy from yumiservices.com later). Target: gateway start < 15 s, first answer limited only by the AI provider. Test with those hosts blocked, like a China network.
+- **F (new) — web search**: build Tavily (and other search providers that work from China) into the package; make installs from the AI never wait for a y/N question (non-interactive or refused with a clear message to the user); YUMI facts tell the AI not to install add-ons itself.
+
+## B. Workstreams for 1.1.0
+
+**B. Branding pass (source level, scripted like apply-l2.py, never by editing built files — built dashboard files also have .br/.gz copies)**
+1. AI identity: all built-in prompts → YUMI AI (keep the honest "built using the open-source OpenClaw framework" line only in YUMI facts, as decided for 1.0).
+2. Ask YUMI AI page, setup-assistant skills, greeting.
+3. All dashboard language files: "OpenClaw" → "YUMI AI", `openclaw <cmd>` → `yumi <cmd>`; remove community/social prompts and outside docs links.
+4. MCP page, Devices label, Talk wake words (+ migration), version display.
+5. CLI help + messages + "/" menu; hide `yumi docs` (searches OpenClaw website) and other upstream-only commands.
+6. **Brand guard** in the build: scans the finished package; build fails if visible "OpenClaw" remains outside an allow-list (LICENSE, THIRD_PARTY_NOTICES, README credits — legal requirement).
+Kept on purpose: internal IDs, config keys, `OPENCLAW_*` env names, plugin package names, config file name `~/.yumi/openclaw.json` (renaming risks customer data).
+
+**U. YUMI update system (voluntary + forced)**
+1. Admin panel "Releases": latest version, minimum allowed version, release notes (中文/English), per-licence hold-back or early access.
+2. Licence server adds signed `update` info to the hourly licence check (cannot be faked).
+3. YUMI: banner "New version available → Update now" (voluntary). Below the minimum: lock screen "Update required → Update now" (forced). Never forced while offline.
+4. Our own `yumi update`: picks the faster registry (China mirror / npm), stops YUMI, installs the exact version, restarts, checks; reinstalls the previous version if anything fails.
+5. 1.0.0 customers have no update button: admin can show them a message with the update command.
+
+**F. Feature fixes + tests**
+1. Channels: install add-on versions that match YUMI's engine; bundle the China ones (Feishu/Lark, QQ) inside the package.
+2. Skills: test ClawHub from China; clear message when blocked by plan or network.
+3. Web search providers: test setup; document which work in China.
+4. npm 12: handle "allow-scripts" in docs/installer.
+
+**M. macOS**
+Test on GitHub's Mac machines (Apple Silicon + Intel) from the private repo: install from npm, version, activate a test key (stored as a GitHub secret), gateway + dashboard, licence lock/unlock, deactivate. Fix what fails; then add Mac steps to the website.
+
+**L. Dashboard language (how it works)**
+Browser language decides (zh → 简体; zh-TW/HK/MO → 繁體) unless the customer picks a language in Settings → Appearance, which is saved in YUMI's config (applies to every browser on that PC). Only the chosen language file is loaded. Only dashboard text changes; the AI answers in the language you write; the terminal stays English.
+
+## C. Tests before release
+- Linux here: brand-guard scan, licence e2e, build checks.
+- Windows Sandbox R50: clean install of 1.1.0-beta from npm (China mirror), every page checked for OpenClaw, Ask YUMI AI answers as YUMI, Talk words, MCP commands, add Feishu/Telegram channel, install a skill, search provider, update banner (beta → newer beta), forced update lock, licence suspend/on.
+- macOS CI run.
+- Then publish 1.1.0 (npm + GitHub release + website text).
+
+## D. Decisions for the owner
+1. Name: **1.1.0** for this (2.0 = Windows EXE installer with Node built in, own skill store).
+2. Wake words: `yumi`, `hey yumi` (+ a Chinese one?).
+3. Dashboard languages: keep all 20, or only English + 简体 + 繁體.
+4. Updates: voluntary by default; forced only when the admin sets a minimum version. No silent auto-update.
+5. Channels to support first (Feishu/Lark, QQ, WeCom, DingTalk, Telegram…).
+6. Skills store: keep ClawHub for now, or a curated list on our own server (2.0).
+7. OK to use GitHub Mac machines for testing (private repos use paid minutes after the free allowance).
+8. Offline rule (S1): "until paid-until date" for licences with an end date, 30 days for no-end-date licences? Do it now (server only) or with 1.1?
+
+## E. Owner decisions (20 Nov 2026)
+- Version **1.1.0**. Updates: voluntary + forced as planned. Mac: test later.
+- Dashboard languages: **English + 简体中文 only** (others disabled). AI replies in the customer's language (Chinese in → Chinese out).
+- Channels that must work: **QQ, WeChat, Feishu, WhatsApp** (others if possible).
+- Keep **ClawHub** (owner: works in China) — test ClawHub/npm add-ons with `yumi` commands.
+- Give the AI real YUMI knowledge so "install Feishu / Tavily" in chat uses correct `yumi` commands.
+- Offline rule S1: done first (server only).
+
+## F. How "install Tavily" in chat works today (diagnosed in 1.0.0)
+The model knows nothing about YUMI. Each turn the gateway sends: built-in instructions (identity "running inside OpenClaw"; section "## OpenClaw Control": "Gateway restart, config, channels, plugins, agents, models/providers: ask `openclaw`" = the built-in setup agent, agentId `openclaw`, same one behind "Ask YUMI AI"; section "## Documentation": docs.openclaw.ai + github.com/openclaw/openclaw), the tool list, skills list, workspace files (AGENTS.md with YUMI facts) and the chat. The model answers with tool calls; the gateway runs them on the PC (hidden shell; `openclaw …` is mapped to YUMI by the safety shim) and returns the output; repeat until the final answer. A command that asks "Proceed? [y/N]" has nobody to answer → stuck (customer log).
+Fix (task "YUMI knowledge"): YUMI identity; tool shown to the model as `yumi`; local YUMI guide inside the package instead of OpenClaw web docs (exact commands for QQ/WeChat/Feishu/WhatsApp, Tavily & other search, models, China notes, always `--yes`); stdin closed for commands the AI runs so prompts fail fast instead of hanging; reply in the user's language.
+
+Add-on facts (npm, 20 Nov): `@openclaw/qqbot` 2026.7.1 (needs ≥2026.7.1 → fits 2026.10.6); `@openclaw/feishu` and `@openclaw/whatsapp` latest 2026.11.6 need ≥2026.11.6 (pick an older matching build); no WeChat, WeCom, DingTalk, Tavily, Brave, Exa, SearXNG packages under `@openclaw` on npm → ClawHub only. clawhub.ai is blocked from Claude's environment → ClawHub tests on the owner's PC or after allowing clawhub.ai in the session network.

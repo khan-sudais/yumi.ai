@@ -55,11 +55,8 @@ export function formatSettingsBuildLabel(
   gatewayVersion: string | null,
 ): string | null {
   const version = info.version ?? gatewayVersion;
-  const gitIdentity = formatNonReleaseGitIdentity(info);
-  if (!gitIdentity) {
-    return version;
-  }
-  return [version, gitIdentity].filter((value): value is string => Boolean(value)).join(" · ");
+  // YUMI AI: the settings footer names the product and the engine version (no git branch / commit).
+  return version ? `YUMI AI · engine ${version}` : "YUMI AI";
 }
 
 export function renderSidebarServerDetails(

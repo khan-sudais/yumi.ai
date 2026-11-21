@@ -10,6 +10,7 @@ import {
   type Locale,
 } from "./registry.ts";
 import type { TranslationMap } from "./types.ts";
+import { yumiBrandText } from "../../yumi/brand.ts";
 
 function lookupTranslation(map: TranslationMap | undefined, keys: readonly string[]): unknown {
   let value: unknown = map;
@@ -210,7 +211,7 @@ class I18nManager {
 
   public translateActive(key: string): string | undefined {
     const value = lookupTranslation(this.translations[this.locale], key.split("."));
-    return typeof value === "string" ? value : undefined;
+    return typeof value === "string" ? yumiBrandText(value) : undefined;
   }
 
   public t(key: string, params?: Record<string, string>): string {
@@ -230,10 +231,10 @@ class I18nManager {
     if (params) {
       // ?? not ||: an empty-string param is a provided value (render empty),
       // while a missing param keeps the visible {placeholder} for debugging.
-      return value.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? `{${k}}`);
+      return yumiBrandText(value.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? `{${k}}`));
     }
 
-    return value;
+    return yumiBrandText(value);
   }
 }
 

@@ -49,6 +49,7 @@ import {
   type ShutdownHardExitWatchdog,
 } from "./shutdown-hard-exit.js";
 import { GatewayUpdateSuccessor } from "./update-successor.js";
+import { setYumiTerminalTitle } from "../../yumi/brand-text.js";
 const gatewayLog = createSubsystemLogger("gateway");
 const HARD_EXIT_WATCHDOG_GRACE_MS = 2_000;
 
@@ -73,6 +74,7 @@ export async function runGatewayLoop(params: {
   if (process.title === "openclaw") {
     process.title = "openclaw-gateway";
   }
+  setYumiTerminalTitle("YUMI AI gateway");
   let startupStartedAt: number;
   const initial = await prepareGatewayRunLoop(params);
   const {

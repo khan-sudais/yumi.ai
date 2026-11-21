@@ -370,7 +370,7 @@ function admin_new_licence(array $me, string $method): void
         . '<label class="check"><input type="radio" name="period" value="until"> Until date <input name="until" type="date"></label>'
         . '<label class="check"><input type="radio" name="period" value="none"> No end date</label></fieldset>'
         . '<fieldset><legend>Plan switches</legend>' . features_inputs(null) . '</fieldset>'
-        . '<div class="grid2"><label>Works offline for (hours)<input name="grace" type="number" min="1" max="8760" value="72"></label>'
+        . '<div class="grid2"><label>Works offline for (hours) — used when there is no end date<input name="grace" type="number" min="1" max="8760" value="72"></label>'
         . '<label>Checks in every (minutes)<input name="check" type="number" min="5" max="1440" value="60"></label></div>'
         . '<label>Private note (only you see it)<textarea name="note" maxlength="1000"></textarea></label>'
         . '<button class="primary">Create licence</button></form>';
@@ -425,7 +425,7 @@ function admin_licence(array $me, string $method): void
     $limitsCard = '<div class="card"><h2>Limits</h2>' . $form('limits',
         '<div class="grid2"><label>Plan name<input name="plan" maxlength="60" value="' . e($l['plan_name']) . '"></label>'
         . '<label>Computers allowed (' . $active . ' in use)<input name="devices" type="number" min="0" max="1000" value="' . (int) $l['devices_allowed'] . '"></label>'
-        . '<label>Works offline for (hours)<input name="grace" type="number" min="1" max="8760" value="' . (int) $l['offline_grace_hours'] . '"></label>'
+        . '<label>Works offline for (hours) — used when there is no end date<input name="grace" type="number" min="1" max="8760" value="' . (int) $l['offline_grace_hours'] . '"></label>'
         . '<label>Checks in every (minutes)<input name="check" type="number" min="5" max="1440" value="' . (int) $l['check_every_minutes'] . '"></label></div>'
         . '<button>Save limits</button>') . '</div>';
 
@@ -609,6 +609,7 @@ function admin_settings(array $me, string $method, string $path): void
             'warn_days' => (string) post_int('warn_days'),
             'copy_flag_limit' => (string) post_int('copy_flag_limit'),
             'display_timezone' => post_str('display_timezone', 60),
+            'offline_until_paid' => post_str('offline_until_paid', 1) === '1' ? '1' : '0',
         ];
         $ok = $vals['support_contact'] !== ''
             && ctype_digit($vals['locked_check_minutes']) && (int) $vals['locked_check_minutes'] >= 1 && (int) $vals['locked_check_minutes'] <= 60
@@ -645,6 +646,8 @@ function admin_settings(array $me, string $method, string $path): void
         . $field('warn_days', 'Show “plan ends soon” this many days before', 'number', 'min="0" max="60"')
         . $field('copy_flag_limit', 'Copied-install warnings before a computer is stopped', 'number', 'min="2" max="20"')
         . $field('display_timezone', 'Time zone for this panel (e.g. Asia/Shanghai, UTC)', 'text', 'maxlength="60"') . '</div>'
+        . '<label class="check"><input type="checkbox" name="offline_until_paid" value="1"' . (($s['offline_until_paid'] ?? '1') === '1' ? ' checked' : '') . '> '
+        . 'Licences with a paid-until date keep working offline until that date (recommended). Licences with no end date use their own “Works offline for (hours)”.</label>'
         . '<button class="primary">Save</button></form>'
         . '<form method="post" action="' . e(url('/settings/reasons')) . '" class="card">' . csrf_field()
         . '<h2>Reasons (the text customers see)</h2><table class="list"><tr><th>Code</th><th>Title (for you)</th><th>Message to customer</th></tr>' . $reasonsRows

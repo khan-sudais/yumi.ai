@@ -8,7 +8,9 @@ type VoiceWakeConfig = {
   updatedAtMs: number;
 };
 
-const DEFAULT_TRIGGERS = ["openclaw", "claude", "computer"];
+const DEFAULT_TRIGGERS = ["yumi", "hey yumi"];
+// YUMI AI: a list still equal to the old upstream defaults is shown as the YUMI defaults.
+const UPSTREAM_DEFAULT_TRIGGERS = ["openclaw", "claude", "computer"];
 const VOICEWAKE_TRIGGERS_STATE_KEY = "voicewake.triggers";
 
 function sanitizeTriggers(triggers: string[] | undefined | null): string[] {
@@ -35,8 +37,12 @@ export async function loadVoiceWakeConfig(baseDir?: string): Promise<VoiceWakeCo
   if (!state) {
     return { triggers: defaultVoiceWakeTriggers(), updatedAtMs: 0 };
   }
+  const saved = sanitizeTriggers(state.value);
+  const upstreamDefaults =
+    saved.length === UPSTREAM_DEFAULT_TRIGGERS.length &&
+    saved.every((w, i) => w.toLowerCase() === UPSTREAM_DEFAULT_TRIGGERS[i]);
   return {
-    triggers: sanitizeTriggers(state.value),
+    triggers: upstreamDefaults ? defaultVoiceWakeTriggers() : saved,
     updatedAtMs: Math.max(0, state.updatedAtMs),
   };
 }

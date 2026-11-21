@@ -38,6 +38,8 @@ for (const [selector, asset] of [
 }
 installStaleChunkReloadListener();
 installMissingStylesheetRecovery();
+// YUMI AI: show YUMI AI wherever the upstream name would appear (loaded outside the start-up bundle).
+void import("./yumi/brand-observer.ts").then((m) => m.installYumiBrandObserver());
 
 if (isProd && "serviceWorker" in navigator) {
   const swUrl = new URL(inferControlUiPublicAssetPath("sw.js"), window.location.origin);

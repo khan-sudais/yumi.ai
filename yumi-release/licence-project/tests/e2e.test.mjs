@@ -288,7 +288,25 @@ describe("D. time rules (works offline)", () => {
     assert.equal(v.code, "ok");
   });
 
+  test("offline with a paid period: keeps working until the paid-until date (default rule)", async () => {
+    net.up = true;
+    c1.skew.s = 0;
+    assert.equal((await c1.checkNow()).code, "ok");
+    net.up = false;
+    const g = await c1.checkNow();
+    assert.equal(g.code, "offline");
+    c1.skew.s = 20 * DAY;
+    assert.equal(c1.status().code, "offline", "20 days without the server, still inside the paid 30 days");
+    c1.skew.s = 40 * DAY;
+    assert.equal(c1.status().code, "expired", "stops on the paid-until date even offline");
+    c1.skew.s = 0;
+    net.up = true;
+    assert.equal((await c1.checkNow()).code, "ok");
+  });
+
   test("offline: works with a banner, then locks after the grace period, unlocks when online", async () => {
+    await A.setSetting(adminPool, ADMIN, "offline_until_paid", "0"); // old rule: offline hours only
+    assert.equal((await c1.checkNow()).code, "ok");
     net.up = false;
     c1.skew.s = 2 * 3600;
     const g = await c1.checkNow();
@@ -303,6 +321,7 @@ describe("D. time rules (works offline)", () => {
     assert.equal((await c1.checkNow()).code, "ok");
     c1.skew.s = 0;
     await c1.checkNow();
+    await A.setSetting(adminPool, ADMIN, "offline_until_paid", "1");
   });
 
   test("moving the clock back is detected; an online check fixes it", async () => {

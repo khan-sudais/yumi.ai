@@ -59,6 +59,11 @@ export function computeStatus({ licence, device, rank, reasons, now }) {
 export function buildSignal({ licence, device, rank, reasons, settings, now, seq, nonce, issuer }) {
   const st = computeStatus({ licence, device, rank, reasons, now });
   const nowS = Math.floor(now / 1000);
+  // Offline time: a licence with a paid-until date works offline until that date (setting offline_until_paid, default on);
+  // otherwise the licence's own offline hours. YUMI still stops on the paid-until date, even offline.
+  let offlineUntil = nowS + clamp(licence.offline_grace_hours, 1, 8760) * 3600;
+  const paidS = toUnix(licence.paid_until);
+  if (st.status === "active" && paidS !== null && paidS > offlineUntil && intSetting(settings, "offline_until_paid", 1) === 1) offlineUntil = paidS;
   return {
     v: PROTOCOL_VERSION,
     typ: "yumi-licence",
@@ -73,7 +78,7 @@ export function buildSignal({ licence, device, rank, reasons, settings, now, seq
     plan: licence.plan_name,
     devices_allowed: licence.devices_allowed,
     paid_until: toUnix(licence.paid_until),
-    offline_until: nowS + clamp(licence.offline_grace_hours, 1, 8760) * 3600,
+    offline_until: offlineUntil,
     check_every: clamp(licence.check_every_minutes, 5, 1440) * 60,
     check_every_locked: clamp(intSetting(settings, "locked_check_minutes", 5), 1, 60) * 60,
     warn_days: clamp(intSetting(settings, "warn_days", 7), 0, 60),

@@ -287,6 +287,10 @@ export function pickTagline(options: TaglineOptions = {}): string {
   if (options.mode === "default") {
     return DEFAULT_TAGLINE;
   }
+  // YUMI AI: one fixed tagline instead of the upstream joke pool.
+  if (process.env.YUMI_UPSTREAM_TAGLINES !== "1") {
+    return "Your AI, your way.";
+  }
   const env = options.env ?? process.env;
   const override = env?.OPENCLAW_TAGLINE_INDEX;
   if (override !== undefined) {

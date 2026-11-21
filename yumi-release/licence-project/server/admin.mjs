@@ -23,7 +23,7 @@ const HELP = `YUMI AI licence admin
   device-remove <dev_id> [--reason CODE] [--message TEXT]        remove one computer
   device-restore <dev_id>                                        undo removal / copy flag
   reasons                                                        reason codes for --reason
-  setting <name> <value>                                         support_contact | locked_check_minutes | warn_days | copy_flag_limit
+  setting <name> <value>                                         support_contact | locked_check_minutes | warn_days | copy_flag_limit | offline_until_paid (1/0)
   audit [<ref>]                                                  change history
 
   <ref> = lic_… id, customer email, or licence key.`;

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="meta.title">YUMI AI · 安装与使用指南</title>
+<meta name="description" data-i18n-attr="content:meta.desc" content="YUMI AI 是运行在你自己电脑上的私人 AI 助手。按照四个简单步骤完成安装、激活并开始使用。">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#install" data-i18n="nav.skip">跳到安装步骤</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" aria-label="YUMI AI">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#bm)"/><path d="M9 9l7 8.2L23 9M16 17.2V24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-name">YUMI <b>AI</b></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#install" data-i18n="nav.install">安装</a>
+      <a href="#activate" data-i18n="nav.activate">激活</a>
+      <a href="#start" data-i18n="nav.start">开始使用</a>
+      <a href="#commands" data-i18n="nav.commands">常用命令</a>
+      <a href="#help" data-i18n="nav.help">帮助</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">YUMI AI 1.0.0 · 适用于 Windows 10 / 11</span></p>
+        <h1 data-i18n="hero.title">你的 AI，<span class="grad">由你掌控</span>。</h1>
+        <p class="lead" data-i18n="hero.lead">YUMI AI 是运行在你自己电脑上的私人 AI 助手。只需几条简单的命令，即可完成安装、激活，并在浏览器中打开控制台。</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#install"><span data-i18n="hero.cta1">开始安装</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v11m0 0l-4.5-4.5M10 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn-ghost" href="downloads/node-v24.22.1-x64.msi" download><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="hero.cta2">下载 Node.js 24</span></a>
+        </div>
+        <ul class="facts">
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6v4.2l2.8 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-i18n="hero.fact1">约 10–30 分钟</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 3.5a4 4 0 0 0-3.9 4.9L3.5 13.5V16.5h3v-2h2v-2h2l1.1-1.1a4 4 0 1 0 .9-7.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-i18n="hero.fact2">需要授权码</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 17h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-i18n="hero.fact3">Windows 10 / 11（64 位）</span></li>
+        </ul>
+      </div>
+      <div class="terminal" aria-hidden="true">
+        <div class="term-bar"><i></i><i></i><i></i><span data-i18n="term.title">命令提示符</span></div>
+        <div class="term-body">
+          <p><span class="p">C:\&gt;</span> npm install -g yumi-ai</p>
+          <p class="dim">added 344 packages in 3m</p>
+          <p><span class="p">C:\&gt;</span> yumi activate YUMI-XXXXX-XXXXX-XXXXX-XXXXX</p>
+          <p class="ok">✔ YUMI AI is active</p>
+          <p><span class="p">C:\&gt;</span> yumi dashboard<span class="cursor"></span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="install">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker" data-i18n="steps.kicker">四步完成</p>
+        <h2 data-i18n="steps.title">安装并运行 YUMI AI</h2>
+        <p class="sub" data-i18n="steps.sub">所有命令都在 Windows「命令提示符」中运行。点击命令右侧的「复制」，粘贴到窗口中，然后按回车。</p>
+      </div>
+
+      <div class="tip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 10l3 2.5L7 15M12.5 15H17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div>
+          <p class="tip-title" data-i18n="tip.cmd.title">如何打开「命令提示符」</p>
+          <p data-i18n="tip.cmd.body">按键盘上的 Windows 键，输入 <kbd>cmd</kbd>，然后按回车。在窗口中单击右键或按 <kbd>Ctrl</kbd>+<kbd>V</kbd> 即可粘贴。</p>
+        </div>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="step-num" aria-hidden="true">1</div>
+          <div class="step-card">
+            <h3 data-i18n="s1.title">安装 Node.js 24</h3>
+            <p data-i18n="s1.body">YUMI AI 需要 Node.js 24。下载安装程序后双击运行，全部使用默认选项即可。如果电脑上已经安装了 Node.js 24，可以跳过这一步。</p>
+            <a class="btn btn-primary btn-sm" href="downloads/node-v24.22.1-x64.msi" download><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="s1.btn">下载 Node.js 24（Windows 64 位，32 MB）</span></a>
+            <p data-i18n="s1.check">安装完成后，打开一个<b>新的</b>命令提示符窗口，检查版本（应显示以 v24 开头的版本号）：</p>
+            <div class="code"><span class="prompt" aria-hidden="true">C:\&gt;</span><code>node -v</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
+            <p class="hash"><span data-i18n="s1.sha">文件校验（SHA256）：</span> <code>3bda4baf1ee709b33cf920dd633106ddb23951e322bff9c03ec9f64ab8981b01</code></p>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-num" aria-hidden="true">2</div>
+          <div class="step-card">
+            <h3 data-i18n="s2.title">安装 YUMI AI</h3>
+            <p data-i18n="s2.body">复制下面的命令并运行。中国大陆用户请选择「中国大陆」，下载会快很多。</p>
+            <div class="tabs" role="tablist" aria-label="Region">
+              <button type="button" role="tab" id="tab-cn" aria-controls="panel-cn" aria-selected="true" data-region="cn" data-i18n="s2.tab.cn">中国大陆（更快）</button>
+              <button type="button" role="tab" id="tab-global" aria-controls="panel-global" aria-selected="false" data-region="global" data-i18n="s2.tab.global">其他地区</button>
+            </div>
+            <div class="code" role="tabpanel" id="panel-cn" aria-labelledby="tab-cn" data-region-panel="cn"><span class="prompt" aria-hidden="true">C:\&gt;</span><code>npm install -g yumi-ai --registry=https://registry.npmmirror.com</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
+            <div class="code" role="tabpanel" id="panel-global" aria-labelledby="tab-global" data-region-panel="global" hidden><span class="prompt" aria-hidden="true">C:\&gt;</span><code>npm install -g yumi-ai</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
+            <p class="note" data-i18n="s2.note">首次安装通常需要几分钟；网络较慢时可能需要 30 分钟以上，请保持窗口打开。看到 “added … packages” 就表示安装完成了。</p>
+            <p data-i18n="s2.check">检查是否安装成功（应显示 YUMI AI 1.0.0）：</p>
+            <div class="code"><span class="prompt" aria-hidden="true">C:\&gt;</span><code>yumi --version</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
+          </div>
+        </li>
+
+        <li class="step" id="activate">
+          <div class="step-num" aria-hidden="true">3</div>
+          <div class="step-card">
+            <h3 data-i18n="s3.title">激活 YUMI AI</h3>
+            <p data-i18n="s3.body">把你的授权码粘贴到下面，命令会自动生成。然后复制并运行。</p>
+            <label class="field">
+              <span data-i18n="s3.label">你的授权码</span>
+              <input id="licence-key" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="48" placeholder="YUMI-XXXXX-XXXXX-XXXXX-XXXXX">
+            </label>
+            <p class="field-msg" id="key-msg" aria-live="polite" data-i18n="s3.privacy">授权码只在本页面中使用，不会被发送到任何地方。</p>
+            <div class="code" id="activate-code"><span class="prompt" aria-hidden="true">C:\&gt;</span><code id="activate-cmd">yumi activate YUMI-XXXXX-XXXXX-XXXXX-XXXXX</code><button type="button" class="copy" id="activate-copy" data-i18n="ui.copy">复制</button></div>
+            <p data-i18n="s3.result">看到 <b>✔ YUMI AI is active</b> 即表示激活成功。</p>
+          </div>
+        </li>
+
+        <li class="step" id="start">
+          <div class="step-num" aria-hidden="true">4</div>
+          <div class="step-card">
+            <h3 data-i18n="s4.title">设置并打开 YUMI AI</h3>
+            <p data-i18n="s4.body1">第一次使用时运行引导设置：选择你的 AI 模型服务商（例如 DeepSeek、通义千问、Kimi、火山引擎、智谱），并填入对应的 API Key。</p>
+            <div class="code"><span class="prompt" aria-hidden="true">C:\&gt;</span><code>yumi onboard</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
+            <p data-i18n="s4.body2">然后打开 YUMI AI 控制台。如果 YUMI 还没有运行，它会询问是否启动。</p>
+            <div class="code"><span class="prompt" aria-hidden="true">C:\&gt;</span><code>yumi dashboard</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
+            <p class="done" data-i18n="s4.done">完成！以后每次使用，只需运行 <code>yumi dashboard</code>。</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="commands">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker" data-i18n="cmd.kicker">日常使用</p>
+        <h2 data-i18n="cmd.title">常用命令速查</h2>
+        <p class="sub" data-i18n="cmd.sub">点击任意命令即可复制。</p>
+      </div>
+      <div class="cmd-grid">
+        <button type="button" class="cmd" data-cmd="yumi dashboard"><code>yumi dashboard</code><span data-i18n="cmd.dashboard">打开控制台</span></button>
+        <button type="button" class="cmd" data-cmd="yumi gateway start"><code>yumi gateway start</code><span data-i18n="cmd.start">在后台运行 YUMI</span></button>
+        <button type="button" class="cmd" data-cmd="yumi gateway status"><code>yumi gateway status</code><span data-i18n="cmd.status">查看 YUMI 是否正在运行</span></button>
+        <button type="button" class="cmd" data-cmd="yumi gateway stop"><code>yumi gateway stop</code><span data-i18n="cmd.stop">停止后台运行的 YUMI</span></button>
+        <button type="button" class="cmd" data-cmd="yumi gateway run"><code>yumi gateway run</code><span data-i18n="cmd.run">在当前窗口中运行 YUMI</span></button>
+        <button type="button" class="cmd" data-cmd="yumi chat"><code>yumi chat</code><span data-i18n="cmd.chat">在命令行中直接聊天</span></button>
+        <button type="button" class="cmd" data-cmd="yumi licence"><code>yumi licence</code><span data-i18n="cmd.licence">查看本机授权状态（离线也可用）</span></button>
+        <button type="button" class="cmd" data-cmd="yumi licence check"><code>yumi licence check</code><span data-i18n="cmd.check">续费后立即刷新授权</span></button>
+        <button type="button" class="cmd" data-region-panel="cn" data-cmd="npm install -g yumi-ai@latest --registry=https://registry.npmmirror.com"><code>npm install -g yumi-ai@latest</code><span data-i18n="cmd.update.cn">更新到最新版本（中国大陆镜像）</span></button>
+        <button type="button" class="cmd" data-region-panel="global" data-cmd="npm install -g yumi-ai@latest" hidden><code>npm install -g yumi-ai@latest</code><span data-i18n="cmd.update.global">更新到最新版本</span></button>
+        <button type="button" class="cmd" data-cmd="yumi licence deactivate --yes"><code>yumi licence deactivate --yes</code><span data-i18n="cmd.deactivate">释放本机授权（更换电脑前使用）</span></button>
+        <button type="button" class="cmd" data-cmd="npm uninstall -g yumi-ai"><code>npm uninstall -g yumi-ai</code><span data-i18n="cmd.uninstall">卸载 YUMI AI</span></button>
+        <button type="button" class="cmd" data-cmd="yumi --help"><code>yumi --help</code><span data-i18n="cmd.help">查看所有命令</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="help">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker" data-i18n="help.kicker">常见问题</p>
+        <h2 data-i18n="help.title">遇到问题？</h2>
+      </div>
+      <div class="help-grid">
+        <article class="help">
+          <h3 data-i18n="h1.q">提示 “'node' 不是内部或外部命令”</h3>
+          <p data-i18n="h1.a">安装 Node.js 后需要打开一个新的命令提示符窗口。如果仍然不行，请重启电脑后再试。</p>
+        </article>
+        <article class="help">
+          <h3 data-i18n="h2.q">安装很慢或卡住不动</h3>
+          <p data-i18n="h2.a">按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 停止，然后改用另一个地区的命令重新运行。已经下载的部分会被保留。</p>
+        </article>
+        <article class="help">
+          <h3 data-i18n="h3.q">PowerShell 提示 “禁止运行脚本”</h3>
+          <p data-i18n="h3.a">这是 Windows 的默认安全设置。请改用「命令提示符」（cmd）运行同样的命令。</p>
+        </article>
+        <article class="help">
+          <h3 data-i18n="h4.q">更换电脑</h3>
+          <p data-i18n="h4.a">先在旧电脑上运行 <code>yumi licence deactivate --yes</code> 释放授权，再在新电脑上安装并激活。</p>
+        </article>
+        <article class="help">
+          <h3 data-i18n="h5.q">授权已暂停或到期</h3>
+          <p data-i18n="h5.a">YUMI AI 会停止回复，并在控制台中显示原因。续费或恢复后运行 <code>yumi licence check</code>，即可立即恢复使用。</p>
+        </article>
+        <article class="help">
+          <h3 data-i18n="h6.q">没有网络时可以用吗？</h3>
+          <p data-i18n="h6.a">YUMI AI 大约每小时检查一次授权，断网后仍可继续使用一段时间。与 AI 模型对话需要能连接到你选择的 AI 服务商。</p>
+        </article>
+      </div>
+
+      <div class="support">
+        <div class="support-text">
+          <h3 data-i18n="sup.title">还是没解决？联系我们</h3>
+          <p data-i18n="sup.body">发邮件时请附上问题截图，以及 <code>yumi licence</code> 的输出结果（不需要发送授权码）。</p>
+        </div>
+        <div class="support-mail">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span class="mail" id="support-email">Robert.ho@foxmail.com</span>
+          <button type="button" class="btn btn-ghost btn-sm" data-copy-target="support-email" data-i18n="sup.copy">复制邮箱</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <span>© 2026 YUMI Services</span>
+    <span class="sep" aria-hidden="true">·</span>
+    <span>YUMI AI 1.0.0</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

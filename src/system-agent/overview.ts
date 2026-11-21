@@ -220,7 +220,7 @@ export function formatSystemAgentOverview(overview: SystemAgentOverview): string
       ? ["Config issues:", ...overview.config.issues.map((issue) => `  - ${issue}`)]
       : [];
   return [
-    "OpenClaw online. Little claws, typed tools.",
+    "YUMI AI is online.",
     "",
     `Config: ${configStatus}`,
     `Path: ${overview.config.path}`,

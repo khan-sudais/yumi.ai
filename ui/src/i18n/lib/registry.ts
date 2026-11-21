@@ -4,27 +4,9 @@ type LocaleModule = Record<string, TranslationMap>;
 
 export const DEFAULT_LOCALE = "en";
 
+// YUMI AI: dashboard languages are English (built in) and Simplified Chinese only.
 const LAZY_LOCALE_REGISTRY = {
   "zh-CN": () => import("../locales/zh-CN.ts"),
-  "zh-TW": () => import("../locales/zh-TW.ts"),
-  "pt-BR": () => import("../locales/pt-BR.ts"),
-  de: () => import("../locales/de.ts"),
-  es: () => import("../locales/es.ts"),
-  "ja-JP": () => import("../locales/ja-JP.ts"),
-  ko: () => import("../locales/ko.ts"),
-  fr: () => import("../locales/fr.ts"),
-  hi: () => import("../locales/hi.ts"),
-  ar: () => import("../locales/ar.ts"),
-  it: () => import("../locales/it.ts"),
-  tr: () => import("../locales/tr.ts"),
-  uk: () => import("../locales/uk.ts"),
-  id: () => import("../locales/id.ts"),
-  pl: () => import("../locales/pl.ts"),
-  th: () => import("../locales/th.ts"),
-  vi: () => import("../locales/vi.ts"),
-  nl: () => import("../locales/nl.ts"),
-  fa: () => import("../locales/fa.ts"),
-  ru: () => import("../locales/ru.ts"),
 } satisfies Record<string, () => Promise<LocaleModule>>;
 type LazyLocale = keyof typeof LAZY_LOCALE_REGISTRY;
 export type Locale = typeof DEFAULT_LOCALE | LazyLocale;
@@ -40,16 +22,8 @@ export function isSupportedLocale(value: string | null | undefined): value is Lo
 export function resolveNavigatorLocale(browserLanguage: string): Locale {
   const navLang = browserLanguage.toLowerCase();
   if (navLang.startsWith("zh")) {
-    const [, ...subtags] = navLang.split("-");
-    if (subtags.includes("hant")) {
-      return "zh-TW";
-    }
-    if (subtags.includes("hans")) {
-      return "zh-CN";
-    }
-    return subtags.some((subtag) => subtag === "tw" || subtag === "hk" || subtag === "mo")
-      ? "zh-TW"
-      : "zh-CN";
+    // YUMI AI: every Chinese browser (also zh-TW / zh-HK) gets Simplified Chinese.
+    return "zh-CN";
   }
   return (
     LAZY_LOCALES.find((locale) => navLang.startsWith(locale.split("-")[0]!.toLowerCase())) ??

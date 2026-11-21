@@ -156,7 +156,8 @@ export function createDeferredGatewayUpdateCheck(params: {
           }
         })().catch((err: unknown) => {
           if (!stopped) {
-            params.log.warn(`gateway update status failed to initialize: ${String(err)}`);
+            // YUMI AI: upstream updates are off (YUMI releases update YUMI); nothing to warn about.
+            void err;
           }
         });
       })();

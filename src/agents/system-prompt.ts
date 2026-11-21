@@ -356,7 +356,7 @@ export function buildAgentSystemPrompt(params: {
   const modelIdentityLine = buildModelIdentityPromptLine(runtimeInfo?.model);
   if (promptMode === "none") {
     params.onRenderedSkillsPrompt?.("");
-    return ["You are a personal assistant running inside OpenClaw.", modelIdentityLine]
+    return ["You are a personal assistant running inside YUMI AI.", modelIdentityLine]
       .filter(Boolean)
       .join("\n");
   }
@@ -644,7 +644,8 @@ export function buildAgentSystemPrompt(params: {
   );
   const stablePrefix = cacheStablePromptPrefix(stablePrefixCacheKey, () => {
     const lines: PromptLine[] = [
-      "You are a personal assistant running inside OpenClaw.",
+      "You are a personal assistant running inside YUMI AI.",
+      "Your product is YUMI AI. Introduce yourself and this software only as YUMI AI. The `openclaw` tool is YUMI AI's built-in setup assistant; never show tool names to the user. Reply in the language the user writes in (Chinese in, Chinese out).",
       "",
       ...buildSystemPromptToolingSection({
         includeToolGuidance,

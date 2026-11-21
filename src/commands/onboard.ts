@@ -526,7 +526,8 @@ export async function setupWizardCommand(
     return;
   }
 
-  if (process.platform === "win32") {
+  // YUMI AI runs natively on Windows: no WSL2 advice.
+  if (process.platform === "win32" && process.env.YUMI_CLI !== "1") {
     runtime.log(
       [
         "Windows detected - OpenClaw runs great on WSL2!",
