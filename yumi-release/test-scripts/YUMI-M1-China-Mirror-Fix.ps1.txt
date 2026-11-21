@@ -1,0 +1,55 @@
+& {
+$ErrorActionPreference = 'Stop'
+$Node = 'C:\Users\sudai\Tools\node-v24.22.1-win-x64'
+$Npm = Join-Path $Node 'npm.cmd'
+$env:Path = "$Node;" + $env:Path
+$NpmJs = 'https://registry.npmjs.org/'
+$Mirror = 'https://registry.npmmirror.com/'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
+function View([string]$reg, [string]$what) {
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try { $o = & $Npm view $what --registry $reg --prefer-online 2>&1 | Out-String } finally { $ErrorActionPreference = $prev }
+  return $o.Trim()
+}
+Write-Host "== M1. China mirror: make it serve YUMI AI (not the empty placeholder) =="
+
+Write-Host "-- 1. What npmjs.org and the China mirror serve now"
+$want = View $NpmJs 'yumi-ai dist-tags.latest'
+$wantInt = View $NpmJs ("yumi-ai@" + $want + " dist.integrity")
+if ($want -notmatch '^\d+\.\d+\.\d+$' -or $wantInt -notmatch '^sha512-') { throw ('cannot read yumi-ai from npmjs.org: ' + $want) }
+Write-Host ("   npmjs.org latest     : " + $want)
+$mLatest = View $Mirror 'yumi-ai dist-tags.latest'
+$mVersions = View $Mirror 'yumi-ai versions --json'
+Write-Host ("   China mirror latest  : " + $mLatest)
+Write-Host ("   China mirror versions: " + ($mVersions -replace '\s+', ' '))
+
+function MirrorOk { $l = View $Mirror 'yumi-ai dist-tags.latest'; $i = View $Mirror ("yumi-ai@" + $want + " dist.integrity"); return ($l -eq $want -and $i -eq $wantInt) }
+
+if (MirrorOk) {
+  Write-Host ("[OK] the China mirror already serves yumi-ai " + $want + ", byte-for-byte the same file as npmjs.org")
+} else {
+  Write-Host "-- 2. Ask the China mirror to copy yumi-ai again from npmjs.org"
+  try {
+    $r = Invoke-RestMethod -Method Put -Uri 'https://registry-direct.npmmirror.com/-/package/yumi-ai/syncs' -TimeoutSec 60
+    Write-Host ("[OK] sync requested: " + ($r | ConvertTo-Json -Compress))
+  } catch {
+    Write-Host ("[WARN] the sync request did not go through: " + $_.Exception.Message)
+    Write-Host "       Open https://npmmirror.com/package/yumi-ai in your browser and click the sync button. This window keeps checking."
+  }
+  Write-Host "-- 3. Wait until the mirror serves the right file (checks every 30 s, up to 20 min)"
+  $ok = $false
+  for ($i = 1; $i -le 40 -and -not $ok; $i++) {
+    Start-Sleep -Seconds 30
+    $ok = MirrorOk
+    if (-not $ok -and $i % 4 -eq 0) { Write-Host ("   " + (Get-Date -Format 'HH:mm') + "  mirror latest = " + (View $Mirror 'yumi-ai dist-tags.latest')) }
+  }
+  if ($ok) { Write-Host ("[OK] the China mirror now serves yumi-ai " + $want + ", byte-for-byte the same file as npmjs.org") }
+  else { Write-Host "[STOP] the mirror is still not updated - click the sync button on https://npmmirror.com/package/yumi-ai, then run this block again" }
+}
+
+Write-Host ""
+Write-Host "Customers in mainland China (the version number makes npm refuse a wrong file instead of installing it):"
+Write-Host ("   npm install -g yumi-ai@" + $want + " --registry=https://registry.npmmirror.com")
+Write-Host "A PC that already got the wrong tiny package: first  npm uninstall -g yumi-ai  then the command above."
+}

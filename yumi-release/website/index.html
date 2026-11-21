@@ -103,7 +103,7 @@
               <button type="button" role="tab" id="tab-cn" aria-controls="panel-cn" aria-selected="true" data-region="cn" data-i18n="s2.tab.cn">中国大陆（更快）</button>
               <button type="button" role="tab" id="tab-global" aria-controls="panel-global" aria-selected="false" data-region="global" data-i18n="s2.tab.global">其他地区</button>
             </div>
-            <div class="code" role="tabpanel" id="panel-cn" aria-labelledby="tab-cn" data-region-panel="cn"><span class="prompt" aria-hidden="true">C:\&gt;</span><code>npm install -g yumi-ai --registry=https://registry.npmmirror.com</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
+            <div class="code" role="tabpanel" id="panel-cn" aria-labelledby="tab-cn" data-region-panel="cn"><span class="prompt" aria-hidden="true">C:\&gt;</span><code>npm install -g yumi-ai@1.0.0 --registry=https://registry.npmmirror.com</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
             <div class="code" role="tabpanel" id="panel-global" aria-labelledby="tab-global" data-region-panel="global" hidden><span class="prompt" aria-hidden="true">C:\&gt;</span><code>npm install -g yumi-ai</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
             <p class="note" data-i18n="s2.note">首次安装通常需要几分钟；网络较慢时可能需要 30 分钟以上，请保持窗口打开。看到 “added … packages” 就表示安装完成了。</p>
             <p data-i18n="s2.check">检查是否安装成功（应显示 YUMI AI 1.0.0）：</p>
@@ -157,8 +157,7 @@
         <button type="button" class="cmd" data-cmd="yumi chat"><code>yumi chat</code><span data-i18n="cmd.chat">在命令行中直接聊天</span></button>
         <button type="button" class="cmd" data-cmd="yumi licence"><code>yumi licence</code><span data-i18n="cmd.licence">查看本机授权状态（离线也可用）</span></button>
         <button type="button" class="cmd" data-cmd="yumi licence check"><code>yumi licence check</code><span data-i18n="cmd.check">续费后立即刷新授权</span></button>
-        <button type="button" class="cmd" data-region-panel="cn" data-cmd="npm install -g yumi-ai@latest --registry=https://registry.npmmirror.com"><code>npm install -g yumi-ai@latest</code><span data-i18n="cmd.update.cn">更新到最新版本（中国大陆镜像）</span></button>
-        <button type="button" class="cmd" data-region-panel="global" data-cmd="npm install -g yumi-ai@latest" hidden><code>npm install -g yumi-ai@latest</code><span data-i18n="cmd.update.global">更新到最新版本</span></button>
+        <button type="button" class="cmd" data-cmd="npm install -g yumi-ai@latest"><code>npm install -g yumi-ai@latest</code><span data-i18n="cmd.update">更新到最新版本（官方源，确保文件正确）</span></button>
         <button type="button" class="cmd" data-cmd="yumi licence deactivate --yes"><code>yumi licence deactivate --yes</code><span data-i18n="cmd.deactivate">释放本机授权（更换电脑前使用）</span></button>
         <button type="button" class="cmd" data-cmd="npm uninstall -g yumi-ai"><code>npm uninstall -g yumi-ai</code><span data-i18n="cmd.uninstall">卸载 YUMI AI</span></button>
         <button type="button" class="cmd" data-cmd="yumi --help"><code>yumi --help</code><span data-i18n="cmd.help">查看所有命令</span></button>
@@ -180,6 +179,10 @@
         <article class="help">
           <h3 data-i18n="h2.q">安装很慢或卡住不动</h3>
           <p data-i18n="h2.a">按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 停止，然后改用另一个地区的命令重新运行。已经下载的部分会被保留。</p>
+        </article>
+        <article class="help">
+          <h3 data-i18n="h7.q">几秒就装完了，但没有 yumi 命令</h3>
+          <p data-i18n="h7.a">镜像可能还没有同步最新版本。先运行 <code>npm uninstall -g yumi-ai</code>，再运行上面带版本号的安装命令。</p>
         </article>
         <article class="help">
           <h3 data-i18n="h3.q">PowerShell 提示 “禁止运行脚本”</h3>
