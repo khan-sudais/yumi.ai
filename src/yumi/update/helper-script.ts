@@ -134,14 +134,18 @@ try {
     if (p.port) {
       let up = false;
       const started = Date.now();
-      // Windows can need a minute or more to load YUMI; wait up to 4 minutes.
-      while (!up && Date.now() - started < 240000) {
+      // Windows can need several minutes to load YUMI right after an update (about 4 minutes was seen); wait up to
+      // p.startWaitS seconds (10 minutes by default).
+      const waitMs = (Number(p.startWaitS) > 0 ? Number(p.startWaitS) : 600) * 1000;
+      while (!up && Date.now() - started < waitMs) {
         up = portAnswers(p.port);
         if (!up) sleep(3000);
       }
+      const secs = Math.round((Date.now() - started) / 1000);
       log(up
-        ? "  YUMI AI is running again (" + Math.round((Date.now() - started) / 1000) + " s)"
-        : "  YUMI AI did not come back within 4 minutes. Run in Command Prompt: yumi gateway start");
+        ? "  YUMI AI is running again (" + secs + " s)"
+        : "  YUMI AI was started but is not answering yet after " + secs + " s. It may still be loading. " +
+          "If the dashboard does not open in a few minutes, run in Command Prompt: yumi gateway start");
     }
   }
   log("RESULT " + result + " " + detail);

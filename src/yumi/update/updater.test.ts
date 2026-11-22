@@ -258,7 +258,9 @@ describe("update helper (real script)", () => {
 
   function setup(
     env: Record<string, string>,
-    extra: Partial<Pick<YumiUpdatePlan, "windowsTaskName" | "port" | "waitPids" | "childEnv">> = {},
+    extra: Partial<
+      Pick<YumiUpdatePlan, "windowsTaskName" | "port" | "startWaitS" | "waitPids" | "childEnv">
+    > = {},
     opts: { childEnvOnly?: boolean } = {},
   ) {
     dir = mkdtempSync(join(tmpdir(), "yumi-upd-test-"));
@@ -293,6 +295,7 @@ describe("update helper (real script)", () => {
       service: true,
       windowsTaskName: null,
       port: null,
+      startWaitS: 600,
       waitPids: [],
       installTimeoutS: 60,
       env: {},
@@ -380,6 +383,26 @@ describe("update helper (real script)", () => {
         server.close();
       }
     },
+  );
+
+  it.runIf(process.platform !== "win32")(
+    "when YUMI is started but not answering yet, says it may still be loading (the update itself worked)",
+    async () => {
+      // A port nobody listens on: open a server only to learn a free port, then close it.
+      const server = createServer();
+      await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+      const port = (server.address() as AddressInfo).port;
+      await new Promise<void>((r) => server.close(() => r()));
+      const r = setup({}, { windowsTaskName: "YUMI AI Gateway", port, startWaitS: 1 });
+      expect(r.code).toBe(0);
+      expect(r.calls.at(-1)).toBe("schtasks /Run /TN YUMI AI Gateway");
+      expect(r.log).toMatch(
+        /was started but is not answering yet after \d+ s\. It may still be loading\./,
+      );
+      expect(r.log).not.toMatch(/did not come back/);
+      expect(r.last).toMatchObject({ result: "ok" });
+    },
+    20_000,
   );
 
   it.runIf(process.platform !== "win32")(
