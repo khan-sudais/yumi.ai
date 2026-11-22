@@ -408,16 +408,11 @@
           restarting, or this page may reference assets from a different YUMI AI version.
         </p>
         <ul>
-          <li>If startup fails, OpenClaw will retry the current app bundle automatically.</li>
+          <li>If startup fails, YUMI AI will retry the current app bundle automatically.</li>
           <li>If this persists, reload or try a clean browser profile.</li>
           <li>
-            See
-            <a
-              href="https://docs.openclaw.ai/web/control-ui#blank-control-ui-page"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Control UI troubleshooting</a
-            >.
+            If this page stays, run <code>yumi gateway status</code> in Command Prompt (Terminal on
+            Mac).
           </li>
         </ul>
         <div class="mount-fallback__actions">
@@ -504,12 +499,12 @@
           if (appStarted) return;
           if (recoveryAttempt >= maxRecoveryAttempts) {
             setSummary(
-              "The gateway is still unavailable. Try again, then check the troubleshooting guide if the problem persists.",
+              "The gateway is still unavailable. Try again; if the problem persists, run “yumi gateway status” in Command Prompt.",
             );
             return;
           }
           setSummary(
-            "The gateway is not reachable yet. OpenClaw will keep retrying while it restarts.",
+            "YUMI AI is not reachable yet. This page keeps retrying while it restarts (after an update this can take a few minutes).",
           );
           scheduleRecovery();
         }
@@ -541,7 +536,7 @@
           var documentUrl = new URL(window.location.href);
           if (recoveryNavigation) {
             setSummary(
-              "A fresh page still could not start the Control UI. Try again, then check the troubleshooting guide if the problem persists.",
+              "A fresh page still could not start the Control UI. Try again; if the problem persists, run “yumi gateway status” in Command Prompt.",
             );
             return;
           }
@@ -582,7 +577,7 @@
           setSummary(
             documentLoaded
               ? failureSummary
-              : "The browser is still loading the app. OpenClaw will keep waiting without interrupting the download.",
+              : "The browser is still loading the app. YUMI AI will keep waiting without interrupting the download.",
           );
           if (documentLoaded) retryCurrentDocument();
           fallback.hidden = false;
