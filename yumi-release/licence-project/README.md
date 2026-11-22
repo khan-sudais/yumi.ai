@@ -47,6 +47,16 @@ public key, the nonce matches its request, and the device fingerprint is its own
 on the next check; mismatches are counted as possible copies (3 in 24 h → device removed, reason
 `device_copied`). Unknown fields are ignored by both sides.
 
+## YUMI AI updates (YUMI 1.1+)
+
+Admin panel → Settings → "YUMI AI updates" (Node edition: `admin.mjs update <version> [--min V] [--notes-en T]
+[--notes-zh T]`, `admin.mjs update off`). Saving asks npm for the version's file fingerprint (`dist.integrity`) and
+refuses versions that are not on npm. The signal then carries `upd: {latest, integrity, min, notes_en, notes_zh}`.
+YUMI 1.1+ shows "Update now" when `latest` is newer, and locks with "Update required" below `min`, but only after a
+successful online check (an offline computer keeps working). The updater installs only a file with exactly the signed
+fingerprint, from whichever registry (China mirror / npmjs.org) serves it fastest. YUMI 1.0 ignores `upd`; the server
+keeps the token under 1.0's 4096-character limit (notes are dropped first, then the offer).
+
 ## Deploy to the VPS (L1-D)
 
 Everything is done by `deploy/setup-vps.sh` (Ubuntu 24.04/26.04, as root):

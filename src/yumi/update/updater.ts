@@ -26,6 +26,18 @@ export const YUMI_REGISTRIES = [
 ] as const;
 const NPMJS = "https://registry.npmjs.org";
 
+/**
+ * Download servers: YUMI_UPDATE_REGISTRIES (comma-separated, e.g. a company registry) or the defaults.
+ * Safe to override: with a seller offer the file must still match the signed fingerprint.
+ */
+export function resolveYumiRegistries(env: NodeJS.ProcessEnv = process.env): string[] {
+  const custom = (env.YUMI_UPDATE_REGISTRIES ?? "")
+    .split(",")
+    .map((s) => s.trim().replace(/\/+$/, ""))
+    .filter((s) => /^https?:\/\/[^\s]+$/.test(s));
+  return custom.length > 0 ? custom : [...YUMI_REGISTRIES];
+}
+
 export interface RegistryProbe {
   registry: string;
   ms: number;
@@ -153,7 +165,7 @@ export async function planYumiUpdate(o: PlanOptions): Promise<PlanResult> {
     return { ok: false, message: "Write the version like 1.1.0." };
 
   const probes = (
-    await Promise.all(YUMI_REGISTRIES.map((r) => probeRegistry(r, o.fetchImpl)))
+    await Promise.all(resolveYumiRegistries().map((r) => probeRegistry(r, o.fetchImpl)))
   ).filter((p): p is RegistryProbe => p !== null);
   if (probes.length === 0)
     return {
@@ -213,9 +225,11 @@ export async function planYumiUpdate(o: PlanOptions): Promise<PlanResult> {
   };
 }
 
+/** The helper's commands start the NEW version: drop markers and the version this (old) process set. */
 function withoutAgentMarker(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const out = { ...env };
   delete out.YUMI_AGENT_EXEC;
+  delete out.YUMI_VERSION;
   return out;
 }
 

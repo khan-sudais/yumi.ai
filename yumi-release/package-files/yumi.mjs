@@ -30,15 +30,15 @@ if (!runningAsService) {
   }
 }
 
-if (!process.env.YUMI_VERSION) {
-  try {
-    const pkg = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8"));
-    if (pkg.name === "yumi-ai" && typeof pkg.version === "string") {
-      process.env.YUMI_VERSION = pkg.version;
-    }
-  } catch {
-    // Version display falls back to the engine version.
+// Always this package's own version: a YUMI_VERSION inherited from another (older) YUMI process, for example
+// the updater, must not make a freshly installed version report the old number.
+try {
+  const pkg = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8"));
+  if (pkg.name === "yumi-ai" && typeof pkg.version === "string") {
+    process.env.YUMI_VERSION = pkg.version;
   }
+} catch {
+  // Version display falls back to the engine version.
 }
 
 // YUMI AI safety: inside YUMI, the `openclaw` and `yumi` commands always run THIS installation,

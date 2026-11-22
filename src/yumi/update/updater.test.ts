@@ -2,11 +2,12 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { UpdateView } from "../licence/decide.js";
 import { YUMI_UPDATE_HELPER_SCRIPT } from "./helper-script.js";
 import {
   planYumiUpdate,
+  resolveYumiRegistries,
   readLastYumiUpdateResult,
   resolveGlobalInstall,
   type YumiUpdatePlan,
@@ -78,7 +79,35 @@ describe("resolveGlobalInstall", () => {
   });
 });
 
+describe("resolveYumiRegistries", () => {
+  it("uses YUMI_UPDATE_REGISTRIES when set, otherwise the China mirror and npmjs.org", () => {
+    expect(resolveYumiRegistries({})).toEqual([MIRROR, NPMJS]);
+    expect(
+      resolveYumiRegistries({ YUMI_UPDATE_REGISTRIES: " http://127.0.0.1:4873/ , not a url" }),
+    ).toEqual(["http://127.0.0.1:4873"]);
+  });
+});
+
 describe("planYumiUpdate", () => {
+  it("does not hand this process's YUMI_VERSION to the new version (it would report the old number)", async () => {
+    vi.stubEnv("YUMI_VERSION", "1.0.0");
+    vi.stubEnv("YUMI_AGENT_EXEC", "1");
+    try {
+      const r = await planYumiUpdate({
+        ...base,
+        offer: offer(),
+        fetchImpl: fakeFetch({
+          [MIRROR]: { latest: "1.1.0", versions: { "1.1.0": INT(1) } },
+          [NPMJS]: "down",
+        }),
+      });
+      expect(r.ok && r.plan.env.YUMI_VERSION).toBeUndefined();
+      expect(r.ok && r.plan.env.YUMI_AGENT_EXEC).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("uses the signed offer; only registries with exactly that fingerprint; fastest first", async () => {
     const r = await planYumiUpdate({
       ...base,
