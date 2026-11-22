@@ -45,7 +45,7 @@ export const yumiUpdateHandlers: GatewayRequestHandlers = {
         mode: "background",
         offer: view.update,
         service: true,
-        waitPid: process.pid,
+        waitPids: [process.pid],
         port: Number(process.env.OPENCLAW_GATEWAY_PORT) || null,
       });
       if (!result.ok) {

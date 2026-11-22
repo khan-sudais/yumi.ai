@@ -10,6 +10,7 @@ import {
   planYumiUpdate,
   resolveYumiRegistries,
   readLastYumiUpdateResult,
+  startYumiUpdateInBackground,
   resolveGlobalInstall,
   type YumiUpdatePlan,
 } from "./updater.js";
@@ -59,6 +60,63 @@ const base = {
   previous: "1.0.0",
   stateDir: "/tmp/yumi-state",
 };
+
+describe("Windows: secret-free settings and the WMI start", () => {
+  it("keeps system and npm settings for the helper's commands, never API keys or npm tokens", async () => {
+    vi.stubEnv("OPENCLAW_PROFILE", "yumi");
+    vi.stubEnv("OPENAI_API_KEY", "sk-secret");
+    vi.stubEnv("npm_config__authToken", "npm-secret");
+    vi.stubEnv("npm_config_registry", "https://registry.npmmirror.com/");
+    vi.stubEnv("APPDATA", "C:\\Users\\a\\AppData\\Roaming");
+    try {
+      const r = await planYumiUpdate({
+        ...base,
+        platform: "win32",
+        offer: offer(),
+        fetchImpl: fakeFetch({
+          [MIRROR]: { latest: "1.1.0", versions: { "1.1.0": INT(1) } },
+          [NPMJS]: "down",
+        }),
+      });
+      const env = r.ok ? r.plan.childEnv : null;
+      expect(env).toMatchObject({
+        npm_config_registry: "https://registry.npmmirror.com/",
+        APPDATA: "C:\\Users\\a\\AppData\\Roaming",
+      });
+      expect(JSON.stringify(env)).not.toMatch(/secret/);
+      expect(r.ok && r.plan.windowsTaskName).toBe("YUMI AI Gateway");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("starts the helper through WMI (Win32_Process.Create) so ending the service cannot end it", () => {
+    const dir = mkdtempSync(join(tmpdir(), "yumi-wmi-test-"));
+    try {
+      const bin = join(dir, "bin");
+      mkdirSync(bin);
+      // Stand-in for powershell.exe: records its arguments and answers like Invoke-CimMethod (the new process id).
+      writeFileSync(
+        join(bin, "powershell.exe"),
+        `#!/bin/sh\nprintf '%s' "$*" > "${join(dir, "ps.txt")}"\necho 4242\n`,
+        { mode: 0o755 },
+      );
+      const plan = {
+        ...({} as YumiUpdatePlan),
+        node: "C:\\Program Files\\nodejs\\node.exe",
+        log: join(dir, "state", "logs", "yumi-update.log"),
+        env: { PATH: `${bin}:${process.env.PATH ?? ""}` },
+      } as YumiUpdatePlan;
+      const started = startYumiUpdateInBackground(plan, "win32");
+      expect(started).toEqual({ method: "wmi", pid: 4242 });
+      const ps = readFileSync(join(dir, "ps.txt"), "utf8");
+      expect(ps).toContain("Invoke-CimMethod -ClassName Win32_Process -MethodName Create");
+      expect(ps).toContain('"C:\\Program Files\\nodejs\\node.exe"');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("resolveGlobalInstall", () => {
   it("finds the npm -g prefix on Windows and Linux/macOS, refuses other layouts", () => {
@@ -200,7 +258,8 @@ describe("update helper (real script)", () => {
 
   function setup(
     env: Record<string, string>,
-    extra: Partial<Pick<YumiUpdatePlan, "windowsTaskName" | "port">> = {},
+    extra: Partial<Pick<YumiUpdatePlan, "windowsTaskName" | "port" | "waitPids" | "childEnv">> = {},
+    opts: { childEnvOnly?: boolean } = {},
   ) {
     dir = mkdtempSync(join(tmpdir(), "yumi-upd-test-"));
     const prefix = join(dir, "prefix");
@@ -234,9 +293,10 @@ describe("update helper (real script)", () => {
       service: true,
       windowsTaskName: null,
       port: null,
-      waitPid: null,
+      waitPids: [],
       installTimeoutS: 60,
       env: {},
+      childEnv: null,
       ...extra,
     };
     // Stand-in for schtasks.exe (Windows Task Scheduler), found on PATH like the real one.
@@ -245,16 +305,19 @@ describe("update helper (real script)", () => {
     writeFileSync(join(bin, "schtasks.exe"), '#!/bin/sh\necho "schtasks $*" >> "$FAKE_CALLS"\n', {
       mode: 0o755,
     });
+    if (opts.childEnvOnly) plan.childEnv = { FAKE_CALLS: calls };
     const { env: _unused, ...onDisk } = plan;
     writeFileSync(join(run, "params.json"), JSON.stringify(onDisk));
     const r = spawnSync(process.execPath, [join(run, "helper.mjs"), join(run, "params.json")], {
       encoding: "utf8",
-      env: {
-        ...process.env,
-        PATH: `${bin}${process.platform === "win32" ? ";" : ":"}${process.env.PATH ?? ""}`,
-        FAKE_CALLS: calls,
-        ...env,
-      },
+      env: opts.childEnvOnly
+        ? { PATH: process.env.PATH ?? "" }
+        : {
+            ...process.env,
+            PATH: `${bin}${process.platform === "win32" ? ";" : ":"}${process.env.PATH ?? ""}`,
+            FAKE_CALLS: calls,
+            ...env,
+          },
     });
     const version = JSON.parse(readFileSync(join(pkgRoot, "package.json"), "utf8")).version;
     expect(existsSync(run)).toBe(false);
@@ -316,6 +379,27 @@ describe("update helper (real script)", () => {
       } finally {
         server.close();
       }
+    },
+  );
+
+  it.runIf(process.platform !== "win32")(
+    "waits for the given processes, and its commands get the safe settings it was given (Windows: started by WMI)",
+    () => {
+      // Started through a shell so the finished process is reaped by the system (a child of this blocked test would not be).
+      const sleeperPid = Number(
+        spawnSync(
+          "sh",
+          ["-c", `"${process.execPath}" -e "setTimeout(() => {}, 1500)" >/dev/null 2>&1 & echo $!`],
+          {
+            encoding: "utf8",
+          },
+        ).stdout.trim(),
+      );
+      const started = Date.now();
+      const r = setup({}, { waitPids: [sleeperPid] }, { childEnvOnly: true });
+      expect(Date.now() - started).toBeGreaterThanOrEqual(1000);
+      expect(r.code).toBe(0);
+      expect(r.calls).toContain(`npm 1.1.0 ${MIRROR}`);
     },
   );
 

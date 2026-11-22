@@ -96,9 +96,15 @@ export interface YumiUpdatePlan {
   windowsTaskName: string | null;
   /** YUMI's port; after the restart the helper waits until it answers. */
   port: number | null;
-  waitPid: number | null;
+  /** Processes the helper waits for before npm runs (the stopped service; on Windows also the yumi command). */
+  waitPids: number[];
   installTimeoutS: number;
   env: NodeJS.ProcessEnv;
+  /**
+   * Windows: the helper is created through WMI and may not inherit this environment, so it gets this short,
+   * secret-free list for the commands it runs (written into its private parameters file).
+   */
+  childEnv: Record<string, string> | null;
 }
 
 export type PlanResult =
@@ -136,7 +142,7 @@ export interface PlanOptions {
   version?: string;
   offer: UpdateView | null;
   service: boolean;
-  waitPid?: number | null;
+  waitPids?: number[];
   port?: number | null;
   platform?: NodeJS.Platform;
   force?: boolean;
@@ -208,6 +214,9 @@ export async function planYumiUpdate(o: PlanOptions): Promise<PlanResult> {
     };
   }
   const stateDir = o.stateDir ?? resolveYumiStateDir();
+  const env = disableUpdatedPackageCompileCacheEnv(
+    withoutAgentMarker(stripGatewayServiceMarkerEnv(process.env)),
+  );
   return {
     ok: true,
     plan: {
@@ -229,13 +238,58 @@ export async function planYumiUpdate(o: PlanOptions): Promise<PlanResult> {
             resolveGatewayWindowsTaskName(process.env.OPENCLAW_PROFILE)
           : null,
       port: o.port ?? null,
-      waitPid: o.waitPid ?? null,
+      waitPids: (o.waitPids ?? []).filter((pid) => Number.isSafeInteger(pid) && pid > 0),
       installTimeoutS: 45 * 60,
-      env: disableUpdatedPackageCompileCacheEnv(
-        withoutAgentMarker(stripGatewayServiceMarkerEnv(process.env)),
-      ),
+      env,
+      childEnv: (o.platform ?? process.platform) === "win32" ? safeChildEnv(env) : null,
     },
   };
+}
+
+// System and npm settings the helper's commands need on Windows; anything that looks like a credential stays out.
+const CHILD_ENV_NAMES = new Set(
+  [
+    "PATH",
+    "PATHEXT",
+    "SYSTEMROOT",
+    "WINDIR",
+    "COMSPEC",
+    "SYSTEMDRIVE",
+    "TEMP",
+    "TMP",
+    "USERPROFILE",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "PROGRAMDATA",
+    "PROGRAMFILES",
+    "PROGRAMFILES(X86)",
+    "COMMONPROGRAMFILES",
+    "USERNAME",
+    "USERDOMAIN",
+    "COMPUTERNAME",
+    "NUMBER_OF_PROCESSORS",
+    "PROCESSOR_ARCHITECTURE",
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "NO_PROXY",
+    "NODE_DISABLE_COMPILE_CACHE",
+    "YUMI_STATE_DIR",
+    "YUMI_CONFIG_PATH",
+    "YUMI_GATEWAY_PORT",
+  ].map((n) => n.toUpperCase()),
+);
+function safeChildEnv(env: NodeJS.ProcessEnv): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(env)) {
+    if (typeof value !== "string") continue;
+    const upper = key.toUpperCase();
+    const npmSetting =
+      upper.startsWith("NPM_CONFIG_") && !/AUTH|TOKEN|PASSWORD|SECRET|CERT|KEY/.test(upper);
+    if (CHILD_ENV_NAMES.has(upper) || npmSetting) out[key] = value;
+  }
+  return out;
 }
 
 /** The helper's commands start the NEW version: drop markers and the version this (old) process set. */
@@ -269,9 +323,30 @@ export function runYumiUpdateInConsole(plan: YumiUpdatePlan): number {
   return r.status ?? 1;
 }
 
-/** Dashboard "Update now": the helper outlives this gateway (it stops it, updates, and starts it again). */
-export function startYumiUpdateInBackground(plan: YumiUpdatePlan): void {
+/**
+ * Starts the helper so it outlives the caller (it stops YUMI, updates, and starts YUMI again).
+ * Windows: Node's "detached" child stays in the caller's job, and ending the scheduled task ends that job,
+ * helper included (R50E). A process created through WMI (Win32_Process.Create) belongs to no such job.
+ */
+export function startYumiUpdateInBackground(
+  plan: YumiUpdatePlan,
+  platform: NodeJS.Platform = process.platform,
+): { method: "wmi" | "detached"; pid: number | null } {
   const { script, params } = writeHelper(plan);
+  if (platform === "win32") {
+    const commandLine = [plan.node, script, params].map((part) => `"${part}"`).join(" ");
+    const ps =
+      "$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = '" +
+      commandLine.replaceAll("'", "''") +
+      "' }; if ($r.ReturnValue -ne 0) { exit 1 }; Write-Output $r.ProcessId";
+    const r = spawnSync(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ps],
+      { encoding: "utf8", windowsHide: true, timeout: 60_000, env: plan.env },
+    );
+    const pid = Number.parseInt(String(r.stdout ?? "").trim(), 10);
+    if (r.status === 0 && Number.isSafeInteger(pid)) return { method: "wmi", pid };
+  }
   const child = spawn(plan.node, [script, params], {
     detached: true,
     stdio: "ignore",
@@ -279,6 +354,7 @@ export function startYumiUpdateInBackground(plan: YumiUpdatePlan): void {
     windowsHide: true,
   });
   child.unref();
+  return { method: "detached", pid: child.pid ?? null };
 }
 
 /** Last line "RESULT …" of the update log, for the dashboard after YUMI restarts. */

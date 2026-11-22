@@ -14,6 +14,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const p = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+// Windows: started through WMI, this process may not have YUMI's environment; add the safe settings it was given.
+const childEnv = Object.assign({}, process.env, p.childEnv || {});
 const consoleMode = p.mode === "console";
 fs.mkdirSync(path.dirname(p.log), { recursive: true });
 const logFd = fs.openSync(p.log, "a");
@@ -41,13 +43,13 @@ function run(args, timeoutS, showOutput) {
     stdio: ["ignore", showOutput && consoleMode ? "inherit" : logFd, showOutput && consoleMode ? "inherit" : logFd],
     timeout: timeoutS * 1000,
     windowsHide: true,
-    env: process.env,
+    env: childEnv,
   });
   return r.status === 0 && !r.error;
 }
 
 function runTool(cmd, args, timeoutS) {
-  const r = spawnSync(cmd, args, { stdio: ["ignore", logFd, logFd], timeout: timeoutS * 1000, windowsHide: true, env: process.env });
+  const r = spawnSync(cmd, args, { stdio: ["ignore", logFd, logFd], timeout: timeoutS * 1000, windowsHide: true, env: childEnv });
   return r.status === 0 && !r.error;
 }
 
@@ -92,7 +94,7 @@ function install(version) {
 }
 
 function works(version) {
-  const r = spawnSync(p.node, [p.entry, "--version"], { encoding: "utf8", timeout: 120000, windowsHide: true, env: process.env });
+  const r = spawnSync(p.node, [p.entry, "--version"], { encoding: "utf8", timeout: 120000, windowsHide: true, env: childEnv });
   return r.status === 0 && String(r.stdout).indexOf(version) !== -1;
 }
 
@@ -104,9 +106,9 @@ try {
     log("Stopping YUMI AI ...");
     if (!stopService()) log("  the stop command reported a problem; continuing");
   }
-  if (p.waitPid) {
-    for (let i = 0; i < 240 && alive(p.waitPid); i++) sleep(500);
-    if (alive(p.waitPid)) log("  YUMI AI (process " + p.waitPid + ") is still running after 2 minutes; trying anyway");
+  for (const pid of p.waitPids || []) {
+    for (let i = 0; i < 240 && alive(pid); i++) sleep(500);
+    if (alive(pid)) log("  process " + pid + " (YUMI AI) is still running after 2 minutes; trying anyway");
   }
   if (install(p.target) && works(p.target)) {
     result = "ok";

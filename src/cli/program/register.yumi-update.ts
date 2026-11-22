@@ -5,7 +5,12 @@ import { resolveGatewayPort } from "../../config/paths.js";
 import { resolveGatewayService } from "../../daemon/service.js";
 import { defaultRuntime } from "../../runtime.js";
 import { getLicenceManager } from "../../yumi/licence/gates.js";
-import { planYumiUpdate, runYumiUpdateInConsole } from "../../yumi/update/updater.js";
+import {
+  planYumiUpdate,
+  readLastYumiUpdateResult,
+  runYumiUpdateInConsole,
+  startYumiUpdateInBackground,
+} from "../../yumi/update/updater.js";
 import { runCommandWithRuntime } from "../cli-utils.js";
 import { promptYesNo } from "../prompt.js";
 
@@ -41,9 +46,26 @@ export function registerYumiUpdateCommand(program: Command): void {
     .option("--check", "only show whether a newer version is available")
     .option("--to <version>", "install this exact version (for example 1.1.0)")
     .option("--yes", "update without asking")
-    .action(async (opts: { check?: boolean; to?: string; yes?: boolean }) => {
+    .option("--status", "show how the last update went")
+    .action(async (opts: { check?: boolean; to?: string; yes?: boolean; status?: boolean }) => {
       await runCommandWithRuntime(defaultRuntime, async () => {
         const log = defaultRuntime.log;
+        if (opts.status) {
+          const last = readLastYumiUpdateResult();
+          if (!last) log("No YUMI AI update has run on this computer yet.");
+          else {
+            const word =
+              {
+                ok: "finished",
+                "rolled-back": "did not work, the previous version was put back",
+                failed: "failed",
+              }[last.result] ?? last.result;
+            log(
+              `Last update (${new Date(last.at).toLocaleString()}): ${word}${last.detail ? ` — ${last.detail}` : ""}`,
+            );
+          }
+          return;
+        }
         if (process.env.YUMI_AGENT_EXEC === "1") {
           defaultRuntime.error(
             "YUMI AI cannot update itself from a chat. Ask the user to click “Update now” in the dashboard, or to run “yumi update” in Command Prompt.",
@@ -63,12 +85,15 @@ export function registerYumiUpdateCommand(program: Command): void {
           });
         } catch {}
         const port = resolveGatewayPort(cfg);
+        // Windows keeps YUMI's native files locked while this command runs, so there the update runs in the
+        // background after this command has exited (see startYumiUpdateInBackground).
+        const windows = process.platform === "win32";
         const result = await planYumiUpdate({
-          mode: "console",
+          mode: windows ? "background" : "console",
           version: opts.to,
           offer: view.update,
           service,
-          waitPid: running?.pid ?? null,
+          waitPids: [...(running?.pid ? [running.pid] : []), ...(windows ? [process.pid] : [])],
           port,
         });
         if (!result.ok) {
@@ -99,6 +124,14 @@ export function registerYumiUpdateCommand(program: Command): void {
             true,
           );
           if (!go) return;
+        }
+        if (windows) {
+          startYumiUpdateInBackground(plan);
+          log(
+            `YUMI AI is updating to ${plan.target} in the background (usually 2-5 minutes${service ? "; YUMI stops and starts again" : ""}).`,
+          );
+          log("You can close this window. To see how it went: yumi update --status");
+          return;
         }
         const code = runYumiUpdateInConsole(plan);
         if (code === 0) {
