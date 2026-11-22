@@ -280,6 +280,27 @@ describe("buildServiceEnvironment", () => {
     expect(resolveIsNixMode(env)).toBe(false);
   });
 
+  it("YUMI AI: keeps the update download servers for the background service", () => {
+    const env = buildServiceEnvironment({
+      env: {
+        HOME: "/home/user",
+        YUMI_CLI: "1",
+        OPENCLAW_PROFILE: "yumi",
+        YUMI_UPDATE_REGISTRIES: " https://npm.example.cn ",
+      },
+      port: 18790,
+      platform: "win32",
+    });
+    expect(env.YUMI_UPDATE_REGISTRIES).toBe("https://npm.example.cn");
+    expect(env.OPENCLAW_NO_AUTO_UPDATE).toBe("1");
+    const plain = buildServiceEnvironment({
+      env: { HOME: "/home/user", YUMI_UPDATE_REGISTRIES: "https://npm.example.cn" },
+      port: 18789,
+      platform: "linux",
+    });
+    expect(plain).not.toHaveProperty("YUMI_UPDATE_REGISTRIES");
+  });
+
   it("sets minimal PATH and gateway vars", () => {
     const env = buildServiceEnvironment({
       env: { HOME: "/home/user" },

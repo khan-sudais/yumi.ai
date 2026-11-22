@@ -274,7 +274,14 @@ export function buildServiceEnvironment(
     ),
     OPENCLAW_PROFILE: profile,
     ...(env.YUMI_CLI === "1" && profile === "yumi"
-      ? { YUMI_CLI: "1", OPENCLAW_NO_AUTO_UPDATE: "1" }
+      ? {
+          YUMI_CLI: "1",
+          OPENCLAW_NO_AUTO_UPDATE: "1",
+          // Download servers chosen at install time (company registry) also apply to the dashboard's "Update now".
+          ...(env.YUMI_UPDATE_REGISTRIES?.trim()
+            ? { YUMI_UPDATE_REGISTRIES: env.YUMI_UPDATE_REGISTRIES.trim() }
+            : {}),
+        }
       : {}),
     ...(env.OPENCLAW_CONFIG_READONLY !== undefined
       ? { OPENCLAW_CONFIG_READONLY: env.OPENCLAW_CONFIG_READONLY }
