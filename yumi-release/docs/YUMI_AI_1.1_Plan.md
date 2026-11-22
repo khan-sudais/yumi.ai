@@ -127,3 +127,4 @@ Add-on facts (npm, 20 Nov): `@openclaw/qqbot` 2026.7.1 (needs ≥2026.7.1 → fi
 5. Website: 1.1 text (`yumi update`, new screenshots), upload.
 6. Tell 1.0 customers: `npm install -g yumi-ai@latest` (they have no update button); from 1.1 on, updates come from the admin panel.
 7. Later: Mac test (GitHub Mac machines), brand guard in the build, npm 12 "allow-scripts" handling, AI-run installs inside a real chat on Windows.
+8. **Windows start-up speed (after 1.1):** the background service needs ~60 s to be ready on Windows (measured R50B/R50C; same in 1.0) because the gateway loads ~6,600 files at start (4,100 small engine chunks). Plan: bundle the engine into fewer, larger files and measure on the owner's real PC; each `yumi` command pays part of this cost too.
