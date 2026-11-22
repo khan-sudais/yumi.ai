@@ -105,3 +105,25 @@ The model knows nothing about YUMI. Each turn the gateway sends: built-in instru
 Fix (task "YUMI knowledge"): YUMI identity; tool shown to the model as `yumi`; local YUMI guide inside the package instead of OpenClaw web docs (exact commands for QQ/WeChat/Feishu/WhatsApp, Tavily & other search, models, China notes, always `--yes`); stdin closed for commands the AI runs so prompts fail fast instead of hanging; reply in the user's language.
 
 Add-on facts (npm, 20 Nov): `@openclaw/qqbot` 2026.7.1 (needs ≥2026.7.1 → fits 2026.10.6); `@openclaw/feishu` and `@openclaw/whatsapp` latest 2026.11.6 need ≥2026.11.6 (pick an older matching build); no WeChat, WeCom, DingTalk, Tavily, Brave, Exa, SearXNG packages under `@openclaw` on npm → ClawHub only. clawhub.ai is blocked from Claude's environment → ClawHub tests on the owner's PC or after allowing clawhub.ai in the session network.
+
+## G. Status (22 Nov 2026) — branch `yumi-1.1` on GitHub (main / release/1.0.0 untouched = 1.0.0)
+
+**Done (built, tested here):**
+| Item | Proof |
+|---|---|
+| B. YUMI branding everywhere (dashboard, terminal, AI instructions), English + 简体中文 only, bilingual lock screen | 0 "OpenClaw" on 9 dashboard pages (zh + en); screenshots |
+| F. YUMI knowledge for the AI (`yumi-setup` guide), AI-run commands never wait for y/N | PTY tests; QQ 2.0.3 + WeChat 2.4.10 install OK; Feishu, WhatsApp, Tavily and other search built in |
+| S1. Offline until the paid-until date (server) | PHP + Node tests; not uploaded yet (owner sets offline hours per licence meanwhile) |
+| U. Update system: admin "YUMI AI updates" (latest, minimum, notes), signed offer, banner + "Update now", "Update required" (online only), `yumi update`, fastest registry with the signed file, automatic rollback | licence tests PHP 33/33, Node 49/49; updater 11 unit tests; real npm end-to-end 11/11 (rc.1→rc.2 42 s, broken rc.3 rolled back); dashboard screenshots EN/中文 |
+| P. China speed: no telemetry / update check / remote catalog calls to overseas hosts | packaged YUMI gateway: 0 outside connections in 100 s; "Installation ownership" error gone |
+| China mirror problem (1.0.0) | cause found (publish-day placeholder); mirror now correct (M1B); fast China command back on the website (zip 21c) |
+| Package builder `yumi-release/build/yumi-package.sh` | 1.1.0-rc.1: 59 MB packed / 186 MB unpacked (under the mirror's 256 MB limit) |
+
+**Next (in order):**
+1. **R50 on the owner's PC** (Windows Sandbox, `YUMI-R50-1.1-Sandbox-Test.ps1.txt` + `yumi-ai-1.1.0-rc.1.tgz`): install, licence, background service, start-up time + phase trace (the 30 s mystery), Feishu/WhatsApp built in, ClawHub skill search + install, QQ + WeChat add-ons, Tavily settings, "Update now" through the service, `yumi update` with the service running, broken update rolled back, AI cannot update, deactivate.
+2. Fix what R50 finds; rebuild; repeat the failed parts.
+3. Release 1.1.0: build the final package, publish on npm (owner's npm login, like P1B), run M1B until the China mirror has it, GitHub release v1.1.0.
+4. Upload the licence server update to Hostinger (S1 + "YUMI AI updates") — one zip, prepared at release.
+5. Website: 1.1 text (`yumi update`, new screenshots), upload.
+6. Tell 1.0 customers: `npm install -g yumi-ai@latest` (they have no update button); from 1.1 on, updates come from the admin panel.
+7. Later: Mac test (GitHub Mac machines), brand guard in the build, npm 12 "allow-scripts" handling, AI-run installs inside a real chat on Windows.
