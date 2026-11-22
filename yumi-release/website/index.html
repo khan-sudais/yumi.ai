@@ -39,7 +39,7 @@
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="wrap hero-in">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">YUMI AI 1.0.0 · 适用于 Windows 10 / 11</span></p>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">YUMI AI 1.1.0 · 适用于 Windows 10 / 11</span></p>
         <h1 data-i18n="hero.title">你的 AI，<span class="grad">由你掌控</span>。</h1>
         <p class="lead" data-i18n="hero.lead">YUMI AI 是运行在你自己电脑上的私人 AI 助手。只需几条简单的命令，即可完成安装、激活，并在浏览器中打开控制台。</p>
         <div class="cta">
@@ -103,10 +103,10 @@
               <button type="button" role="tab" id="tab-cn" aria-controls="panel-cn" aria-selected="true" data-region="cn" data-i18n="s2.tab.cn">中国大陆（更快）</button>
               <button type="button" role="tab" id="tab-global" aria-controls="panel-global" aria-selected="false" data-region="global" data-i18n="s2.tab.global">其他地区</button>
             </div>
-            <div class="code" role="tabpanel" id="panel-cn" aria-labelledby="tab-cn" data-region-panel="cn"><span class="prompt" aria-hidden="true">C:\&gt;</span><code>npm install -g yumi-ai@1.0.0 --registry=https://registry.npmmirror.com</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
+            <div class="code" role="tabpanel" id="panel-cn" aria-labelledby="tab-cn" data-region-panel="cn"><span class="prompt" aria-hidden="true">C:\&gt;</span><code>npm install -g yumi-ai@1.1.0 --registry=https://registry.npmmirror.com</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
             <div class="code" role="tabpanel" id="panel-global" aria-labelledby="tab-global" data-region-panel="global" hidden><span class="prompt" aria-hidden="true">C:\&gt;</span><code>npm install -g yumi-ai</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
             <p class="note" data-i18n="s2.note">首次安装通常需要几分钟；网络较慢时可能需要 30 分钟以上，请保持窗口打开。看到 “added … packages” 就表示安装完成了。</p>
-            <p data-i18n="s2.check">检查是否安装成功（应显示 YUMI AI 1.0.0）：</p>
+            <p data-i18n="s2.check">检查是否安装成功（应显示 YUMI AI 1.1.0）：</p>
             <div class="code"><span class="prompt" aria-hidden="true">C:\&gt;</span><code>yumi --version</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
           </div>
         </li>
@@ -157,7 +157,7 @@
         <button type="button" class="cmd" data-cmd="yumi chat"><code>yumi chat</code><span data-i18n="cmd.chat">在命令行中直接聊天</span></button>
         <button type="button" class="cmd" data-cmd="yumi licence"><code>yumi licence</code><span data-i18n="cmd.licence">查看本机授权状态（离线也可用）</span></button>
         <button type="button" class="cmd" data-cmd="yumi licence check"><code>yumi licence check</code><span data-i18n="cmd.check">续费后立即刷新授权</span></button>
-        <button type="button" class="cmd" data-cmd="npm install -g yumi-ai@latest"><code>npm install -g yumi-ai@latest</code><span data-i18n="cmd.update">更新到最新版本（官方源，确保文件正确）</span></button>
+        <button type="button" class="cmd" data-cmd="yumi update"><code>yumi update</code><span data-i18n="cmd.update">更新 YUMI AI（也可以在控制台点击 “立即更新”）</span></button>
         <button type="button" class="cmd" data-cmd="yumi licence deactivate --yes"><code>yumi licence deactivate --yes</code><span data-i18n="cmd.deactivate">释放本机授权（更换电脑前使用）</span></button>
         <button type="button" class="cmd" data-cmd="npm uninstall -g yumi-ai"><code>npm uninstall -g yumi-ai</code><span data-i18n="cmd.uninstall">卸载 YUMI AI</span></button>
         <button type="button" class="cmd" data-cmd="yumi --help"><code>yumi --help</code><span data-i18n="cmd.help">查看所有命令</span></button>
@@ -183,6 +183,13 @@
         <article class="help">
           <h3 data-i18n="h7.q">几秒就装完了，但没有 yumi 命令</h3>
           <p data-i18n="h7.a">你可能装到了一个错误的小文件。先运行 <code>npm uninstall -g yumi-ai</code>，再重新复制并运行上面的安装命令。</p>
+        </article>
+        <article class="help help-wide">
+          <h3 data-i18n="h8.q">我用的是 YUMI AI 1.0.0，怎么更新？</h3>
+          <p data-i18n="h8.a">在命令提示符中依次运行这三条命令。授权和设置都会保留，无需重新激活。从 1.1 开始，以后只需在控制台点击 “立即更新”。</p>
+          <div class="code"><span class="prompt" aria-hidden="true">C:\&gt;</span><code>yumi gateway stop</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
+          <div class="code"><span class="prompt" aria-hidden="true">C:\&gt;</span><code>npm install -g yumi-ai@latest --registry=https://registry.npmmirror.com</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
+          <div class="code"><span class="prompt" aria-hidden="true">C:\&gt;</span><code>yumi gateway start</code><button type="button" class="copy" data-i18n="ui.copy">复制</button></div>
         </article>
         <article class="help">
           <h3 data-i18n="h3.q">PowerShell 提示 “禁止运行脚本”</h3>
@@ -221,7 +228,7 @@
   <div class="wrap footer-in">
     <span>© 2026 YUMI Services</span>
     <span class="sep" aria-hidden="true">·</span>
-    <span>YUMI AI 1.0.0</span>
+    <span>YUMI AI 1.1.0</span>
   </div>
 </footer>
 

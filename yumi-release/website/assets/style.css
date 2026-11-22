@@ -303,6 +303,9 @@ html[lang="zh-CN"] .kicker { letter-spacing: .2em; }
 .help { padding: 22px 24px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
 .help h3 { font-size: 16.5px; font-weight: 650; margin-bottom: 8px; }
 .help p { font-size: 15px; color: var(--text-2); }
+.help p code { overflow-wrap: anywhere; }
+.help .code { margin-top: 8px; }
+.help-wide { grid-column: 1 / -1; }
 .support {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
   margin-top: 28px; padding: 26px 28px; border-radius: var(--radius);

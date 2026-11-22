@@ -69,6 +69,8 @@ node -e '
 const fs = require("fs");
 const p = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
 p.version = process.argv[3];
+// npm refuses to publish a package marked private (EPRIVATE, seen with 1.0.0); the file we test is the file we publish.
+delete p.private;
 fs.writeFileSync(process.argv[2], JSON.stringify(p, null, 2) + "\n");
 ' "$PF/package.json" "$S/package.json" "$VERSION"
 cp "$PF/README.md" "$PF/yumi.mjs" "$S/"
@@ -99,6 +101,9 @@ INTEGRITY="sha512-$(openssl dgst -sha512 -binary "$TGZ" | base64 -w0)"
 UNPACKED=$(tar -tzvf "$TGZ" | awk '{s+=$3} END {print s}')
 [ "$UNPACKED" -lt 268435456 ] || stop "unpacked size $UNPACKED bytes is over the China mirror's 256 MB limit"
 ok "packed $(du -h "$TGZ" | cut -f1), unpacked $((UNPACKED / 1048576)) MB"
+PJV=$(tar -xzOf "$TGZ" package/package.json | node -e 'const p=JSON.parse(require("fs").readFileSync(0,"utf8")); process.stdout.write(p.name+"@"+p.version+(("private" in p)?" PRIVATE":""))')
+[ "$PJV" = "yumi-ai@$VERSION" ] || stop "packed package.json is $PJV (must be yumi-ai@$VERSION, not private)"
+ok "package.json: $PJV, publishable (not marked private)"
 echo "     SHA256 $(sha256sum "$TGZ" | awk '{print toupper($1)}')"
 echo "     $INTEGRITY"
 

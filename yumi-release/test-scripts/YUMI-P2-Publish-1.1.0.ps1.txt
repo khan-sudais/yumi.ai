@@ -1,0 +1,92 @@
+& {
+$ErrorActionPreference = 'Stop'
+$Node = 'C:\Users\sudai\Tools\node-v24.22.1-win-x64'
+$Npm = Join-Path $Node 'npm.cmd'
+$Rel = 'D:\Downloads\YUMI-AI-Release\release-candidates'
+$Name = 'yumi-ai-1.1.0.tgz'
+$Want = '724A38B69FA6B4B02200809AA7E94F5D3A61336DCA6FD5A1FFBCEF28C003ABAA'
+$WantInt = 'sha512-Yw+jHIvEG8O0saqTngR3HlwyQ4iAiFR5vof7P7l+XCN/siGMBzaiKxib00MScL0wAOAcTb1LBAMRCif6r+qkDQ=='
+$Pub = Join-Path $Rel 'YUMI-AI-1.1.0-NPM-RELEASE'
+$PubPkg = Join-Path $Pub $Name
+$Reg = 'https://registry.npmjs.org/'
+$env:Path = "$Node;" + $env:Path
+$tmpRc = Join-Path $env:TEMP ('yumi-publish-' + [guid]::NewGuid().ToString('N') + '.npmrc')
+function NpmOut {
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try { $o = & $Npm @args 2>&1 | Out-String } finally { $ErrorActionPreference = $prev }
+  return $o
+}
+function RemoteInt($text) {
+  if ($text -match '(sha512-[A-Za-z0-9+/=]+)') { return $Matches[1] }
+  return ''
+}
+function Sri($path) {
+  $h = [Security.Cryptography.SHA512]::Create()
+  $s = [IO.File]::OpenRead($path)
+  try { return 'sha512-' + [Convert]::ToBase64String($h.ComputeHash($s)) } finally { $s.Dispose() }
+}
+Write-Host "== P2. Publish YUMI AI 1.1.0 to npm (the exact file R51 tested) =="
+try {
+  Write-Host "-- 1. The release file"
+  if (-not (Test-Path $PubPkg)) {
+    $src = @((Join-Path $env:USERPROFILE ('Downloads\' + $Name)), (Join-Path 'D:\Downloads' $Name), (Join-Path $Rel $Name)) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $src) { throw ('Download ' + $Name + ' from the chat into your Downloads folder first.') }
+    if ((Get-FileHash -Algorithm SHA256 -LiteralPath $src).Hash -ne $Want) { throw ('The file ' + $src + ' is not the tested release file. Download it again.') }
+    if (-not (Test-Path $Pub)) { New-Item -ItemType Directory -Path $Pub | Out-Null }
+    Copy-Item -LiteralPath $src -Destination $PubPkg
+  }
+  if ((Get-FileHash -Algorithm SHA256 -LiteralPath $PubPkg).Hash -ne $Want) { throw ('The release copy ' + $PubPkg + ' changed. Stop and tell Claude.') }
+  $localInt = Sri $PubPkg
+  if ($localInt -ne $WantInt) { throw 'The release file fingerprint does not match. Stop and tell Claude.' }
+  $tmpDir = Join-Path $env:TEMP ('yumi-p2-' + [guid]::NewGuid().ToString('N'))
+  New-Item -ItemType Directory -Path $tmpDir | Out-Null
+  & "$env:SystemRoot\System32\tar.exe" -xzf $PubPkg -C $tmpDir package/package.json
+  $pj = Get-Content -LiteralPath (Join-Path $tmpDir 'package\package.json') -Raw | ConvertFrom-Json
+  Remove-Item -LiteralPath $tmpDir -Recurse -Force
+  if ($pj.name -ne 'yumi-ai' -or $pj.version -ne '1.1.0') { throw ('The file is ' + $pj.name + '@' + $pj.version) }
+  if ($null -ne $pj.private) { throw 'The file is marked private; npm would refuse it. Tell Claude.' }
+  (Get-ChildItem -LiteralPath $PubPkg).IsReadOnly = $true
+  Write-Host ("[OK] yumi-ai 1.1.0, the tested file (SHA256 " + $Want + "), read-only copy in " + $Pub)
+
+  Write-Host "-- 2. Check npm"
+  $view = NpmOut view 'yumi-ai@1.1.0' dist.integrity --registry $Reg
+  $already = $false
+  if ((RemoteInt $view) -eq $localInt) { $already = $true; Write-Host "[OK] npm already has exactly this yumi-ai@1.1.0 - skipping login and upload" }
+  elseif ($view -match 'E404') { Write-Host "[OK] npm does not have 1.1.0 yet" }
+  else { throw ('npm already has a different yumi-ai@1.1.0: ' + $view.Trim()) }
+
+  if (-not $already) {
+    Write-Host "-- 3. Log in to npm (press Enter when asked; your browser opens; log in there with your 2-step code)"
+    & $Npm login --registry $Reg --userconfig $tmpRc --auth-type web
+    if ($LASTEXITCODE -ne 0) { throw 'npm login did not finish' }
+    $who = (NpmOut whoami --registry $Reg --userconfig $tmpRc).Trim()
+    Write-Host ("[OK] logged in as: " + $who)
+    Write-Host "-- 4. Publish (about 60 MB upload; npm may ask for your 2-step code or open the browser again)"
+    & $Npm publish $PubPkg --access public --tag latest --registry $Reg --userconfig $tmpRc
+    if ($LASTEXITCODE -ne 0) { throw 'npm publish did not finish' }
+  }
+
+  Write-Host "-- 5. Confirm npm has exactly the tested file and that it is the default version"
+  $remoteInt = ''
+  for ($i = 0; $i -lt 12 -and $remoteInt -ne $localInt; $i++) {
+    Start-Sleep -Seconds 5
+    $remoteInt = RemoteInt (NpmOut view 'yumi-ai@1.1.0' dist.integrity --registry $Reg)
+  }
+  $latest = (NpmOut view yumi-ai dist-tags.latest --registry $Reg).Trim()
+  if ($remoteInt -eq $localInt -and $latest -eq '1.1.0') {
+    Write-Host "[OK] npm has yumi-ai@1.1.0, byte-for-byte the tested file, and latest = 1.1.0"
+    Write-Host ""
+    Write-Host "=== PUBLISHED: https://www.npmjs.com/package/yumi-ai ==="
+    Write-Host "Next: run M1B (China mirror check) until it says the mirror serves 1.1.0. Do not announce before that."
+  } else {
+    Write-Host ("[WARN] not confirmed yet (npm latest = " + $latest + "). Run this block again in a few minutes; it only re-checks.")
+  }
+} finally {
+  if (Test-Path $tmpRc) {
+    [void](NpmOut logout --registry $Reg --userconfig $tmpRc)
+    Remove-Item -LiteralPath $tmpRc -Force -ErrorAction SilentlyContinue
+  }
+  Write-Host "[OK] npm login removed from this PC"
+}
+}

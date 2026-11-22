@@ -114,17 +114,21 @@ Add-on facts (npm, 20 Nov): `@openclaw/qqbot` 2026.7.1 (needs ≥2026.7.1 → fi
 | B. YUMI branding everywhere (dashboard, terminal, AI instructions), English + 简体中文 only, bilingual lock screen | 0 "OpenClaw" on 9 dashboard pages (zh + en); screenshots |
 | F. YUMI knowledge for the AI (`yumi-setup` guide), AI-run commands never wait for y/N | PTY tests; QQ 2.0.3 + WeChat 2.4.10 install OK; Feishu, WhatsApp, Tavily and other search built in |
 | S1. Offline until the paid-until date (server) | PHP + Node tests; not uploaded yet (owner sets offline hours per licence meanwhile) |
-| U. Update system: admin "YUMI AI updates" (latest, minimum, notes), signed offer, banner + "Update now", "Update required" (online only), `yumi update`, fastest registry with the signed file, automatic rollback | licence tests PHP 33/33, Node 49/49; updater 11 unit tests; real npm end-to-end 11/11 (rc.1→rc.2 42 s, broken rc.3 rolled back); dashboard screenshots EN/中文 |
+| U. Update system: admin "YUMI AI updates" (latest, minimum, notes), signed offer, banner + "Update now", "Update required" (online only), `yumi update`, fastest registry with the signed file, automatic rollback | licence tests PHP 33/33, Node 49/49; updater 16 unit tests; real npm end-to-end 11/11 (Linux); **Windows Sandbox R50F 15/15**; dashboard screenshots EN/中文 |
 | P. China speed: no telemetry / update check / remote catalog calls to overseas hosts | packaged YUMI gateway: 0 outside connections in 100 s; "Installation ownership" error gone |
 | China mirror problem (1.0.0) | cause found (publish-day placeholder); mirror now correct (M1B); fast China command back on the website (zip 21c) |
-| Package builder `yumi-release/build/yumi-package.sh` | 1.1.0-rc.1: 59 MB packed / 186 MB unpacked (under the mirror's 256 MB limit) |
+| Package builder `yumi-release/build/yumi-package.sh` | **final `yumi-ai-1.1.0.tgz`**: 59 MB packed / 186 MB unpacked (under the mirror's 256 MB limit), not marked private (publishable as tested), SHA256 `724A38B69FA6B4B02200809AA7E94F5D3A61336DCA6FD5A1FFBCEF28C003ABAA` |
+| Release kit (waits for R51 + owner go-ahead) | server zip `YUMI-Server-Update-S1U-2026-11-22.zip` (SHA256 `702cbbec…8ff17b8`), publish block `YUMI-P2-Publish-1.1.0.ps1.txt`, website `YUMI-AI-Site-2026-11-22-v1.1.zip` (SHA256 `4268772e…9375162`), customer message `docs/YUMI_AI_1.1_Customer_Update_Message.md` |
+
+**Windows proof so far (owner PC, Windows Sandbox):** R50 14/23 → R50B (test mistake: login token) → R50C 8/9 → R50D 10/13 → R50E 8/13 → **R50F 15/15**: dashboard "Update now" through the background service (rc.1 → rc.2), `yumi update` hands off to the background (rc.2 → rc.3), a broken version is put back automatically (rc.4 → rc.3), `yumi update --status`, the AI cannot update. Fixes found on the way: helper started through WMI (survives the service stop), schtasks stop/start, CLI hand-off (no locked files), wait up to 10 minutes for YUMI after an update (it needed ~230 s), YUMI wording on the dashboard's loading/retry screen.
 
 **Next (in order):**
-1. **R50 on the owner's PC** (Windows Sandbox, `YUMI-R50-1.1-Sandbox-Test.ps1.txt` + `yumi-ai-1.1.0-rc.1.tgz`): install, licence, background service, start-up time + phase trace (the 30 s mystery), Feishu/WhatsApp built in, ClawHub skill search + install, QQ + WeChat add-ons, Tavily settings, "Update now" through the service, `yumi update` with the service running, broken update rolled back, AI cannot update, deactivate.
-2. Fix what R50 finds; rebuild; repeat the failed parts.
-3. Release 1.1.0: build the final package, publish on npm (owner's npm login, like P1B), run M1B until the China mirror has it, GitHub release v1.1.0.
-4. Upload the licence server update to Hostinger (S1 + "YUMI AI updates") — one zip, prepared at release.
-5. Website: 1.1 text (`yumi update`, new screenshots), upload.
-6. Tell 1.0 customers: `npm install -g yumi-ai@latest` (they have no update button); from 1.1 on, updates come from the admin panel.
-7. Later: Mac test (GitHub Mac machines), brand guard in the build, npm 12 "allow-scripts" handling, AI-run installs inside a real chat on Windows.
-8. **Windows start-up speed (after 1.1):** the background service needs ~60 s to be ready on Windows (measured R50B/R50C; same in 1.0) because the gateway loads ~6,600 files at start (4,100 small engine chunks). Plan: bundle the engine into fewer, larger files and measure on the owner's real PC; each `yumi` command pays part of this cost too.
+1. **R51 on the owner's PC** (Windows Sandbox, `YUMI-R51-1.1.0-Final-Test.ps1.txt` + `yumi-ai-1.1.0.tgz`, TEST licence key): a 1.0.0 customer upgrades to 1.1.0 (npm while running = info; then the recommended stop / install / start), licence and settings kept, dashboard YUMI, Feishu/WhatsApp, ClawHub, QQ/WeChat/Tavily, `yumi update --check`, AI guard, "Update now" from the final 1.1.0 file to a test version, deactivate.
+2. Fix what R51 finds (a new file means R51 again).
+3. Upload the licence server update `YUMI-Server-Update-S1U-2026-11-22.zip` (S1 + "YUMI AI updates"; safe for 1.0 customers; any time).
+4. **Publish 1.1.0** with P2 (the exact R51 file, owner's npm login + 2FA) — only after R51 passes and the owner says go.
+5. M1B until the China mirror serves 1.1.0.
+6. GitHub: tag v1.1.0 on `yumi-1.1` + release with the npm file (main stays 1.0.0 until the owner decides).
+7. Upload the website `YUMI-AI-Site-2026-11-22-v1.1.zip`; send the customer message (EN/中文) to 1.0 customers.
+8. Admin panel → Settings → YUMI AI updates: Latest 1.1.0 (optional now; this is where 1.1.1 and later are announced).
+9. Later: Windows start-up speed (fewer, larger files), Mac test, brand guard in the build, npm 12 allow-scripts, AI-run installs in a real chat.
