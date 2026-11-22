@@ -46,6 +46,7 @@ export const yumiUpdateHandlers: GatewayRequestHandlers = {
         offer: view.update,
         service: true,
         waitPid: process.pid,
+        port: Number(process.env.OPENCLAW_GATEWAY_PORT) || null,
       });
       if (!result.ok) {
         respond(false, undefined, errorShape(ErrorCodes.INVALID_REQUEST, result.message));

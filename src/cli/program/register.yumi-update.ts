@@ -9,13 +9,15 @@ import { planYumiUpdate, runYumiUpdateInConsole } from "../../yumi/update/update
 import { runCommandWithRuntime } from "../cli-utils.js";
 import { promptYesNo } from "../prompt.js";
 
-async function serviceRunning(): Promise<boolean> {
+/** The background service, if it is running: its process id lets the helper wait until it has really stopped. */
+async function runningService(): Promise<{ pid: number | null } | null> {
   try {
     const service = resolveGatewayService();
-    if (!(await service.isLoaded({ env: process.env }))) return false;
-    return (await service.readRuntime(process.env)).status === "running";
+    if (!(await service.isLoaded({ env: process.env }))) return null;
+    const runtime = await service.readRuntime(process.env);
+    return runtime.status === "running" ? { pid: runtime.pid ?? null } : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -52,12 +54,22 @@ export function registerYumiUpdateCommand(program: Command): void {
         const view = await getLicenceManager()
           .checkNow()
           .catch(() => getLicenceManager().status());
-        const service = await serviceRunning();
+        const running = await runningService();
+        const service = running !== null;
+        let cfg;
+        try {
+          cfg = (await import("../../config/io.runtime.js")).loadConfig({
+            skipPluginValidation: true,
+          });
+        } catch {}
+        const port = resolveGatewayPort(cfg);
         const result = await planYumiUpdate({
           mode: "console",
           version: opts.to,
           offer: view.update,
           service,
+          waitPid: running?.pid ?? null,
+          port,
         });
         if (!result.ok) {
           (result.upToDate ? log : defaultRuntime.error)(result.message);
@@ -73,13 +85,7 @@ export function registerYumiUpdateCommand(program: Command): void {
         log(`  Download from: ${plan.registries[0]}`);
         if (opts.check) return;
         if (!service) {
-          let cfg;
-          try {
-            cfg = (await import("../../config/io.runtime.js")).loadConfig({
-              skipPluginValidation: true,
-            });
-          } catch {}
-          if (await portInUse(resolveGatewayPort(cfg))) {
+          if (await portInUse(port)) {
             defaultRuntime.error(
               "YUMI AI is running in another window (yumi gateway run). Close that window first, then run “yumi update” again.",
             );

@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -197,7 +198,10 @@ describe("update helper (real script)", () => {
   let dir: string;
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-  function setup(env: Record<string, string>) {
+  function setup(
+    env: Record<string, string>,
+    extra: Partial<Pick<YumiUpdatePlan, "windowsTaskName" | "port">> = {},
+  ) {
     dir = mkdtempSync(join(tmpdir(), "yumi-upd-test-"));
     const prefix = join(dir, "prefix");
     const pkgRoot = join(prefix, "lib", "node_modules", "yumi-ai");
@@ -228,15 +232,29 @@ describe("update helper (real script)", () => {
       prefix,
       log: join(dir, "state", "logs", "yumi-update.log"),
       service: true,
+      windowsTaskName: null,
+      port: null,
       waitPid: null,
       installTimeoutS: 60,
       env: {},
+      ...extra,
     };
+    // Stand-in for schtasks.exe (Windows Task Scheduler), found on PATH like the real one.
+    const bin = join(dir, "bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "schtasks.exe"), '#!/bin/sh\necho "schtasks $*" >> "$FAKE_CALLS"\n', {
+      mode: 0o755,
+    });
     const { env: _unused, ...onDisk } = plan;
     writeFileSync(join(run, "params.json"), JSON.stringify(onDisk));
     const r = spawnSync(process.execPath, [join(run, "helper.mjs"), join(run, "params.json")], {
       encoding: "utf8",
-      env: { ...process.env, FAKE_CALLS: calls, ...env },
+      env: {
+        ...process.env,
+        PATH: `${bin}${process.platform === "win32" ? ";" : ":"}${process.env.PATH ?? ""}`,
+        FAKE_CALLS: calls,
+        ...env,
+      },
     });
     const version = JSON.parse(readFileSync(join(pkgRoot, "package.json"), "utf8")).version;
     expect(existsSync(run)).toBe(false);
@@ -245,6 +263,7 @@ describe("update helper (real script)", () => {
       calls: readFileSync(calls, "utf8").trim().split("\n"),
       version,
       last: readLastYumiUpdateResult(join(dir, "state")),
+      log: readFileSync(join(dir, "state", "logs", "yumi-update.log"), "utf8"),
     };
   }
 
@@ -278,6 +297,27 @@ describe("update helper (real script)", () => {
     expect(r.calls.at(-1)).toBe("gateway start (1.0.0)");
     expect(r.last).toMatchObject({ result: "rolled-back" });
   });
+
+  it.runIf(process.platform !== "win32")(
+    "Windows service: stops and starts the scheduled task with schtasks.exe and waits until YUMI answers",
+    async () => {
+      const server = createServer();
+      await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+      const port = (server.address() as AddressInfo).port;
+      try {
+        const r = setup({}, { windowsTaskName: "YUMI AI Gateway", port });
+        expect(r.code).toBe(0);
+        expect(r.calls).toEqual([
+          "schtasks /End /TN YUMI AI Gateway",
+          `npm 1.1.0 ${MIRROR}`,
+          "schtasks /Run /TN YUMI AI Gateway",
+        ]);
+        expect(r.log).toMatch(/YUMI AI is running again/);
+      } finally {
+        server.close();
+      }
+    },
+  );
 
   it("puts the previous version back when the new one is installed but does not run", () => {
     const r = setup({ FAKE_BROKEN: "1.1.0" });

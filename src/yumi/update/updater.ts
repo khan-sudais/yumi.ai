@@ -13,6 +13,7 @@ import {
   disableUpdatedPackageCompileCacheEnv,
   stripGatewayServiceMarkerEnv,
 } from "../../cli/update-cli/update-command-service-env.js";
+import { resolveGatewayWindowsTaskName } from "../../daemon/constants.js";
 import type { UpdateView } from "../licence/decide.js";
 import { resolveYumiStateDir } from "../licence/index.js";
 import { yumiAppVersion, yumiInstallRoot } from "../licence/install.js";
@@ -91,6 +92,10 @@ export interface YumiUpdatePlan {
   prefix: string;
   log: string;
   service: boolean;
+  /** Windows: the scheduled task the helper stops and starts with schtasks.exe (null elsewhere or without service). */
+  windowsTaskName: string | null;
+  /** YUMI's port; after the restart the helper waits until it answers. */
+  port: number | null;
   waitPid: number | null;
   installTimeoutS: number;
   env: NodeJS.ProcessEnv;
@@ -132,6 +137,8 @@ export interface PlanOptions {
   offer: UpdateView | null;
   service: boolean;
   waitPid?: number | null;
+  port?: number | null;
+  platform?: NodeJS.Platform;
   force?: boolean;
   fetchImpl?: typeof fetch;
   /** Test seams. */
@@ -216,6 +223,12 @@ export async function planYumiUpdate(o: PlanOptions): Promise<PlanResult> {
       prefix: install.prefix,
       log: join(stateDir, "logs", "yumi-update.log"),
       service: o.service,
+      windowsTaskName:
+        o.service && (o.platform ?? process.platform) === "win32"
+          ? process.env.OPENCLAW_WINDOWS_TASK_NAME?.trim() ||
+            resolveGatewayWindowsTaskName(process.env.OPENCLAW_PROFILE)
+          : null,
+      port: o.port ?? null,
       waitPid: o.waitPid ?? null,
       installTimeoutS: 45 * 60,
       env: disableUpdatedPackageCompileCacheEnv(
