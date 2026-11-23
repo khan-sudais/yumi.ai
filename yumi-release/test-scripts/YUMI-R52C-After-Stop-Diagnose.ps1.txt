@@ -1,0 +1,187 @@
+& {
+$ErrorActionPreference = 'Stop'
+$Rel = 'D:\Downloads\YUMI-AI-Release\release-candidates'
+$Node = 'C:\Users\sudai\Tools\node-v24.22.1-win-x64'
+$Name = 'yumi-ai-1.1.0-build2.tgz'
+$Want = 'F03A954001A9BD9313D5E6F6D263BF71431CAF8FF5F8CA7D5F207A3ABD642B66'
+$Run = Join-Path $Rel ('YUMI-AI-1.1.0-R52C-SANDBOX-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+Write-Host "== R52C. What keeps the computer busy after YUMI was stopped hard? (no licence key needed) =="
+
+Write-Host "-- 1. Preflight"
+$Pkg = @((Join-Path $env:USERPROFILE ('Downloads\' + $Name)), (Join-Path 'D:\Downloads' $Name), (Join-Path $Rel $Name)) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $Pkg) { throw ('Put ' + $Name + ' (the same file as R51C) into your Downloads folder first, then run this again.') }
+$sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $Pkg).Hash
+if ($sha -ne $Want) { throw ('The file ' + $Pkg + ' is not the R51C file (SHA256 ' + $sha + ').') }
+if (-not (Test-Path (Join-Path $Node 'node.exe'))) { throw "Node not found: $Node" }
+if (-not (Get-Command WindowsSandbox.exe -ErrorAction SilentlyContinue)) { throw "Windows Sandbox is not available" }
+if (Get-Process -Name WindowsSandbox, WindowsSandboxClient, WindowsSandboxRemoteSession -ErrorAction SilentlyContinue) { throw "A Windows Sandbox window is already open. Close it and run again." }
+Write-Host ("[OK] package found and checked: " + $Pkg)
+if (Test-Path $Run) { throw "refusing: $Run exists" }
+New-Item -ItemType Directory -Path (Join-Path $Run 'input'), (Join-Path $Run 'results') | Out-Null
+Copy-Item -LiteralPath $Pkg -Destination (Join-Path $Run 'input\yumi-ai-1.1.0.tgz')
+Write-Host ("[OK] run folder " + $Run)
+
+$sandboxScript = @'
+$ErrorActionPreference = 'Continue'
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+$R = 'C:\yumi\results'
+$I = 'C:\yumi\input'
+$log = Join-Path $R 'report.log'
+$Node = 'C:\yumi\node\node.exe'
+$NpmCmd = 'C:\yumi\node\npm.cmd'
+$Prefix = "$env:APPDATA\npm"
+$Pkg = "$Prefix\node_modules\yumi-ai\package.json"
+$Y = "$env:USERPROFILE\.yumi"
+$Mirror = 'https://registry.npmmirror.com'
+$script:code = 0
+$script:tok = -join ((1..32) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
+function Log([string]$m) { Add-Content -LiteralPath $log -Value $m -Encoding UTF8 }
+function Res([string]$name, [bool]$ok, [string]$detail) {
+  $s = 'FAIL'
+  if ($ok) { $s = 'PASS' }
+  if ($detail) { Log ('RESULT ' + $s + ' ' + $name + ' - ' + $detail) } else { Log ('RESULT ' + $s + ' ' + $name) }
+}
+function Yumi {
+  for ($w = 0; $w -lt 60 -and -not (Test-Path "$Prefix\yumi.cmd"); $w++) { Start-Sleep -Seconds 2 }
+  $o = & "$Prefix\yumi.cmd" @args 2>&1 | Out-String; $script:code = $LASTEXITCODE; return $o
+}
+function Npm { $o = & $NpmCmd @args 2>&1 | Out-String; $script:code = $LASTEXITCODE; return $o }
+function Installed { try { return [string]((Get-Content -LiteralPath $Pkg -Raw | ConvertFrom-Json).version) } catch { return '' } }
+function PortAnswers { try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('127.0.0.1', 18790); $c.Close(); return $true } catch { return $false } }
+function YumiNodes { return @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue | Where-Object { [string]$_.CommandLine -match 'yumi-ai' }) }
+function HardStop {
+  foreach ($p in YumiNodes) { $x = & taskkill.exe /PID $p.ProcessId /T /F 2>&1 | Out-String }
+  for ($i = 0; $i -lt 30 -and (PortAnswers); $i++) { Start-Sleep -Seconds 1 }
+  Start-Sleep -Seconds 3
+}
+function LockFiles {
+  $now = Get-Date
+  $roots = @($Y) + @(Get-ChildItem -LiteralPath $env:TEMP -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '(?i)openclaw|yumi' } | ForEach-Object { $_.FullName })
+  return @(Get-ChildItem -LiteralPath $roots -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '(?i)lock' } | ForEach-Object {
+    $rel = $_.FullName.Replace($env:USERPROFILE, '~')
+    $kind = 'file'
+    if ($_.PSIsContainer) { $kind = 'folder' }
+    [pscustomobject]@{ Path = $_.FullName; Text = ($rel + ' (' + $kind + ', ' + [int]($now - $_.LastWriteTime).TotalSeconds + ' s old)') }
+  })
+}
+function StartDirect([string]$label) {
+  $out = "C:\yumi-$label.out"
+  $err = "C:\yumi-$label.err"
+  $t0 = Get-Date
+  $fg = Start-Process -FilePath $Node -ArgumentList @("$Prefix\node_modules\yumi-ai\yumi.mjs", 'gateway', 'run', '--port', '18790', '--allow-unconfigured') -RedirectStandardOutput $out -RedirectStandardError $err -WindowStyle Hidden -PassThru
+  $up = '-'
+  while (((Get-Date) - $t0).TotalSeconds -lt 600) {
+    if (PortAnswers) { $up = [string][int]((Get-Date) - $t0).TotalSeconds; break }
+    Start-Sleep -Seconds 1
+  }
+  Start-Sleep -Seconds 5
+  Log ('TIME ' + $label + ': YUMI answers +' + $up + ' s')
+  $lines = @(Get-Content -LiteralPath $out, $err -ErrorAction SilentlyContinue)
+  $slow = @($lines | Where-Object {
+    $m = [regex]::Match($_, 'startup trace: (\S+) ([0-9.]+)ms total=([0-9.]+)ms')
+    ($m.Success -and [double]$m.Groups[2].Value -ge 2000) -or ($_ -match '(?i)lock|stale|retry|waiting|warn|error|timed out')
+  } | Select-Object -First 60)
+  $sel = @($lines | Where-Object { $_ -match '^\[gateway\] startup trace: cli\.main\.gateway-run-select-environment' } | Select-Object -First 1)
+  Log ('INFO ' + $label + ': first startup step: ' + (($sel -join '') -replace '^\[gateway\] startup trace: ', ''))
+  return
+  $since = $t0.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss')
+  $fileLines = @(Get-ChildItem -Path "$env:TEMP\openclaw" -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content -LiteralPath $_.FullName -ErrorAction SilentlyContinue } | Where-Object {
+    $ts = [regex]::Match($_, '"date":"([0-9T:-]{19})').Groups[1].Value
+    ($ts -ge $since) -and ($_ -notmatch 'startup trace:') -and ($_ -match '(?i)lock|owner|stale|heartbeat|waiting|wait for|retry|timed out|took')
+  } | Select-Object -First 40)
+  Log ('INFO ' + $label + ': YUMI log file lines about locks, owners and waits (' + $fileLines.Count + '):')
+  foreach ($l in $fileLines) { $t = ($l -replace $script:tok, '<test-token>'); Log ('     ' + $t.Substring(0, [Math]::Min(300, $t.Length))) }
+}
+function CpuSnapshot { $h = @{}; foreach ($p in @(Get-Process -ErrorAction SilentlyContinue)) { try { $h[$p.Id] = @($p.ProcessName, $p.TotalProcessorTime.TotalSeconds) } catch {} }; return $h }
+function WatchBusy([int]$seconds) {
+  $me = $PID
+  for ($t = 0; $t -lt $seconds; $t += 30) {
+    $a = CpuSnapshot
+    Start-Sleep -Seconds 30
+    $b = CpuSnapshot
+    $top = @($b.Keys | Where-Object { $a.ContainsKey($_) -and $_ -ne $me } | ForEach-Object { [pscustomobject]@{ Id = $_; Name = $b[$_][0]; Cpu = [math]::Round($b[$_][1] - $a[$_][1], 1) } } | Sort-Object Cpu -Descending | Select-Object -First 6)
+    Log ('BUSY +' + ($t + 30) + ' s, CPU seconds in the last 30 s: ' + (($top | ForEach-Object { $_.Name + '(' + $_.Id + ')=' + $_.Cpu }) -join ', '))
+    foreach ($n in @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue)) {
+      $cl = ([string]$n.CommandLine) -replace '^.*node_modules\\yumi-ai\\', 'yumi-ai\'
+      Log ('     node.exe ' + $n.ProcessId + ' (parent ' + $n.ParentProcessId + '): ' + $cl.Substring(0, [Math]::Min(160, $cl.Length)))
+    }
+  }
+}
+function KillAllNode { foreach ($n in @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue)) { $x = & taskkill.exe /PID $n.ProcessId /T /F 2>&1 | Out-String } }
+if (Test-Path (Join-Path $R 'running.lock')) { exit }
+New-Item -ItemType File -Path (Join-Path $R 'running.lock') | Out-Null
+try {
+  Log ('== R52C sandbox start ' + (Get-Date -Format s) + ' ==')
+  New-Item -ItemType Directory -Force -Path $Prefix | Out-Null
+  $env:Path = "C:\yumi\node;$Prefix;" + $env:Path
+  $n = Npm install -g "$I\yumi-ai-1.1.0.tgz" --prefix $Prefix --registry $Mirror --no-audit --no-fund
+  Res '1 YUMI AI 1.1.0 installed' ((Installed) -eq '1.1.0') ''
+  if ((Installed) -ne '1.1.0') { throw 'install failed' }
+  $c1 = Yumi config set gateway.mode local
+  $c2 = Yumi config set gateway.auth.mode token
+  $c3 = Yumi config set gateway.auth.token $script:tok
+  $env:OPENCLAW_GATEWAY_STARTUP_TRACE = '1'
+
+  Log 'step: first start, then a hard stop (like the updater), then watch the computer for 3 minutes'
+  StartDirect 'run1'
+  HardStop
+  WatchBusy 180
+  Log 'step: start again after waiting those 3 minutes'
+  StartDirect 'run2'
+  HardStop
+  Log 'step: hard stop again, also ending every leftover node.exe, then start at once'
+  KillAllNode
+  Start-Sleep -Seconds 3
+  StartDirect 'run3'
+  HardStop
+  Log 'step: hard stop without ending leftovers, start at once (the slow case from R52B)'
+  StartDirect 'run4'
+  HardStop
+  Res '2 all runs done' $true ''
+} catch {
+  Log ('ERROR ' + $_.Exception.Message)
+} finally {
+  try { HardStop } catch {}
+  $u = & $NpmCmd uninstall -g --prefix $Prefix yumi-ai 2>&1 | Out-String
+  Res '3 cleanup' (-not (Test-Path "$Prefix\yumi.cmd"))
+  Log ('== R52C sandbox end ' + (Get-Date -Format s) + ' ==')
+  New-Item -ItemType File -Path (Join-Path $R 'done.flag') -Force | Out-Null
+  Remove-Item -LiteralPath (Join-Path $R 'running.lock') -Force -ErrorAction SilentlyContinue
+}
+'@
+[IO.File]::WriteAllText((Join-Path $Run 'input\sandbox-test.ps1'), $sandboxScript, $utf8)
+
+$wsb = @"
+<Configuration>
+  <Networking>Enable</Networking>
+  <MappedFolders>
+    <MappedFolder><HostFolder>$Node</HostFolder><SandboxFolder>C:\yumi\node</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>$Run\input</HostFolder><SandboxFolder>C:\yumi\input</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>$Run\results</HostFolder><SandboxFolder>C:\yumi\results</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder>
+  </MappedFolders>
+  <LogonCommand><Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\yumi\input\sandbox-test.ps1</Command></LogonCommand>
+</Configuration>
+"@
+$wsbFile = Join-Path $Run 'R52C.wsb'
+[IO.File]::WriteAllText($wsbFile, $wsb, $utf8)
+
+Write-Host "-- 2. Starting Windows Sandbox (do NOT start anything inside it; about 15-25 minutes)"
+Start-Process $wsbFile
+$report = Join-Path $Run 'results\report.log'
+$done = Join-Path $Run 'results\done.flag'
+$seen = 0
+$deadline = (Get-Date).AddMinutes(90)
+while ($true) {
+  if (Test-Path $report) {
+    $lines = @(Get-Content -LiteralPath $report -Encoding UTF8)
+    while ($seen -lt $lines.Count) { Write-Host ("sandbox> " + $lines[$seen]); $seen++ }
+  }
+  if (Test-Path $done) { break }
+  if ((Get-Date) -gt $deadline) { Write-Host '[STOP] timed out after 90 minutes'; break }
+  Start-Sleep -Seconds 3
+}
+Write-Host ""
+Write-Host ("Evidence: " + $Run)
+Write-Host "Copy everything from '== R52C' down (including all sandbox> lines) and paste it to Claude."
+}
