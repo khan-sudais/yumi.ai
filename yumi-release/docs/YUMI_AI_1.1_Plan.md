@@ -133,9 +133,12 @@ Add-on facts (npm, 20 Nov): `@openclaw/qqbot` 2026.7.1 (needs ≥2026.7.1 → fi
 
 **Next:** R51C (build 2 file, TEST key): as R51 plus add-on output + which registry, `--force` for script stops (R51's 14d restart was quietly refused), update log must show "task is running", and an info comparison of YUMI started directly vs as the background task (task priority 7 suspicion for the ~70 s starts).
 
+**R51C (23 Nov, build 2): 28/28 PASS.** Upgrade from 1.0.0 (licence, token, settings kept), dashboard, ClawHub, QQ (106 s) + WeChat (136 s), Tavily, Update now from build 2 → 1.1.1-r51.1 (helper: task running after 3 s, YUMI answered after 393 s, RESULT ok), deactivate. Two findings: (1) add-ons did **not** use the China mirror: the "user set a registry?" check ran `npm config list` with a 5 s limit and treated a slow/failed npm as "yes" → fixed 3edf5635 (reads env + npmrc files directly; the install now prints where add-ons come from). (2) YUMI starts much slower as the background task: direct start answered in 58 s, the task in 201 s; after Update now the YUMI process itself needed 232 s (direct 57 s). Suspect: the task's Priority 7 (below-normal CPU and low disk priority on Windows) plus the task supervisor process starting first. **R52** (no key) measures direct vs task priority 7 vs 5, warm vs new program files, and when the supervisor and YUMI processes start.
+
 **Next (in order):**
-1. **R51C on the owner's PC** (`YUMI-R51C-1.1.0-Final-Test.ps1.txt` + `yumi-ai-1.1.0-build2.tgz` SHA256 `F03A954001A9BD9313D5E6F6D263BF71431CAF8FF5F8CA7D5F207A3ABD642B66`, TEST key).
-2. Fix what R51C finds (a new file means R51C again).
+0. **R52 on the owner's PC** (`YUMI-R52-Start-Time-Diagnose.ps1.txt`, build 2 file). If priority 5 is clearly faster: YUMI tasks get normal priority (installer XML + audit accepts the old 7; existing customers get it with `yumi gateway install --force` or a later automatic refresh). Then build 3 (registry fix + any priority change) → R51D.
+1. ~~R51C~~ done 28/28 (build 2). **R51D** with build 3 (same checks; add-ons must say "Downloading from registry.npmmirror.com").
+2. Fix what R51D finds (a new file means R51D again).
 3. Upload the licence server update `YUMI-Server-Update-S1U-2026-11-22.zip` (S1 + "YUMI AI updates"; safe for 1.0 customers; any time).
 4. **Publish 1.1.0** with P2 (`YUMI-P2-Publish-1.1.0.ps1.txt`, now for the build 2 file; owner's npm login + 2FA) — only after R51C passes and the owner says go.
 5. M1B until the China mirror serves 1.1.0.
