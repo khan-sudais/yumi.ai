@@ -1,0 +1,165 @@
+& {
+$ErrorActionPreference = 'Stop'
+$Rel = 'D:\Downloads\YUMI-AI-Release\release-candidates'
+$Node = 'C:\Users\sudai\Tools\node-v24.22.1-win-x64'
+$Name = 'yumi-ai-1.1.0.tgz'
+$Want = '724A38B69FA6B4B02200809AA7E94F5D3A61336DCA6FD5A1FFBCEF28C003ABAA'
+$Run = Join-Path $Rel ('YUMI-AI-1.1.0-R51B-SANDBOX-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+Write-Host "== R51B. Why did the QQ and WeChat add-ons not install in R51? (no licence key needed) =="
+
+Write-Host "-- 1. Preflight"
+$Pkg = @((Join-Path $env:USERPROFILE ('Downloads\' + $Name)), (Join-Path 'D:\Downloads' $Name), (Join-Path $Rel $Name)) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $Pkg) { throw ('Put ' + $Name + ' (the same file as R51) into your Downloads folder first, then run this again.') }
+$sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $Pkg).Hash
+if ($sha -ne $Want) { throw ('The file ' + $Pkg + ' is not the R51 file (SHA256 ' + $sha + ').') }
+if (-not (Test-Path (Join-Path $Node 'node.exe'))) { throw "Node not found: $Node" }
+if (-not (Get-Command WindowsSandbox.exe -ErrorAction SilentlyContinue)) { throw "Windows Sandbox is not available" }
+if (Get-Process -Name WindowsSandbox, WindowsSandboxClient, WindowsSandboxRemoteSession -ErrorAction SilentlyContinue) { throw "A Windows Sandbox window is already open. Close it and run again." }
+Write-Host ("[OK] package found and checked: " + $Pkg)
+if (Test-Path $Run) { throw "refusing: $Run exists" }
+New-Item -ItemType Directory -Path (Join-Path $Run 'input'), (Join-Path $Run 'results') | Out-Null
+Copy-Item -LiteralPath $Pkg -Destination (Join-Path $Run 'input\yumi-ai-1.1.0.tgz')
+Write-Host ("[OK] run folder " + $Run)
+
+$sandboxScript = @'
+$ErrorActionPreference = 'Continue'
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
+$R = 'C:\yumi\results'
+$I = 'C:\yumi\input'
+$log = Join-Path $R 'report.log'
+$NpmCmd = 'C:\yumi\node\npm.cmd'
+$Prefix = "$env:APPDATA\npm"
+$Pkg = "$Prefix\node_modules\yumi-ai\package.json"
+$Mirror = 'https://registry.npmmirror.com'
+$script:code = 0
+$script:tok = -join ((1..32) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
+function Log([string]$m) { Add-Content -LiteralPath $log -Value $m -Encoding UTF8 }
+function Res([string]$name, [bool]$ok, [string]$detail) {
+  $s = 'FAIL'
+  if ($ok) { $s = 'PASS' }
+  if ($detail) { Log ('RESULT ' + $s + ' ' + $name + ' - ' + $detail) } else { Log ('RESULT ' + $s + ' ' + $name) }
+}
+function Hide([string]$t) { return ($t -replace $script:tok, '<test-token>') }
+function LogAll([string]$title, [string]$text, [int]$max) {
+  Log ('INFO ' + $title + ':')
+  @((Hide $text) -split "`r?`n" | Where-Object { $_.Trim() -ne '' -and $_ -notmatch '^\s*(At C:|\+ CategoryInfo|\+ FullyQualifiedErrorId|\+ +~|\+ \$o = )' } | Select-Object -Last $max) | ForEach-Object { Log ('     ' + $_.TrimEnd()) }
+}
+function Yumi {
+  for ($w = 0; $w -lt 60 -and -not (Test-Path "$Prefix\yumi.cmd"); $w++) { Start-Sleep -Seconds 2 }
+  $o = & "$Prefix\yumi.cmd" @args 2>&1 | Out-String; $script:code = $LASTEXITCODE; return $o
+}
+function Npm { $o = & $NpmCmd @args 2>&1 | Out-String; $script:code = $LASTEXITCODE; return $o }
+function Installed { try { return [string]((Get-Content -LiteralPath $Pkg -Raw | ConvertFrom-Json).version) } catch { return '' } }
+function Probe([string]$url) {
+  $t0 = Get-Date
+  try { $r = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 60; $st = [string]$r.StatusCode } catch { $st = 'error: ' + $_.Exception.Message }
+  return ($st + ' in ' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 1) + ' s')
+}
+function AddOn([string]$label, [string]$spec, [string]$id) {
+  $t0 = Get-Date
+  $o = Yumi plugins install $spec --force
+  $c = $script:code
+  $ok = ($c -eq 0 -and $o -match 'Installed plugin')
+  Res $label $ok ('exit ' + $c + ', ' + [int]((Get-Date) - $t0).TotalSeconds + ' s')
+  LogAll ($label + ' - full output') $o 40
+  return $ok
+}
+if (Test-Path (Join-Path $R 'running.lock')) { exit }
+New-Item -ItemType File -Path (Join-Path $R 'running.lock') | Out-Null
+$serviceInstalled = $false
+try {
+  Log ('== R51B sandbox start ' + (Get-Date -Format s) + ' ==')
+  New-Item -ItemType Directory -Force -Path $Prefix | Out-Null
+  $env:Path = "C:\yumi\node;$Prefix;" + $env:Path
+
+  Log 'step: how fast this Sandbox reaches the two npm registries'
+  Log ('INFO npmjs.org  QQ add-on info: ' + (Probe 'https://registry.npmjs.org/@tencent-connect%2fopenclaw-qqbot'))
+  Log ('INFO npmmirror  QQ add-on info: ' + (Probe ($Mirror + '/@tencent-connect%2fopenclaw-qqbot')))
+  Log ('INFO npmjs.org  WeChat add-on info: ' + (Probe 'https://registry.npmjs.org/@tencent-weixin%2fopenclaw-weixin'))
+  Log ('INFO npmmirror  WeChat add-on info: ' + (Probe ($Mirror + '/@tencent-weixin%2fopenclaw-weixin')))
+  Log ('INFO npm registry setting in this Sandbox: ' + ((Npm config get registry).Trim()))
+
+  Log 'step: same start as R51: YUMI 1.0.0 from the China mirror, background service, then 1.1.0 over it'
+  $ni = Npm install -g yumi-ai@1.0.0 --prefix $Prefix --registry $Mirror --no-audit --no-fund
+  Res '1 YUMI AI 1.0.0 installed' ((Installed) -eq '1.0.0') ''
+  if ((Installed) -ne '1.0.0') { LogAll 'npm' $ni 20; throw '1.0.0 install failed' }
+  $c1 = Yumi config set gateway.mode local
+  $c2 = Yumi config set gateway.auth.mode token
+  $c3 = Yumi config set gateway.auth.token $script:tok
+  $ins = Yumi gateway install --port 18790 --allow-unconfigured
+  $serviceInstalled = ($script:code -eq 0)
+  $st = Yumi gateway start
+  $ni2 = Npm install -g "$I\yumi-ai-1.1.0.tgz" --prefix $Prefix --registry $Mirror --no-audit --no-fund
+  $x = Yumi gateway stop --force
+  $x = Yumi gateway start
+  Res '2 upgraded to 1.1.0, service started' ((Installed) -eq '1.1.0' -and $serviceInstalled) ''
+  $si = Yumi skills install '@steipete/weather'
+  Log ('INFO ClawHub skill install exit ' + $script:code)
+
+  Log 'step: the add-ons exactly as in R51 (npm default registry)'
+  $q1 = AddOn '3 QQ add-on (default registry)' '@tencent-connect/openclaw-qqbot' 'qqbot'
+  $w1 = AddOn '4 WeChat add-on 2.4.10 (default registry)' '@tencent-weixin/openclaw-weixin@2.4.10' 'weixin'
+
+  if (-not ($q1 -and $w1)) {
+    Log 'step: the same again through the China mirror'
+    $env:npm_config_registry = $Mirror
+    if (-not $q1) { $q2 = AddOn '5 QQ add-on (China mirror)' '@tencent-connect/openclaw-qqbot' 'qqbot' }
+    if (-not $w1) { $w2 = AddOn '6 WeChat add-on 2.4.10 (China mirror)' '@tencent-weixin/openclaw-weixin@2.4.10' 'weixin' }
+    Remove-Item Env:npm_config_registry
+  }
+  $pl = Yumi plugins list --enabled
+  LogAll 'yumi plugins list --enabled' $pl 25
+  $npmLogs = @(Get-ChildItem -Path "$env:LOCALAPPDATA\npm-cache\_logs" -Filter *.log -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 2)
+  foreach ($f in $npmLogs) { LogAll ('npm debug log ' + $f.Name + ' (errors)') ((Get-Content -LiteralPath $f.FullName | Where-Object { $_ -match 'verbose stack|error|ETIMEDOUT|ECONN|EAI_AGAIN|ENOTFOUND|EPERM|EBUSY|EACCES|ERR!' }) -join "`n") 25 }
+} catch {
+  Log ('ERROR ' + $_.Exception.Message)
+} finally {
+  if ($serviceInstalled) { $x = Yumi gateway stop --force; $x = Yumi gateway uninstall }
+  $u = & $NpmCmd uninstall -g --prefix $Prefix yumi-ai 2>&1 | Out-String
+  Res '7 cleanup' (-not (Test-Path "$Prefix\yumi.cmd"))
+  Log ('== R51B sandbox end ' + (Get-Date -Format s) + ' ==')
+  New-Item -ItemType File -Path (Join-Path $R 'done.flag') -Force | Out-Null
+  Remove-Item -LiteralPath (Join-Path $R 'running.lock') -Force -ErrorAction SilentlyContinue
+}
+'@
+[IO.File]::WriteAllText((Join-Path $Run 'input\sandbox-test.ps1'), $sandboxScript, $utf8)
+
+$wsb = @"
+<Configuration>
+  <Networking>Enable</Networking>
+  <MappedFolders>
+    <MappedFolder><HostFolder>$Node</HostFolder><SandboxFolder>C:\yumi\node</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>$Run\input</HostFolder><SandboxFolder>C:\yumi\input</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>$Run\results</HostFolder><SandboxFolder>C:\yumi\results</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder>
+  </MappedFolders>
+  <LogonCommand><Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\yumi\input\sandbox-test.ps1</Command></LogonCommand>
+</Configuration>
+"@
+$wsbFile = Join-Path $Run 'R51B.wsb'
+[IO.File]::WriteAllText($wsbFile, $wsb, $utf8)
+
+Write-Host "-- 2. Starting Windows Sandbox (do NOT start anything inside it; about 15-25 minutes)"
+Start-Process $wsbFile
+$report = Join-Path $Run 'results\report.log'
+$done = Join-Path $Run 'results\done.flag'
+$seen = 0
+$deadline = (Get-Date).AddMinutes(90)
+while ($true) {
+  if (Test-Path $report) {
+    $lines = @(Get-Content -LiteralPath $report -Encoding UTF8)
+    while ($seen -lt $lines.Count) { Write-Host ("sandbox> " + $lines[$seen]); $seen++ }
+  }
+  if (Test-Path $done) { break }
+  if ((Get-Date) -gt $deadline) { Write-Host '[STOP] timed out after 90 minutes'; break }
+  Start-Sleep -Seconds 3
+}
+$all = @()
+if (Test-Path $report) { $all += @(Get-Content -LiteralPath $report -Encoding UTF8 | Where-Object { $_ -like 'RESULT *' }) }
+Write-Host ""
+Write-Host "=================== R51B REPORT ==================="
+$all | ForEach-Object { Write-Host $_ }
+Write-Host ("Evidence: " + $Run)
+Write-Host "Copy everything from '== R51B' down (including all sandbox> lines) and paste it to Claude."
+}
