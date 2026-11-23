@@ -117,7 +117,7 @@ Add-on facts (npm, 20 Nov): `@openclaw/qqbot` 2026.7.1 (needs ≥2026.7.1 → fi
 | U. Update system: admin "YUMI AI updates" (latest, minimum, notes), signed offer, banner + "Update now", "Update required" (online only), `yumi update`, fastest registry with the signed file, automatic rollback | licence tests PHP 33/33, Node 49/49; updater 16 unit tests; real npm end-to-end 11/11 (Linux); **Windows Sandbox R50F 15/15**; dashboard screenshots EN/中文 |
 | P. China speed: no telemetry / update check / remote catalog calls to overseas hosts | packaged YUMI gateway: 0 outside connections in 100 s; "Installation ownership" error gone |
 | China mirror problem (1.0.0) | cause found (publish-day placeholder); mirror now correct (M1B); fast China command back on the website (zip 21c) |
-| Package builder `yumi-release/build/yumi-package.sh` | **1.1.0 build 3 `yumi-ai-1.1.0-build3.tgz`** (inside: yumi-ai@1.1.0): 59 MB packed, not marked private (publishable as tested), SHA256 `FE3F1368F96F3F207A52DC3EF72B736923052BC3E2354F14C7558AEE25B9B4DA` (build 1 = R51, build 2 = R51C/R52*; neither published) |
+| Package builder `yumi-release/build/yumi-package.sh` | **1.1.0 build 4 `yumi-ai-1.1.0-build4.tgz`** (inside: yumi-ai@1.1.0): 59 MB packed, not marked private (publishable as tested), SHA256 `48DA9DC13827C74F724B265A29C431528E88C22ED0537185E74B7EDE52835998` (builds 1–3 = R51, R51C/R52*, R51D; none published) |
 | Release kit (waits for R51 + owner go-ahead) | server zip `YUMI-Server-Update-S1U-2026-11-22.zip` (SHA256 `702cbbec…8ff17b8`), publish block `YUMI-P2-Publish-1.1.0.ps1.txt`, website `YUMI-AI-Site-2026-11-22-v1.1.zip` (SHA256 `4268772e…9375162`), customer message `docs/YUMI_AI_1.1_Customer_Update_Message.md` |
 
 **Windows proof so far (owner PC, Windows Sandbox):** R50 14/23 → R50B (test mistake: login token) → R50C 8/9 → R50D 10/13 → R50E 8/13 → **R50F 15/15**: dashboard "Update now" through the background service (rc.1 → rc.2), `yumi update` hands off to the background (rc.2 → rc.3), a broken version is put back automatically (rc.4 → rc.3), `yumi update --status`, the AI cannot update. Fixes found on the way: helper started through WMI (survives the service stop), schtasks stop/start, CLI hand-off (no locked files), wait up to 10 minutes for YUMI after an update (it needed ~230 s), YUMI wording on the dashboard's loading/retry screen.
@@ -145,12 +145,18 @@ Add-on facts (npm, 20 Nov): `@openclaw/qqbot` 2026.7.1 (needs ≥2026.7.1 → fi
 
 **Build 3** = build 2 + add-on registry decided without npm (3edf5635) + this Windows fix (ac382d01). **R51D** = R51C + two new checks: add-ons say where they download from; after a hard stop YUMI answers again within 150 s (R51C: 201 s).
 
+**R51D (23 Nov, build 3): 28/30.** The Windows restart fix works: "Update now" finished in **120 s** (R51C 460 s), YUMI answered **53 s** after the task start (R51C 393 s), YUMI's own startup 51–79 s in every start. Upgrade, licence, dashboard, ClawHub, QQ/WeChat (107/130 s), Tavily, update checks, deactivate all PASS.
+- FAIL 21b (162 s, limit 150 s): measures `yumi gateway start` typed after a hard stop; the command itself adds ~85 s before YUMI's own 76 s start (the task started by Windows or the updater answers in ~53 s). Customers rarely run it (YUMI starts through the task at login/boot) → info only from R51E; look at the start command in 1.1.1.
+- FAIL 14e (no source line): with YUMI running the Gateway performs CLI add-on installs (`plugins.install`) and its install logger only reports progress. On Linux the Gateway path does run the registry probe. But a latency probe can pick npmjs.org in China while npmjs.org downloads stay slow → b57a89d9: in a mainland China time zone the China mirror goes first whenever it answers (add-ons and updates, one helper); elsewhere the fastest; the decision with both timings goes to YUMI's log (`yumi/add-ons`).
+
+**Build 4** = build 3 + China-first registry rule + log line. **R51E** = R51D with 14e reading YUMI's log (must say registry.npmmirror.com), new 19b (YUMI back within 3 minutes after the update restart), 21b as info.
+
 **Next (in order):**
-0. **R51D on the owner's PC** (`YUMI-R51D-1.1.0-Final-Test.ps1.txt` + `yumi-ai-1.1.0-build3.tgz` SHA256 `FE3F1368F96F3F207A52DC3EF72B736923052BC3E2354F14C7558AEE25B9B4DA`, TEST key).
-1. ~~R51C~~ done 28/28 (build 2); R51D = the final run with build 3.
+0. **R51E on the owner's PC** (`YUMI-R51E-1.1.0-Final-Test.ps1.txt` + `yumi-ai-1.1.0-build4.tgz` SHA256 `48DA9DC13827C74F724B265A29C431528E88C22ED0537185E74B7EDE52835998`, TEST key).
+1. ~~R51C~~ 28/28 (build 2), ~~R51D~~ 28/30 (build 3); R51E = the final run with build 4.
 2. Fix what R51D finds (a new file means R51D again).
 3. Upload the licence server update `YUMI-Server-Update-S1U-2026-11-22.zip` (S1 + "YUMI AI updates"; safe for 1.0 customers; any time).
-4. **Publish 1.1.0** with P2 (`YUMI-P2-Publish-1.1.0.ps1.txt`, now for the build 3 file; owner's npm login + 2FA) — only after R51C passes and the owner says go.
+4. **Publish 1.1.0** with P2 (`YUMI-P2-Publish-1.1.0.ps1.txt`, now for the build 4 file; owner's npm login + 2FA) — only after R51C passes and the owner says go.
 5. M1B until the China mirror serves 1.1.0.
 6. GitHub: tag v1.1.0 on `yumi-1.1` + release with the npm file (main stays 1.0.0 until the owner decides).
 7. Upload the website `YUMI-AI-Site-2026-11-22-v1.1.zip`; send the customer message (EN/中文) to 1.0 customers.

@@ -3,10 +3,10 @@ $ErrorActionPreference = 'Stop'
 $Node = 'C:\Users\sudai\Tools\node-v24.22.1-win-x64'
 $Npm = Join-Path $Node 'npm.cmd'
 $Rel = 'D:\Downloads\YUMI-AI-Release\release-candidates'
-$SrcName = 'yumi-ai-1.1.0-build3.tgz'
+$SrcName = 'yumi-ai-1.1.0-build4.tgz'
 $Name = 'yumi-ai-1.1.0.tgz'
-$Want = 'FE3F1368F96F3F207A52DC3EF72B736923052BC3E2354F14C7558AEE25B9B4DA'
-$WantInt = 'sha512-q3Y69jzt/cWrHBq4pWluK4ETmJediewbZZZeh4PET1SgeNSxn7QKDgvODUMnPzGQZXgXjt8t869PZTrr3pb8HQ=='
+$Want = '48DA9DC13827C74F724B265A29C431528E88C22ED0537185E74B7EDE52835998'
+$WantInt = 'sha512-l8vPefPVo4puFSnbVAUTweOONcYsyeEXwqrFcOwWRkeeLHGt9gE3YyvO28Lk6X5rL238lGmEcZ22inSJtMcpdg=='
 $Pub = Join-Path $Rel 'YUMI-AI-1.1.0-NPM-RELEASE'
 $PubPkg = Join-Path $Pub $Name
 $Reg = 'https://registry.npmjs.org/'
@@ -27,7 +27,7 @@ function Sri($path) {
   $s = [IO.File]::OpenRead($path)
   try { return 'sha512-' + [Convert]::ToBase64String($h.ComputeHash($s)) } finally { $s.Dispose() }
 }
-Write-Host "== P2. Publish YUMI AI 1.1.0 to npm (the exact file R51D tested) =="
+Write-Host "== P2. Publish YUMI AI 1.1.0 to npm (the exact file R51E tested) =="
 try {
   Write-Host "-- 1. The release file"
   if (-not (Test-Path $PubPkg)) {
