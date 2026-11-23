@@ -2,8 +2,9 @@ export function isTerminalInteractive(output: { isTTY?: boolean } = process.stdo
   return process.stdin.isTTY ? output.isTTY === true : false;
 }
 
+// YUMI AI wording: these refusals reach customers' scripts and YUMI's own AI (a chat must not stop the YUMI it runs in).
 export const NON_INTERACTIVE_GATEWAY_STOP_MESSAGE =
-  "This stops the operator's running gateway service. Use an isolated dev gateway (yumi gateway run --dev, or --profile <name> with a free port) for testing, or re-run with --force if you really mean it.";
+  "This would stop YUMI AI's background service (the AI and the dashboard stop with it). Type “yumi gateway stop” yourself in Command Prompt, or add --force in a script.";
 
 export const NON_INTERACTIVE_GATEWAY_RUN_FORCE_MESSAGE =
-  "Refusing to kill the operator's running gateway service from a non-interactive shell. Use an isolated dev gateway (yumi gateway run --dev, or --profile <name> with a free port) for testing.";
+  "Refusing to stop YUMI AI's background service from a script or a chat. Type “yumi gateway stop” yourself in Command Prompt first.";

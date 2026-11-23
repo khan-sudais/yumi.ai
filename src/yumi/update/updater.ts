@@ -98,6 +98,8 @@ export interface YumiUpdatePlan {
   port: number | null;
   /** How long the helper waits for that port after starting YUMI again (Windows can need about 4 minutes). */
   startWaitS: number;
+  /** Windows: how long the helper waits for the task to report "running" after each start request. */
+  taskCheckS: number;
   /** Processes the helper waits for before npm runs (the stopped service; on Windows also the yumi command). */
   waitPids: number[];
   installTimeoutS: number;
@@ -241,6 +243,7 @@ export async function planYumiUpdate(o: PlanOptions): Promise<PlanResult> {
           : null,
       port: o.port ?? null,
       startWaitS: 10 * 60,
+      taskCheckS: 30,
       waitPids: (o.waitPids ?? []).filter((pid) => Number.isSafeInteger(pid) && pid > 0),
       installTimeoutS: 45 * 60,
       env,

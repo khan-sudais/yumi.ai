@@ -259,7 +259,10 @@ describe("update helper (real script)", () => {
   function setup(
     env: Record<string, string>,
     extra: Partial<
-      Pick<YumiUpdatePlan, "windowsTaskName" | "port" | "startWaitS" | "waitPids" | "childEnv">
+      Pick<
+        YumiUpdatePlan,
+        "windowsTaskName" | "port" | "startWaitS" | "taskCheckS" | "waitPids" | "childEnv"
+      >
     > = {},
     opts: { childEnvOnly?: boolean } = {},
   ) {
@@ -296,6 +299,7 @@ describe("update helper (real script)", () => {
       windowsTaskName: null,
       port: null,
       startWaitS: 600,
+      taskCheckS: 30,
       waitPids: [],
       installTimeoutS: 60,
       env: {},
@@ -305,9 +309,17 @@ describe("update helper (real script)", () => {
     // Stand-in for schtasks.exe (Windows Task Scheduler), found on PATH like the real one.
     const bin = join(dir, "bin");
     mkdirSync(bin);
-    writeFileSync(join(bin, "schtasks.exe"), '#!/bin/sh\necho "schtasks $*" >> "$FAKE_CALLS"\n', {
-      mode: 0o755,
-    });
+    writeFileSync(
+      join(bin, "schtasks.exe"),
+      '#!/bin/sh\necho "schtasks $*" >> "$FAKE_CALLS"\n[ "$1" = /Run ] && echo run >> "$FAKE_CALLS.runs"\nexit 0\n',
+      { mode: 0o755 },
+    );
+    // Stand-in for the task state check: "running" (4) once /Run was requested FAKE_RUNS_NEEDED times, else "ready" (3).
+    writeFileSync(
+      join(bin, "powershell.exe"),
+      '#!/bin/sh\nprintf "%s\\n" "$*" > "$FAKE_CALLS.ps"\nn=$(cat "$FAKE_CALLS.runs" 2>/dev/null | wc -l)\nif [ "$n" -ge "${FAKE_RUNS_NEEDED:-1}" ]; then echo 4; else echo 3; fi\n',
+      { mode: 0o755 },
+    );
     if (opts.childEnvOnly) plan.childEnv = { FAKE_CALLS: calls };
     const { env: _unused, ...onDisk } = plan;
     writeFileSync(join(run, "params.json"), JSON.stringify(onDisk));
@@ -383,6 +395,24 @@ describe("update helper (real script)", () => {
         server.close();
       }
     },
+  );
+
+  it.runIf(process.platform !== "win32")(
+    "Windows service: starts the task again when Windows ignored the first start (task stayed not running)",
+    () => {
+      const r = setup(
+        { FAKE_RUNS_NEEDED: "2" },
+        { windowsTaskName: "YUMI AI Gateway", taskCheckS: 1 },
+      );
+      expect(r.code).toBe(0);
+      expect(r.calls.filter((c) => c === "schtasks /Run /TN YUMI AI Gateway")).toHaveLength(2);
+      expect(r.log).toMatch(/the YUMI AI task did not start \(task state 3\); starting it again/);
+      expect(r.log).toMatch(/the YUMI AI task is running \(start attempt 2\)/);
+      // The state is read through Task Scheduler's COM object (same on every Windows language).
+      const ps = readFileSync(join(dir, "calls.txt.ps"), "utf8");
+      expect(ps).toContain("GetFolder('\\').GetTask($env:YUMI_TASK_NAME).State");
+    },
+    20_000,
   );
 
   it.runIf(process.platform !== "win32")(

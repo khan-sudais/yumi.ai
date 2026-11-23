@@ -6,7 +6,8 @@
 // check the installed version -> if anything failed, install the previous version again -> start YUMI again and
 // wait until its port answers. On Windows the scheduled task is stopped and started with schtasks.exe directly (as
 // the upstream updater does): the full "yumi gateway stop" waits for the whole service to end, and this helper,
-// started by the service itself, is still counted as part of it. Log lines stay ASCII (Windows consoles).
+// started by the service itself, is still counted as part of it. The task state is checked after both, because
+// the task ignores a start while Windows still counts it as running. Log lines stay ASCII (Windows consoles).
 // Every step is written to the update log; the last line is "RESULT ok|rolled-back|failed ...".
 export const YUMI_UPDATE_HELPER_SCRIPT = String.raw`
 import { spawnSync } from "node:child_process";
@@ -53,14 +54,54 @@ function runTool(cmd, args, timeoutS) {
   return r.status === 0 && !r.error;
 }
 
+// Windows Task Scheduler state of YUMI's task, the same on every Windows language (COM, like the gateway's own
+// service code): 1 disabled, 2 queued, 3 ready (not running), 4 running; null when it cannot be read.
+function taskState() {
+  const ps = "$s=New-Object -ComObject Schedule.Service;$s.Connect();[int]$s.GetFolder('\\').GetTask($env:YUMI_TASK_NAME).State";
+  const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps], {
+    encoding: "utf8",
+    timeout: 60000,
+    windowsHide: true,
+    env: Object.assign({}, childEnv, { YUMI_TASK_NAME: p.windowsTaskName }),
+  });
+  const n = parseInt(String(r.stdout || "").trim(), 10);
+  return Number.isFinite(n) ? n : null;
+}
+
 function stopService() {
-  if (p.windowsTaskName) return runTool("schtasks.exe", ["/End", "/TN", p.windowsTaskName], 60);
+  if (p.windowsTaskName) {
+    const ok = runTool("schtasks.exe", ["/End", "/TN", p.windowsTaskName], 60);
+    // The task ignores a new start while Windows still counts it as running (IgnoreNew), so wait until it is not.
+    for (let i = 0; i < 30; i++) {
+      const s = taskState();
+      if (s !== 4 && s !== 2) break;
+      sleep(2000);
+    }
+    return ok;
+  }
   return run([p.entry, "gateway", "stop", "--force"], 180, false);
 }
 
 function startService() {
-  if (p.windowsTaskName) return runTool("schtasks.exe", ["/Run", "/TN", p.windowsTaskName], 60);
-  return run([p.entry, "gateway", "start"], 180, false);
+  if (!p.windowsTaskName) return run([p.entry, "gateway", "start"], 180, false);
+  const checkMs = (Number(p.taskCheckS) > 0 ? Number(p.taskCheckS) : 30) * 1000;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    runTool("schtasks.exe", ["/Run", "/TN", p.windowsTaskName], 60);
+    const t0 = Date.now();
+    let s = taskState();
+    while (s !== 4 && s !== null && Date.now() - t0 < checkMs) {
+      sleep(1000);
+      s = taskState();
+    }
+    if (s === 4) {
+      log("  the YUMI AI task is running" + (attempt > 1 ? " (start attempt " + attempt + ")" : ""));
+      return true;
+    }
+    // Cannot read the state: the port wait below decides.
+    if (s === null) return true;
+    log("  the YUMI AI task did not start (task state " + s + "); starting it again");
+  }
+  return false;
 }
 
 function portAnswers(port) {

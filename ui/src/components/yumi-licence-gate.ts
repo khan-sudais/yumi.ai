@@ -144,7 +144,7 @@ const TEXT = {
     later: "Later",
     updating: (v: string) => `Updating YUMI AI to ${v}…`,
     updatingBody:
-      "YUMI AI stops, installs the new version and starts again. This usually takes a few minutes (longer on a slow connection). Keep this page open; it reloads by itself.",
+      "YUMI AI stops, installs the new version and starts again. This can take up to about 10 minutes (longer on a slow connection). Keep this page open; it reloads by itself.",
     updateFailed: (cur: string) =>
       `The last update did not finish. YUMI AI ${cur} is still installed and working.`,
     whatsNew: "What’s new",
@@ -167,7 +167,7 @@ const TEXT = {
     later: "稍后",
     updating: (v: string) => `正在把 YUMI AI 更新到 ${v}…`,
     updatingBody:
-      "YUMI AI 会先停止，安装新版本后再自动启动，通常需要几分钟（网络慢时更久）。请保持此页面打开，完成后会自动刷新。",
+      "YUMI AI 会先停止，安装新版本后再自动启动，最多可能需要约 10 分钟（网络慢时更久）。请保持此页面打开，完成后会自动刷新。",
     updateFailed: (cur: string) => `上次更新没有完成。YUMI AI ${cur} 仍在使用，可以正常工作。`,
     whatsNew: "更新内容",
   },
@@ -382,8 +382,11 @@ class YumiLicenceGate extends LitElement {
   }
 
   async refresh(): Promise<void> {
-    // The update never restarted YUMI (helper could not run): reload to show the current state and the result.
-    if (this._updating && Date.now() - this._updatingSince > 10 * 60_000) location.reload();
+    // YUMI is still connected long after "Update now", so the update never stopped it (the helper could not run):
+    // reload to show the current state and the result. While YUMI is down, the reconnect above reloads instead
+    // (a reload now would only show the browser's "cannot reach this page").
+    if (this._updating && this._connected && Date.now() - this._updatingSince > 10 * 60_000)
+      location.reload();
     const next = await this.call<LicencePayload>("yumi.licence.status");
     if (next) {
       this._licence = next;

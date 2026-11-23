@@ -120,7 +120,7 @@ export function registerYumiUpdateCommand(program: Command): void {
         }
         if (!opts.yes && process.stdin.isTTY) {
           const go = await promptYesNo(
-            `Update now?${service ? " YUMI AI stops for a few minutes and then starts again." : ""}`,
+            `Update now?${service ? " YUMI AI stops and starts again; this can take up to about 10 minutes." : ""}`,
             true,
           );
           if (!go) return;
@@ -128,7 +128,7 @@ export function registerYumiUpdateCommand(program: Command): void {
         if (windows) {
           startYumiUpdateInBackground(plan);
           log(
-            `YUMI AI is updating to ${plan.target} in the background (usually 2-5 minutes${service ? "; YUMI stops and starts again" : ""}).`,
+            `YUMI AI is updating to ${plan.target} in the background (up to about 10 minutes${service ? "; YUMI stops and starts again" : ""}).`,
           );
           log("You can close this window. To see how it went: yumi update --status");
           return;
