@@ -29,6 +29,34 @@ describe("readWindowsProcessStartTimeSync", () => {
     nativeKoffiMock.mockReset().mockImplementation(() => {
       throw new Error("native binding unavailable");
     });
+    // The fixture PIDs stand for live processes unless a test says otherwise.
+    vi.spyOn(process, "kill").mockImplementation(() => true);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("answers at once for a process that no longer exists (no PowerShell or WMIC)", () => {
+    vi.spyOn(process, "kill").mockImplementation(() => {
+      throw Object.assign(new Error("kill ESRCH"), { code: "ESRCH" });
+    });
+
+    expect(readWindowsProcessStartTimeSync(123, 1000)).toBeNull();
+    expect(spawnSyncMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps the PowerShell fallback when the process exists but cannot be signalled", () => {
+    vi.spyOn(process, "kill").mockImplementation(() => {
+      throw Object.assign(new Error("kill EPERM"), { code: "EPERM" });
+    });
+    spawnSyncMock.mockReturnValueOnce({
+      status: 0,
+      stdout: "2026-07-13T07:20:49.1234567Z",
+    } as never);
+
+    expect(readWindowsProcessStartTimeSync(123, 1000)).toBe(Date.parse("2026-07-13T07:20:49.123Z"));
+    expect(spawnSyncMock).toHaveBeenCalledTimes(1);
   });
 
   it("reads an ISO creation time through PowerShell", () => {
@@ -154,7 +182,8 @@ describe("native Windows process start identity", () => {
 
   beforeEach(() => {
     vi.resetModules();
-    vi.stubGlobal("process", { ...process, platform: "win32" });
+    // Fixture PIDs stand for live processes (kill(pid, 0) succeeds) so the fallbacks stay reachable.
+    vi.stubGlobal("process", { ...process, platform: "win32", kill: () => true });
     spawnSyncMock.mockReset().mockReturnValue({ status: 0, stdout: "2026-07-13T07:20:49.123Z" });
     openProcess.mockReset().mockReturnValue(17n);
     closeHandle.mockReset().mockReturnValue(1);

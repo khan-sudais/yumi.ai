@@ -128,6 +128,15 @@ function parseWindowsProcessStartTime(raw: Buffer | string): number | null {
   return localTimeMs - offsetMs;
 }
 
+function isProcessGone(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return false;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "ESRCH";
+  }
+}
+
 /** Read a stable Windows process creation time for lock-owner identity checks. */
 export function readWindowsProcessStartTimeSync(
   pid: number,
@@ -143,6 +152,12 @@ export function readWindowsProcessStartTimeSync(
   const nativeStartTime = readNativeProcessStartTime(pid);
   if (nativeStartTime !== null) {
     return nativeStartTime;
+  }
+  // A process that no longer exists has no start time. Lock owners left by a hard-stopped Gateway are such
+  // processes, and startup inspects them dozens of times: each PowerShell + WMIC fallback cost seconds, about
+  // three minutes per Windows restart in total (YUMI R52). ESRCH is definite; anything else keeps the fallbacks.
+  if (isProcessGone(pid)) {
+    return null;
   }
   const powershellBudgetMs = deadline - Date.now();
   if (powershellBudgetMs <= 0) {
