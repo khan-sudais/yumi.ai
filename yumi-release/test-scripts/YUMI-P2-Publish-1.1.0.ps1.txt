@@ -3,9 +3,10 @@ $ErrorActionPreference = 'Stop'
 $Node = 'C:\Users\sudai\Tools\node-v24.22.1-win-x64'
 $Npm = Join-Path $Node 'npm.cmd'
 $Rel = 'D:\Downloads\YUMI-AI-Release\release-candidates'
+$SrcName = 'yumi-ai-1.1.0-build2.tgz'
 $Name = 'yumi-ai-1.1.0.tgz'
-$Want = '724A38B69FA6B4B02200809AA7E94F5D3A61336DCA6FD5A1FFBCEF28C003ABAA'
-$WantInt = 'sha512-Yw+jHIvEG8O0saqTngR3HlwyQ4iAiFR5vof7P7l+XCN/siGMBzaiKxib00MScL0wAOAcTb1LBAMRCif6r+qkDQ=='
+$Want = 'F03A954001A9BD9313D5E6F6D263BF71431CAF8FF5F8CA7D5F207A3ABD642B66'
+$WantInt = 'sha512-EbNfIm5XvvK6PcEPm4saT8s1KyIjl2H0qxGd3cIUNLtPyN2qcvSSdVP4qJFSrFA8RjjUEwppF60LplPDnCe2QQ=='
 $Pub = Join-Path $Rel 'YUMI-AI-1.1.0-NPM-RELEASE'
 $PubPkg = Join-Path $Pub $Name
 $Reg = 'https://registry.npmjs.org/'
@@ -26,12 +27,12 @@ function Sri($path) {
   $s = [IO.File]::OpenRead($path)
   try { return 'sha512-' + [Convert]::ToBase64String($h.ComputeHash($s)) } finally { $s.Dispose() }
 }
-Write-Host "== P2. Publish YUMI AI 1.1.0 to npm (the exact file R51 tested) =="
+Write-Host "== P2. Publish YUMI AI 1.1.0 to npm (the exact file R51C tested) =="
 try {
   Write-Host "-- 1. The release file"
   if (-not (Test-Path $PubPkg)) {
-    $src = @((Join-Path $env:USERPROFILE ('Downloads\' + $Name)), (Join-Path 'D:\Downloads' $Name), (Join-Path $Rel $Name)) | Where-Object { Test-Path $_ } | Select-Object -First 1
-    if (-not $src) { throw ('Download ' + $Name + ' from the chat into your Downloads folder first.') }
+    $src = @((Join-Path $env:USERPROFILE ('Downloads\' + $SrcName)), (Join-Path 'D:\Downloads' $SrcName), (Join-Path $Rel $SrcName)) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $src) { throw ('Download ' + $SrcName + ' from the chat into your Downloads folder first.') }
     if ((Get-FileHash -Algorithm SHA256 -LiteralPath $src).Hash -ne $Want) { throw ('The file ' + $src + ' is not the tested release file. Download it again.') }
     if (-not (Test-Path $Pub)) { New-Item -ItemType Directory -Path $Pub | Out-Null }
     Copy-Item -LiteralPath $src -Destination $PubPkg

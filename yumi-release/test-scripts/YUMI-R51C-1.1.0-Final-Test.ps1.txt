@@ -1,0 +1,433 @@
+& {
+$ErrorActionPreference = 'Stop'
+$Rel = 'D:\Downloads\YUMI-AI-Release\release-candidates'
+$Node = 'C:\Users\sudai\Tools\node-v24.22.1-win-x64'
+$Name = 'yumi-ai-1.1.0-build2.tgz'
+$Want = 'F03A954001A9BD9313D5E6F6D263BF71431CAF8FF5F8CA7D5F207A3ABD642B66'
+$Run = Join-Path $Rel ('YUMI-AI-1.1.0-R51C-SANDBOX-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+Write-Host "== R51C. YUMI AI 1.1.0 (build 2) final test: a 1.0 customer upgrades, then everything is checked =="
+
+Write-Host "-- 1. Preflight"
+$Pkg = @((Join-Path $env:USERPROFILE ('Downloads\' + $Name)), (Join-Path 'D:\Downloads' $Name), (Join-Path $Rel $Name)) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $Pkg) { throw ('Download ' + $Name + ' from the chat into your Downloads folder first, then run this again.') }
+$sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $Pkg).Hash
+if ($sha -ne $Want) { throw ('The downloaded ' + $Name + ' is damaged or a different file (SHA256 ' + $sha + '). Download it again.') }
+if (-not (Test-Path (Join-Path $Node 'node.exe'))) { throw "Node not found: $Node" }
+if (-not (Get-Command WindowsSandbox.exe -ErrorAction SilentlyContinue)) { throw "Windows Sandbox is not available" }
+if (Get-Process -Name WindowsSandbox, WindowsSandboxClient, WindowsSandboxRemoteSession -ErrorAction SilentlyContinue) { throw "A Windows Sandbox window is already open. Close it and run again." }
+Write-Host ("[OK] package found and checked: " + $Pkg)
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
+function Reach([string]$u) { try { return ((Invoke-WebRequest -UseBasicParsing -Uri ($u + '/commander') -TimeoutSec 30).StatusCode -eq 200) } catch { return $false } }
+$up = ''
+if (Reach 'https://registry.npmmirror.com') { $up = 'https://registry.npmmirror.com' } elseif (Reach 'https://registry.npmjs.org') { $up = 'https://registry.npmjs.org' }
+if ($up -eq '') { throw 'Neither registry.npmmirror.com nor registry.npmjs.org can be reached. Check the internet connection.' }
+Write-Host ("[OK] public registry: " + $up)
+if (Test-Path $Run) { throw "refusing: $Run exists" }
+New-Item -ItemType Directory -Path (Join-Path $Run 'input'), (Join-Path $Run 'results') | Out-Null
+Copy-Item -LiteralPath $Pkg -Destination (Join-Path $Run 'input\yumi-ai-1.1.0.tgz')
+[IO.File]::WriteAllText((Join-Path $Run 'input\upstream.txt'), $up, $utf8)
+$registryScript = @'
+// R51 test registry (runs inside Windows Sandbox; Node built-ins only).
+//   node r51-registry.mjs prepare <yumi-ai-1.1.0.tgz> <regDir> <next-version>
+//        -> the release file exactly as given, plus <next-version> (same content, new version number)
+//   node r51-registry.mjs serve <regDir> <upstream-registry> <port>
+//        -> yumi-ai from <regDir> (dist-tags.latest = <regDir>/latest.txt, read on every request);
+//           every other package is redirected to <upstream-registry> (China mirror or npmjs.org).
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+
+const TAR = process.platform === "win32" ? "C:\\Windows\\System32\\tar.exe" : "tar";
+const [mode, a, b, c] = process.argv.slice(2);
+
+function meta(pkg, v) {
+  return {
+    name: pkg.name,
+    version: v,
+    bin: pkg.bin,
+    dependencies: pkg.dependencies,
+    optionalDependencies: pkg.optionalDependencies,
+    bundleDependencies: pkg.bundleDependencies,
+    engines: pkg.engines,
+  };
+}
+
+if (mode === "prepare") {
+  const src = path.resolve(a);
+  const reg = path.resolve(b);
+  const next = String(c);
+  fs.mkdirSync(reg, { recursive: true });
+  const dir = path.join(reg, "work");
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  execFileSync(TAR, ["-xzf", src, "-C", dir]);
+  const pj = path.join(dir, "package", "package.json");
+  const pkg = JSON.parse(fs.readFileSync(pj, "utf8"));
+  const release = pkg.version;
+  fs.copyFileSync(src, path.join(reg, `yumi-ai-${release}.tgz`));
+  fs.writeFileSync(path.join(reg, `${release}.json`), JSON.stringify(meta(pkg, release)));
+  console.log(`prepared ${release} (the release file, unchanged)`);
+  pkg.version = next;
+  fs.writeFileSync(pj, JSON.stringify(pkg, null, 2));
+  execFileSync(TAR, ["-czf", path.join(reg, `yumi-ai-${next}.tgz`), "-C", dir, "package"]);
+  fs.writeFileSync(path.join(reg, `${next}.json`), JSON.stringify(meta(pkg, next)));
+  fs.rmSync(dir, { recursive: true, force: true });
+  console.log(`prepared ${next} (same content, new version number)`);
+  fs.writeFileSync(path.join(reg, "latest.txt"), release);
+} else if (mode === "serve") {
+  const reg = path.resolve(a);
+  const upstream = String(b).replace(/\/+$/, "");
+  const port = Number(c);
+  const versions = {};
+  for (const f of fs.readdirSync(reg).filter((x) => /^yumi-ai-.+\.tgz$/.test(x))) {
+    const v = f.slice("yumi-ai-".length, -".tgz".length);
+    const integrity = `sha512-${createHash("sha512").update(fs.readFileSync(path.join(reg, f))).digest("base64")}`;
+    const m = JSON.parse(fs.readFileSync(path.join(reg, `${v}.json`), "utf8"));
+    versions[v] = { ...m, dist: { tarball: `http://127.0.0.1:${port}/yumi-ai/-/${f}`, integrity } };
+  }
+  const server = http.createServer((req, res) => {
+    const url = decodeURIComponent(req.url.split("?")[0]);
+    const tgz = url.match(/^\/yumi-ai\/-\/(yumi-ai-[^/]+\.tgz)$/);
+    if (tgz && fs.existsSync(path.join(reg, tgz[1]))) {
+      res.writeHead(200, { "content-type": "application/octet-stream" });
+      fs.createReadStream(path.join(reg, tgz[1])).pipe(res);
+      return;
+    }
+    if (url === "/yumi-ai") {
+      const latest = fs.readFileSync(path.join(reg, "latest.txt"), "utf8").trim();
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ name: "yumi-ai", "dist-tags": { latest }, versions }));
+      return;
+    }
+    res.writeHead(302, { location: upstream + req.url });
+    res.end();
+  });
+  server.listen(port, "127.0.0.1", () => console.log(`test registry on http://127.0.0.1:${port} (others -> ${upstream})`));
+} else {
+  console.error("usage: prepare <release.tgz> <regDir> <next-version> | serve <regDir> <upstream> <port>");
+  process.exit(2);
+}
+'@
+[IO.File]::WriteAllText((Join-Path $Run 'input\registry.mjs'), $registryScript, $utf8)
+Write-Host ("[OK] run folder " + $Run)
+
+Write-Host "-- 2. TEST licence key (hidden; used once inside the Sandbox, then deleted; the seat is freed at the end)"
+$sec = Read-Host -AsSecureString 'Paste the TEST licence key and press Enter'
+$ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
+try { $key = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+if ([string]::IsNullOrWhiteSpace($key)) { throw 'no key entered' }
+$keyFile = Join-Path $Run 'results\key.txt'
+[IO.File]::WriteAllText($keyFile, $key.Trim(), $utf8)
+$key = $null
+
+$sandboxScript = @'
+$ErrorActionPreference = 'Continue'
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+$R = 'C:\yumi\results'
+$I = 'C:\yumi\input'
+$log = Join-Path $R 'report.log'
+$Reg = 'http://127.0.0.1:4873'
+$RegDir = 'C:\yumi-reg'
+$Node = 'C:\yumi\node\node.exe'
+$NpmCmd = 'C:\yumi\node\npm.cmd'
+$Prefix = "$env:APPDATA\npm"
+$Pkg = "$Prefix\node_modules\yumi-ai\package.json"
+$Y = "$env:USERPROFILE\.yumi"
+$Next = '1.1.1-r51.1'
+$Task = 'YUMI AI Gateway'
+$script:code = 0
+$script:tok = -join ((1..32) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
+function Log([string]$m) { Add-Content -LiteralPath $log -Value $m -Encoding UTF8 }
+function Res([string]$name, [bool]$ok, [string]$detail) {
+  $s = 'FAIL'
+  if ($ok) { $s = 'PASS' }
+  if ($detail) { Log ('RESULT ' + $s + ' ' + $name + ' - ' + $detail) } else { Log ('RESULT ' + $s + ' ' + $name) }
+}
+function Hide([string]$t) { return (($t -replace $script:tok, '<test-token>') -replace 'YUMI-[0-9A-Z]{5}(-[0-9A-Z]{5}){3}', 'YUMI-<hidden>') }
+function LogBlock([string]$title, [string]$text, [int]$max) {
+  Log ('INFO ' + $title + ':')
+  @((Hide $text) -split "`r?`n" | Where-Object { $_.Trim() -ne '' -and $_ -notmatch '^\s*(At C:|\+ |\s*\+ CategoryInfo|\s*\+ FullyQualified|:String\))' -and $_ -notmatch 'npm warn' } | Select-Object -First $max) | ForEach-Object { Log ('     ' + $_.TrimEnd()) }
+}
+function FirstLine([string]$t) { $x = ($t -split "`r?`n" | Where-Object { $_.Trim() -ne '' -and $_ -notmatch '^YUMI AI .* - Your AI' } | Select-Object -First 1); return [string]$x }
+function Yumi {
+  # npm removes and re-creates yumi.cmd while it installs; wait for it instead of failing.
+  for ($w = 0; $w -lt 60 -and -not (Test-Path "$env:APPDATA\npm\yumi.cmd"); $w++) { Start-Sleep -Seconds 2 }
+  if (-not (Test-Path "$env:APPDATA\npm\yumi.cmd")) { $script:code = 9009; return 'yumi.cmd is missing' }
+  $o = & "$env:APPDATA\npm\yumi.cmd" @args 2>&1 | Out-String; $script:code = $LASTEXITCODE; return $o
+}
+function Npm { $o = & $NpmCmd @args 2>&1 | Out-String; $script:code = $LASTEXITCODE; return $o }
+function UpdateResults { return @((Get-Content -LiteralPath "$Y\logs\yumi-update.log" -ErrorAction SilentlyContinue) | Where-Object { $_ -match ' RESULT ' }) }
+function KeyPhases {
+  $files = @(Get-ChildItem -Path "$env:LOCALAPPDATA\Temp\openclaw" -Filter *.log -ErrorAction SilentlyContinue | Sort-Object FullName -Unique)
+  return @($files | Select-String -Pattern 'startup phase: (process\.bootstrap|config\.auth [0-9]|http\.bound|ready [0-9])' | ForEach-Object { ($_.Line -replace '^.*startup phase: ', '') -replace '"\}$', '' })
+}
+function ReadyTimes { return @(KeyPhases | Where-Object { $_ -match '^ready ' } | ForEach-Object { [regex]::Match($_, 'total=([0-9.]+)ms').Groups[1].Value }) }
+function JsonOf([string]$t) {
+  $m = [regex]::Match($t, '(?s)\{.*\}')
+  if (-not $m.Success) { return $null }
+  try { return ($m.Value | ConvertFrom-Json) } catch { return $null }
+}
+function Installed { try { return [string]((Get-Content -LiteralPath $Pkg -Raw | ConvertFrom-Json).version) } catch { return '' } }
+function CallRaw([string]$method) { return (Yumi gateway call $method --url ws://127.0.0.1:18790 --token $script:tok --json --timeout 15000) }
+function Call([string]$method) { return JsonOf (CallRaw $method) }
+function WaitUp([int]$seconds) {
+  $t0 = Get-Date
+  $last = ''
+  while (((Get-Date) - $t0).TotalSeconds -lt $seconds) {
+    $raw = CallRaw 'yumi.licence.status'
+    $j = JsonOf $raw
+    if ($null -ne $j -and ($null -ne $j.code -or $null -ne $j.allowed)) { return [int]((Get-Date) - $t0).TotalSeconds }
+    $last = $raw
+    Start-Sleep -Seconds 3
+  }
+  LogBlock 'last answer while waiting' $last 6
+  return -1
+}
+function PortAnswers { try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('127.0.0.1', 18790); $c.Close(); return $true } catch { return $false } }
+function WaitPortFree { for ($i = 0; $i -lt 60 -and (PortAnswers); $i++) { Start-Sleep -Seconds 2 } }
+function LatestIs([string]$v) { [IO.File]::WriteAllText((Join-Path $RegDir 'latest.txt'), $v) }
+if (Test-Path (Join-Path $R 'running.lock')) { exit }
+New-Item -ItemType File -Path (Join-Path $R 'running.lock') | Out-Null
+$regProc = $null
+$serviceInstalled = $false
+$activated = $false
+$deactivated = $false
+try {
+  Log ('== R51C sandbox start ' + (Get-Date -Format s) + ' ==')
+  New-Item -ItemType Directory -Force -Path $Prefix | Out-Null
+  $env:Path = "C:\yumi\node;$Prefix;" + $env:Path
+  $up = (Get-Content -LiteralPath "$I\upstream.txt" -Raw).Trim()
+
+  Log 'step: test registry (the 1.1.0 release file unchanged, plus a renumbered copy for the update test)'
+  $p = & $Node "$I\registry.mjs" prepare "$I\yumi-ai-1.1.0.tgz" $RegDir $Next 2>&1 | Out-String
+  Log $p.Trim()
+  $regProc = Start-Process -FilePath $Node -ArgumentList @("$I\registry.mjs", 'serve', $RegDir, $up, '4873') -RedirectStandardOutput 'C:\yumi-reg.out' -RedirectStandardError 'C:\yumi-reg.err' -WindowStyle Hidden -PassThru
+  $regOk = $false
+  for ($i = 0; $i -lt 30 -and -not $regOk; $i++) { Start-Sleep -Seconds 1; try { $regOk = ((Invoke-WebRequest -UseBasicParsing -Uri "$Reg/yumi-ai" -TimeoutSec 5).StatusCode -eq 200) } catch {} }
+  Res '0 test registry ready' $regOk ('other parts from ' + $up)
+  if (-not $regOk) { throw 'test registry did not start' }
+
+  Log 'step: a YUMI AI 1.0.0 customer (installed from the public registry, activated, background service)'
+  $t0 = Get-Date
+  $ni = Npm install -g yumi-ai@1.0.0 --prefix $Prefix --registry $up --no-audit --no-fund
+  Res '1 YUMI AI 1.0.0 installed from the public registry' ((Installed) -eq '1.0.0') ([string][int]((Get-Date) - $t0).TotalSeconds + ' s from ' + $up)
+  if ((Installed) -ne '1.0.0') { LogBlock 'npm' $ni 20; throw '1.0.0 install failed' }
+  $c1 = Yumi config set gateway.mode local
+  $c2 = Yumi config set gateway.auth.mode token
+  $c3 = Yumi config set gateway.auth.token $script:tok
+  $cfgOk = ($script:code -eq 0)
+  $keyFile = Join-Path $R 'key.txt'
+  $key = ''
+  if (Test-Path $keyFile) { $key = (Get-Content -LiteralPath $keyFile -Raw).Trim(); Remove-Item -LiteralPath $keyFile -Force }
+  $a = Yumi activate $key
+  $key = $null
+  $activated = ($a -match 'YUMI AI is active' -or $a -match 'plan ends soon')
+  Res '2 1.0.0: login token saved and licence activated (real licence server)' ($cfgOk -and $activated) (Hide (FirstLine $a))
+  if (-not $activated) { LogBlock 'yumi activate' $a 10; throw 'activation failed' }
+  $ins = Yumi gateway install --port 18790 --allow-unconfigured
+  $serviceInstalled = ($script:code -eq 0)
+  if (-not $serviceInstalled) { LogBlock 'yumi gateway install' $ins 20 }
+  $st = Yumi gateway start
+  $w0 = WaitUp 600
+  Res '3 1.0.0 background service answers' ($serviceInstalled -and $w0 -ge 0) ([string]$w0 + ' s after start')
+  if ($w0 -lt 0) { throw '1.0.0 service did not answer' }
+
+  Log 'step: upgrade as a customer might try first: npm install while YUMI 1.0.0 is still running'
+  $t1 = Get-Date
+  $f = Npm install -g yumi-ai@latest --prefix $Prefix --registry $Reg --no-audit --no-fund
+  $fcode = $script:code
+  $fv = Installed
+  $vv = Yumi --version
+  $locked = ($f -match 'EBUSY|EPERM|resource busy|operation not permitted')
+  Res '4 npm install while 1.0.0 runs: YUMI still works afterwards' ($vv -match 'YUMI AI 1\.(0\.0|1\.0)') ('npm exit ' + $fcode + ', installed ' + $fv + ', file locked: ' + $locked + ', ' + [int]((Get-Date) - $t1).TotalSeconds + ' s')
+  LogBlock 'npm errors in that attempt' (($f -split "`r?`n" | Where-Object { $_ -match 'ERR|EBUSY|EPERM' } | Select-Object -First 10) -join "`n") 10
+  Log ('INFO yumi --version afterwards: ' + (FirstLine $vv))
+  Log ('INFO the running service still answers: ' + ($null -ne (Call 'yumi.licence.status')))
+
+  Log 'step: the recommended upgrade: yumi gateway stop, npm install -g yumi-ai@latest, yumi gateway start (a script needs --force for the stop; customers type it without)'
+  $t2 = Get-Date
+  $s1 = Yumi gateway stop --force
+  $stopCode = $script:code
+  if ($stopCode -ne 0) { LogBlock 'yumi gateway stop' $s1 8; $x = & schtasks.exe /End /TN $Task 2>&1 | Out-String }
+  WaitPortFree
+  $ni2 = Npm install -g yumi-ai@latest --prefix $Prefix --registry $Reg --no-audit --no-fund
+  $ok5 = ((Installed) -eq '1.1.0')
+  Res '5 recommended upgrade: 1.1.0 installed' $ok5 ('stop exit ' + $stopCode + ', npm exit ' + $script:code + ', ' + [int]((Get-Date) - $t2).TotalSeconds + ' s')
+  if (-not $ok5) { LogBlock 'npm' $ni2 20; throw 'upgrade failed' }
+  $v5 = Yumi --version
+  Res '6 version is 1.1.0' ($v5 -match 'YUMI AI 1\.1\.0(?![-.0-9])') (FirstLine $v5)
+  $s2 = Yumi gateway start
+  $w3 = WaitUp 600
+  Res '7 service answers after the upgrade (same login token, settings kept)' ($w3 -ge 0) ([string]$w3 + ' s after start')
+  if ($w3 -lt 0) { LogBlock 'yumi gateway start' $s2 10; throw 'the service did not answer after the upgrade' }
+  $ls = Call 'yumi.licence.status'
+  Res '8 licence still active after the upgrade (no new activation)' ($null -ne $ls -and $ls.allowed -eq $true) ('code ' + [string]$ls.code)
+  LogBlock 'yumi licence status' (Yumi licence status) 8
+  $gs = Yumi gateway status
+  Res '9 gateway status is clean' ($gs -notmatch '\(invalid\)' -and $gs -notmatch 'ownership' -and $gs -notmatch 'out of date') (FirstLine $gs)
+  LogBlock 'yumi gateway status' $gs 16
+
+  Log 'step: dashboard page'
+  $page = ''
+  $pageOk = $false
+  $appOk = $false
+  try { $h = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:18790/' -TimeoutSec 30; $page = [string]$h.Content; $pageOk = ($h.StatusCode -eq 200) } catch { Log ('INFO dashboard page: ' + $_.Exception.Message) }
+  $title = [regex]::Match($page, '<title>([^<]*)</title>').Groups[1].Value
+  Res '10 dashboard page is YUMI AI (no OpenClaw text)' ($pageOk -and $title -match 'YUMI AI' -and $page -cnotmatch 'OpenClaw') ('title: ' + $title)
+  $js = [regex]::Match($page, 'src="\.?/(assets/index-[^"]+\.js)"').Groups[1].Value
+  if ($js) { try { $appOk = ((Invoke-WebRequest -UseBasicParsing -Uri ('http://127.0.0.1:18790/' + $js) -TimeoutSec 30).StatusCode -eq 200) } catch {} }
+  Res '11 dashboard app file loads' $appOk $js
+
+  Log 'step: channels and add-ons with yumi commands'
+  $ch = Yumi channels list --all
+  Res '12 Feishu and WhatsApp built in' ($ch -match '(?i)feishu' -and $ch -match '(?i)whatsapp')
+  $sr = JsonOf (Yumi skills search weather --json --limit 5)
+  $ref = ''
+  if ($null -ne $sr -and $null -ne $sr.results) {
+    foreach ($e in $sr.results) {
+      if ($ref -eq '') { if ([string]$e.installRef -ne '') { $ref = [string]$e.installRef } elseif ([string]$e.slug -ne '') { $ref = [string]$e.slug } }
+    }
+  }
+  Res '13a ClawHub skill search' ($ref -ne '') $ref
+  if ($ref -ne '') {
+    $si = Yumi skills install $ref
+    Res '13b ClawHub skill install' ($script:code -eq 0) (FirstLine $si)
+    if ($script:code -ne 0) { LogBlock 'yumi skills install' $si 12 }
+  } else { Res '13b ClawHub skill install' $false 'no search result' }
+  $ta = Get-Date
+  $q = Yumi plugins install '@tencent-connect/openclaw-qqbot' --force
+  $qc = $script:code
+  Res '14a QQ add-on' ($qc -eq 0 -and $q -match 'Installed plugin') ('exit ' + $qc + ', ' + [int]((Get-Date) - $ta).TotalSeconds + ' s')
+  LogBlock 'QQ add-on output' (($q -split "`r?`n" | Where-Object { $_ -notmatch '^\s*(At C:|\+ )' }) -join "`n") 12
+  $tb = Get-Date
+  $w = Yumi plugins install '@tencent-weixin/openclaw-weixin@2.4.10' --force
+  $wc = $script:code
+  $we = Yumi plugins enable openclaw-weixin
+  Res '14b WeChat add-on 2.4.10' ($wc -eq 0 -and $w -match 'Installed plugin' -and $script:code -eq 0) ('exit ' + $wc + ', ' + [int]((Get-Date) - $tb).TotalSeconds + ' s')
+  LogBlock 'WeChat add-on output' (($w -split "`r?`n" | Where-Object { $_ -notmatch '^\s*(At C:|\+ )' }) -join "`n") 12
+  Log ('INFO add-ons downloaded from the China mirror: ' + (($q + $w) -match 'Downloading from registry\.npmmirror\.com'))
+  $tv1 = Yumi config set plugins.entries.tavily.enabled true
+  $tc = $script:code
+  $tv2 = Yumi config set tools.web.search.provider tavily
+  Res '14c Tavily web search settings accepted' ($tc -eq 0 -and $script:code -eq 0)
+  $x = Yumi gateway stop --force
+  WaitPortFree
+  $x = Yumi gateway start
+  $w4 = WaitUp 600
+  $pl = Yumi plugins list --enabled
+  Res '14d add-ons loaded after a restart' ($w4 -ge 0 -and $pl -match 'qqbot' -and $pl -match 'weixin' -and $pl -match '(?i)tavily') ('restart ' + $w4 + ' s')
+
+  $uc = Yumi update --check
+  Res '15 yumi update --check never offers an older version' ($uc -match 'nothing to do|already installed') (FirstLine $uc)
+  $env:YUMI_AGENT_EXEC = '1'
+  $ag = Yumi update --check
+  Remove-Item Env:YUMI_AGENT_EXEC
+  Res '16 the AI cannot run yumi update from a chat' ($ag -match 'cannot update itself from a chat')
+
+  Log 'step: Update now from the final 1.1.0 (its own updater) to a newer test version'
+  $x = Yumi gateway stop --force
+  WaitPortFree
+  $env:YUMI_UPDATE_REGISTRIES = $Reg
+  $ri = Yumi gateway install --force --port 18790 --allow-unconfigured
+  $ric = $script:code
+  $x = Yumi gateway start
+  $w5 = WaitUp 600
+  Res '17 service set to the test registry (test step only) and answers' ($ric -eq 0 -and $w5 -ge 0) ([string]$w5 + ' s')
+  if ($w5 -lt 0) { LogBlock 'yumi gateway install --force' $ri 12; throw 'service did not answer' }
+  LatestIs $Next
+  $us = Call 'yumi.update.status'
+  $ur = Call 'yumi.update.run'
+  Res '18 Update now accepted' ($null -ne $us -and $us.canUpdateHere -eq $true -and $null -ne $ur -and $ur.started -eq $true) ('target ' + [string]$ur.target)
+  if ($null -eq $ur) { LogBlock 'update.run answer' (CallRaw 'yumi.update.run') 8 }
+  $t6 = Get-Date
+  $before = (UpdateResults).Count
+  while (((Get-Date) - $t6).TotalMinutes -lt 30 -and (UpdateResults).Count -le $before) { Start-Sleep -Seconds 10 }
+  $doneAfter = [int]((Get-Date) - $t6).TotalSeconds
+  $back = ((Installed) -eq $Next -and (WaitUp 600) -ge 0)
+  Res '19 Update now: 1.1.0 to the test version, YUMI answers again' $back ('update finished after ' + $doneAfter + ' s, answers after ' + [int]((Get-Date) - $t6).TotalSeconds + ' s, installed ' + (Installed))
+  $ul = (Get-Content -LiteralPath "$Y\logs\yumi-update.log" -ErrorAction SilentlyContinue) -join "`n"
+  Res '20 update log: RESULT ok, the task started and YUMI seen running again' ($ul -match ('RESULT ok ' + [regex]::Escape($Next)) -and $ul -match 'task is running' -and $ul -match 'running again') ''
+  LogBlock 'update log (npm warnings left out)' $ul 25
+  $ls2 = Call 'yumi.licence.status'
+  Res '21 licence still active after the update' ($null -ne $ls2 -and $ls2.allowed -eq $true) ('code ' + [string]$ls2.code)
+
+  Log 'step: start time, YUMI started directly (normal priority) vs as the background task'
+  $x = Yumi gateway stop --force
+  WaitPortFree
+  $tf = Get-Date
+  $fg = Start-Process -FilePath $Node -ArgumentList @("$Prefix\node_modules\yumi-ai\yumi.mjs", 'gateway', 'run', '--port', '18790', '--allow-unconfigured') -RedirectStandardOutput 'C:\yumi-fg.out' -RedirectStandardError 'C:\yumi-fg.err' -WindowStyle Hidden -PassThru
+  $wf = WaitUp 600
+  Log ('INFO YUMI started directly answers after ' + $wf + ' s (from start: ' + [int]((Get-Date) - $tf).TotalSeconds + ' s)')
+  if ($null -ne $fg) { $x = & taskkill.exe /PID $fg.Id /T /F 2>&1 | Out-String }
+  WaitPortFree
+  $ts = Get-Date
+  $x = Yumi gateway start
+  $ws = WaitUp 600
+  Log ('INFO YUMI started as the background task answers after ' + [int]((Get-Date) - $ts).TotalSeconds + ' s')
+
+  $d = Yumi licence deactivate --yes
+  $deactivated = ($d -match 'seat is free')
+  Res '22 deactivate frees the seat' $deactivated (FirstLine $d)
+} catch {
+  Log ('ERROR ' + $_.Exception.Message)
+} finally {
+  if ($activated -and -not $deactivated) { $d = Yumi licence deactivate --yes; Log ('INFO seat freed after an error: ' + ($d -match 'seat is free')) }
+  if ($serviceInstalled) { $x = Yumi gateway stop --force; $x = Yumi gateway uninstall }
+  if ($null -ne $regProc) { try { Stop-Process -Id $regProc.Id -Force -ErrorAction SilentlyContinue } catch {} }
+  $u = & $NpmCmd uninstall -g --prefix $Prefix yumi-ai 2>&1 | Out-String
+  Log ('INFO service start to ready for every start (seconds): ' + ((ReadyTimes | ForEach-Object { [string][math]::Round([double]$_ / 1000) }) -join ', '))
+  Res '23 service removed and npm uninstall' (-not (Test-Path "$Prefix\yumi.cmd"))
+  if (Test-Path (Join-Path $R 'key.txt')) { Remove-Item -LiteralPath (Join-Path $R 'key.txt') -Force }
+  Log ('== R51C sandbox end ' + (Get-Date -Format s) + ' ==')
+  New-Item -ItemType File -Path (Join-Path $R 'done.flag') -Force | Out-Null
+  Remove-Item -LiteralPath (Join-Path $R 'running.lock') -Force -ErrorAction SilentlyContinue
+}
+'@
+[IO.File]::WriteAllText((Join-Path $Run 'input\sandbox-test.ps1'), $sandboxScript, $utf8)
+
+$wsb = @"
+<Configuration>
+  <Networking>Enable</Networking>
+  <MappedFolders>
+    <MappedFolder><HostFolder>$Node</HostFolder><SandboxFolder>C:\yumi\node</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>$Run\input</HostFolder><SandboxFolder>C:\yumi\input</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>$Run\results</HostFolder><SandboxFolder>C:\yumi\results</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder>
+  </MappedFolders>
+  <LogonCommand><Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\yumi\input\sandbox-test.ps1</Command></LogonCommand>
+</Configuration>
+"@
+$wsbFile = Join-Path $Run 'R51C.wsb'
+[IO.File]::WriteAllText($wsbFile, $wsb, $utf8)
+
+Write-Host "-- 3. Starting Windows Sandbox (do NOT start anything inside it; the test runs by itself, about 30-60 minutes)"
+Start-Process $wsbFile
+$report = Join-Path $Run 'results\report.log'
+$done = Join-Path $Run 'results\done.flag'
+$seen = 0
+$deadline = (Get-Date).AddMinutes(180)
+try {
+  while ($true) {
+    if (Test-Path $report) {
+      $lines = @(Get-Content -LiteralPath $report -Encoding UTF8)
+      while ($seen -lt $lines.Count) { Write-Host ("sandbox> " + $lines[$seen]); $seen++ }
+    }
+    if (Test-Path $done) { break }
+    if ((Get-Date) -gt $deadline) { Write-Host '[STOP] timed out after 180 minutes'; break }
+    Start-Sleep -Seconds 3
+  }
+} finally {
+  if (Test-Path $keyFile) { Remove-Item -LiteralPath $keyFile -Force }
+}
+$all = @()
+if (Test-Path $report) { $all += @(Get-Content -LiteralPath $report -Encoding UTF8 | Where-Object { $_ -like 'RESULT *' }) }
+$pass = @($all | Where-Object { $_ -like 'RESULT PASS*' }).Count
+Write-Host ""
+Write-Host "=================== R51C REPORT ==================="
+$all | ForEach-Object { Write-Host $_ }
+Write-Host ("=== R51C RESULT: {0}/{1} PASS === (you can close the Sandbox window now; it deletes itself)" -f $pass, $all.Count)
+Write-Host ("Evidence: " + $Run)
+Write-Host "Copy everything from '== R51C' down (including all sandbox> lines) and paste it to Claude."
+}
