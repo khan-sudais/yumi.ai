@@ -224,6 +224,27 @@ function hasNpmrcConfigKey(filePath: string, key: string): boolean {
   }
 }
 
+/**
+ * Whether the user set an npm key in the environment or an npmrc file (user npmrc, GLOBALCONFIG/PREFIX from the
+ * environment, plus the given default global npmrc paths), read directly: no npm process, so no timeout guess.
+ */
+export function hasUserNpmConfigKey(
+  env: NodeJS.ProcessEnv,
+  key: string,
+  extraNpmrcFiles: readonly string[] = [],
+): boolean {
+  if (hasNpmEnvConfigKey(env, key)) {
+    return true;
+  }
+  const prefix = resolveEnvPath(env, "PREFIX");
+  const files = uniqueStrings([
+    ...resolveNpmConfigFiles(env, {}, false),
+    ...(prefix ? [path.join(prefix, "etc", "npmrc")] : []),
+    ...extraNpmrcFiles,
+  ]);
+  return files.some((file) => hasNpmrcConfigKey(file, key));
+}
+
 function hasNpmEnvConfigKey(env: NodeJS.ProcessEnv, key: string): boolean {
   return Object.entries(env).some(([envKey, value]) => {
     if (!/^npm_config_/iu.test(envKey) || !value?.trim()) {
