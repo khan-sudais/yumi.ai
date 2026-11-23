@@ -10,6 +10,7 @@ import {
 } from "../infra/npm-registry-spec.js";
 import { resolvePreferredOpenClawTmpDir } from "../infra/tmp-openclaw-dir.js";
 import { resolveUserPath } from "../utils.js";
+import { ensureYumiAddOnRegistry } from "../yumi/npm-registry.js";
 import { resolveManagedNpmInstallPlan } from "./install-managed-npm-state.js";
 import { installPluginFromManagedNpmRoot } from "./install-managed-npm.js";
 import {
@@ -58,6 +59,11 @@ export async function installPluginFromNpmSpec(
     params,
     defaultLogger,
   );
+  // YUMI AI: download from the fastest registry here (China mirror in mainland China) unless the user chose one.
+  const addOnRegistry = await ensureYumiAddOnRegistry();
+  if (addOnRegistry) {
+    logger.info?.(`Downloading from ${addOnRegistry.replace(/^https?:\/\//, "")} (faster here).`);
+  }
   const expectedPluginId = params.expectedPluginId;
   const spec = params.spec.trim();
   const parsed = parseRegistryNpmSpecResult(spec);

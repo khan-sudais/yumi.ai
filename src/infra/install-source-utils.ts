@@ -14,6 +14,7 @@ import {
 } from "semver";
 import { runCommandWithTimeout, type SpawnResult } from "../process/exec.js";
 import { resolveUserPath } from "../utils.js";
+import { ensureYumiAddOnRegistry } from "../yumi/npm-registry.js";
 import { resolveArchiveKind } from "./archive.js";
 import { pathExists } from "./fs-safe.js";
 import { resolveInstallWorkTimeoutMs } from "./install-mode-options.js";
@@ -193,6 +194,8 @@ export async function resolveNpmSpecMetadata(params: {
       category?: "metadata-env";
     }
 > {
+  // YUMI AI: the fastest registry here (China mirror in mainland China) unless the user chose one.
+  await ensureYumiAddOnRegistry();
   const res = await runCommandWithTimeout(
     resolveNpmCommand([
       "view",

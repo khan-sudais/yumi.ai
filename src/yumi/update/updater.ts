@@ -18,13 +18,12 @@ import type { UpdateView } from "../licence/decide.js";
 import { resolveYumiStateDir } from "../licence/index.js";
 import { yumiAppVersion, yumiInstallRoot } from "../licence/install.js";
 import { compareVersions, isYumiVersion } from "../licence/update-offer.js";
+import { YUMI_REGISTRIES } from "../npm-registry.js";
 import { YUMI_UPDATE_HELPER_SCRIPT } from "./helper-script.js";
 
 /** Fastest answer wins; the China mirror is listed first so it wins ties. */
-export const YUMI_REGISTRIES = [
-  "https://registry.npmmirror.com",
-  "https://registry.npmjs.org",
-] as const;
+// One list for YUMI's downloads (updates and npm add-ons).
+export { YUMI_REGISTRIES };
 const NPMJS = "https://registry.npmjs.org";
 
 /**
