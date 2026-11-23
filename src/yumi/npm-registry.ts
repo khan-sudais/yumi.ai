@@ -4,6 +4,11 @@
 // files (same sha512 fingerprints), so the faster one is used. A registry the user set (env or npmrc) is always kept.
 import path from "node:path";
 import { hasUserNpmConfigKey } from "../infra/npm-install-env.js";
+import { createSubsystemLogger } from "../logging/subsystem.js";
+
+// The decision also goes to YUMI's log file: when YUMI runs, the Gateway performs CLI add-on installs and its
+// install logger only reports progress, so the log file is where the choice can be seen.
+const log = createSubsystemLogger("yumi/add-ons");
 
 /** YUMI's download servers, China mirror first. */
 export const YUMI_REGISTRIES = [
@@ -12,9 +17,37 @@ export const YUMI_REGISTRIES = [
 ] as const;
 
 const NPMJS = "https://registry.npmjs.org";
+const MIRROR = "https://registry.npmmirror.com";
+
+/**
+ * Whether this computer's time zone is mainland China. There registry.npmjs.org often answers a small request
+ * quickly but downloads slowly (R51B: QQ add-on 278 s), so the China mirror goes first whenever it answers.
+ * Windows "China Standard Time" resolves to Asia/Shanghai.
+ */
+export function inMainlandChinaTimeZone(
+  timeZone: string | undefined = Intl.DateTimeFormat().resolvedOptions().timeZone,
+): boolean {
+  return /^(?:Asia\/(?:Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)|PRC)$/u.test(
+    timeZone ?? "",
+  );
+}
+
+/** Registry order for YUMI downloads: in mainland China the China mirror first, otherwise the fastest first. */
+export function preferredRegistryOrder<T extends { registry: string; ms: number }>(
+  answered: readonly T[],
+  china: boolean = inMainlandChinaTimeZone(),
+): T[] {
+  return answered.toSorted((a, b) => {
+    if (china && (a.registry === MIRROR) !== (b.registry === MIRROR)) {
+      return a.registry === MIRROR ? -1 : 1;
+    }
+    return a.ms - b.ms;
+  });
+}
 
 export type AddOnRegistryDecision =
-  /** The faster of YUMI's registries; npm_config_registry is set for this process unless it is npmjs.org. */
+  /** YUMI's preferred registry (China mirror in mainland China, else the fastest); npm_config_registry is set
+   * for this process unless it is npmjs.org. */
   | { reason: "fastest"; registry: string }
   /** The user's own npm registry (environment or npmrc) stays. */
   | { reason: "user" }
@@ -27,6 +60,8 @@ export type AddOnRegistryDeps = {
   /** Whether the user set a registry (environment or npmrc); injectable for tests. */
   userRegistry?: (env: NodeJS.ProcessEnv) => boolean;
   timeoutMs?: number;
+  /** The computer's time zone; injectable for tests. */
+  timeZone?: string;
 };
 
 function isYumi(env: NodeJS.ProcessEnv): boolean {
@@ -82,6 +117,7 @@ export function ensureYumiAddOnRegistry(
   if (!decision) {
     decision = (async (): Promise<AddOnRegistryDecision> => {
       if ((deps.userRegistry ?? hasUserRegistry)(env)) {
+        log.info("add-ons download from the registry in the user's npm settings");
         return { reason: "user" };
       }
       const fetchImpl = deps.fetchImpl ?? fetch;
@@ -91,17 +127,28 @@ export function ensureYumiAddOnRegistry(
           ms: await answerMs(registry, fetchImpl, deps.timeoutMs ?? 8_000),
         })),
       );
-      const fastest = timings
-        .filter(
+      const fastest = preferredRegistryOrder(
+        timings.filter(
           (t): t is { registry: (typeof YUMI_REGISTRIES)[number]; ms: number } => t.ms !== null,
+        ),
+        inMainlandChinaTimeZone(deps.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone),
+      )[0];
+      const answered = timings
+        .map(
+          (t) =>
+            `${t.registry.replace(/^https?:\/\//, "")} ${t.ms === null ? "no answer" : `${Math.round(t.ms)} ms`}`,
         )
-        .toSorted((a, b) => a.ms - b.ms)[0];
+        .join(", ");
       if (!fastest) {
+        log.info(`add-ons: no registry answered (${answered}); npm's default stays`);
         return { reason: "default", registry: NPMJS };
       }
       if (fastest.registry !== NPMJS) {
         env.npm_config_registry = `${fastest.registry}/`;
       }
+      log.info(
+        `add-ons download from ${fastest.registry.replace(/^https?:\/\//, "")} (${answered})`,
+      );
       return { reason: "fastest", registry: fastest.registry };
     })();
     chosen.set(env, decision);
@@ -115,7 +162,7 @@ export function describeAddOnRegistry(decision: AddOnRegistryDecision): string {
     return "Downloading from the registry in your npm settings.";
   }
   const host = decision.registry.replace(/^https?:\/\//, "");
-  return decision.reason === "fastest" && decision.registry !== NPMJS
-    ? `Downloading from ${host} (fastest here).`
+  return decision.registry === MIRROR
+    ? `Downloading from ${host} (China mirror).`
     : `Downloading from ${host}.`;
 }

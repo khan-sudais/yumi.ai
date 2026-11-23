@@ -18,7 +18,7 @@ import type { UpdateView } from "../licence/decide.js";
 import { resolveYumiStateDir } from "../licence/index.js";
 import { yumiAppVersion, yumiInstallRoot } from "../licence/install.js";
 import { compareVersions, isYumiVersion } from "../licence/update-offer.js";
-import { YUMI_REGISTRIES } from "../npm-registry.js";
+import { preferredRegistryOrder, YUMI_REGISTRIES } from "../npm-registry.js";
 import { YUMI_UPDATE_HELPER_SCRIPT } from "./helper-script.js";
 
 /** Fastest answer wins; the China mirror is listed first so it wins ties. */
@@ -206,10 +206,10 @@ export async function planYumiUpdate(o: PlanOptions): Promise<PlanResult> {
     o.offer?.latest === target ? o.offer.integrity : (npmjs ?? probes[0]!).integrities[target];
   if (!integrity)
     return { ok: false, message: `YUMI AI ${target} is not on the download servers.` };
-  const registries = probes
-    .filter((p) => p.integrities[target] === integrity)
-    .sort((a, b) => a.ms - b.ms)
-    .map((p) => p.registry);
+  // China mirror first in mainland China, otherwise the fastest first (same rule as add-ons).
+  const registries = preferredRegistryOrder(
+    probes.filter((p) => p.integrities[target] === integrity),
+  ).map((p) => p.registry);
   if (registries.length === 0) {
     return {
       ok: false,

@@ -2,7 +2,13 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { describeAddOnRegistry, ensureYumiAddOnRegistry, YUMI_REGISTRIES } from "./npm-registry.js";
+import {
+  describeAddOnRegistry,
+  ensureYumiAddOnRegistry,
+  inMainlandChinaTimeZone,
+  preferredRegistryOrder,
+  YUMI_REGISTRIES,
+} from "./npm-registry.js";
 
 const MIRROR = "https://registry.npmmirror.com";
 const NPMJS = "https://registry.npmjs.org";
@@ -27,7 +33,7 @@ describe("ensureYumiAddOnRegistry", () => {
     const env: NodeJS.ProcessEnv = {};
     const fetchImpl = fakeFetch({ [MIRROR]: 0, [NPMJS]: 50 });
     await expect(
-      ensureYumiAddOnRegistry({ env, fetchImpl, userRegistry: noUserRegistry }),
+      ensureYumiAddOnRegistry({ env, fetchImpl, userRegistry: noUserRegistry, timeZone: "UTC" }),
     ).resolves.toBeNull();
     expect(env.npm_config_registry).toBeUndefined();
     expect(fetchImpl).not.toHaveBeenCalled();
@@ -40,14 +46,20 @@ describe("ensureYumiAddOnRegistry", () => {
       env,
       fetchImpl,
       userRegistry: noUserRegistry,
+      timeZone: "UTC",
     });
     expect(decision).toEqual({ reason: "fastest", registry: MIRROR });
     expect(env.npm_config_registry).toBe(`${MIRROR}/`);
     expect(describeAddOnRegistry(decision!)).toBe(
-      "Downloading from registry.npmmirror.com (fastest here).",
+      "Downloading from registry.npmmirror.com (China mirror).",
     );
     // Decided once per process.
-    await ensureYumiAddOnRegistry({ env, fetchImpl, userRegistry: noUserRegistry });
+    await ensureYumiAddOnRegistry({
+      env,
+      fetchImpl,
+      userRegistry: noUserRegistry,
+      timeZone: "UTC",
+    });
     expect(fetchImpl).toHaveBeenCalledTimes(YUMI_REGISTRIES.length);
   });
 
@@ -63,6 +75,7 @@ describe("ensureYumiAddOnRegistry", () => {
         env,
         fetchImpl: fakeFetch(delays),
         userRegistry: noUserRegistry,
+        timeZone: "UTC",
       });
       expect(decision).toEqual({ reason, registry: NPMJS });
       expect(env.npm_config_registry).toBeUndefined();
@@ -97,12 +110,59 @@ describe("ensureYumiAddOnRegistry", () => {
       const without = join(dir, "without.npmrc");
       writeFileSync(without, "fund=false\n");
       const plain: NodeJS.ProcessEnv = { YUMI_CLI: "1", NPM_CONFIG_USERCONFIG: without };
-      await expect(ensureYumiAddOnRegistry({ env: plain, fetchImpl })).resolves.toEqual({
+      await expect(
+        ensureYumiAddOnRegistry({ env: plain, fetchImpl, timeZone: "UTC" }),
+      ).resolves.toEqual({
         reason: "fastest",
         registry: MIRROR,
       });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("in mainland China uses the China mirror whenever it answers, even when npmjs.org answers faster", async () => {
+    const env: NodeJS.ProcessEnv = { YUMI_CLI: "1" };
+    const decision = await ensureYumiAddOnRegistry({
+      env,
+      fetchImpl: fakeFetch({ [MIRROR]: 80, [NPMJS]: 0 }),
+      userRegistry: noUserRegistry,
+      timeZone: "Asia/Shanghai",
+    });
+    expect(decision).toEqual({ reason: "fastest", registry: MIRROR });
+    expect(env.npm_config_registry).toBe(`${MIRROR}/`);
+    // A mirror that does not answer is never chosen.
+    const noMirror: NodeJS.ProcessEnv = { YUMI_CLI: "1" };
+    await expect(
+      ensureYumiAddOnRegistry({
+        env: noMirror,
+        fetchImpl: fakeFetch({ [MIRROR]: null, [NPMJS]: 0 }),
+        userRegistry: noUserRegistry,
+        timeZone: "Asia/Shanghai",
+      }),
+    ).resolves.toEqual({ reason: "fastest", registry: NPMJS });
+  });
+});
+
+describe("preferredRegistryOrder", () => {
+  it("puts the China mirror first in mainland China, otherwise the fastest first", () => {
+    const answered = [
+      { registry: MIRROR, ms: 300 },
+      { registry: NPMJS, ms: 50 },
+      { registry: "https://npm.example.com", ms: 10 },
+    ];
+    expect(preferredRegistryOrder(answered, true).map((a) => a.registry)).toEqual([
+      MIRROR,
+      "https://npm.example.com",
+      NPMJS,
+    ]);
+    expect(preferredRegistryOrder(answered, false).map((a) => a.registry)).toEqual([
+      "https://npm.example.com",
+      NPMJS,
+      MIRROR,
+    ]);
+    expect(inMainlandChinaTimeZone("Asia/Shanghai")).toBe(true);
+    expect(inMainlandChinaTimeZone("Asia/Hong_Kong")).toBe(false);
+    expect(inMainlandChinaTimeZone("Europe/Berlin")).toBe(false);
   });
 });
