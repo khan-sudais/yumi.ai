@@ -151,14 +151,13 @@ Add-on facts (npm, 20 Nov): `@openclaw/qqbot` 2026.7.1 (needs ≥2026.7.1 → fi
 
 **Build 4** = build 3 + China-first registry rule + log line. **R51E** = R51D with 14e reading YUMI's log (must say registry.npmmirror.com), new 19b (YUMI back within 3 minutes after the update restart), 21b as info.
 
-**Next (in order):**
-0. **R51E on the owner's PC** (`YUMI-R51E-1.1.0-Final-Test.ps1.txt` + `yumi-ai-1.1.0-build4.tgz` SHA256 `48DA9DC13827C74F724B265A29C431528E88C22ED0537185E74B7EDE52835998`, TEST key).
-1. ~~R51C~~ 28/28 (build 2), ~~R51D~~ 28/30 (build 3); R51E = the final run with build 4.
-2. Fix what R51D finds (a new file means R51D again).
-3. Upload the licence server update `YUMI-Server-Update-S1U-2026-11-22.zip` (S1 + "YUMI AI updates"; safe for 1.0 customers; any time).
-4. **Publish 1.1.0** with P2 (`YUMI-P2-Publish-1.1.0.ps1.txt`, now for the build 4 file; owner's npm login + 2FA) — only after R51C passes and the owner says go.
-5. M1B until the China mirror serves 1.1.0.
-6. GitHub: tag v1.1.0 on `yumi-1.1` + release with the npm file (main stays 1.0.0 until the owner decides).
-7. Upload the website `YUMI-AI-Site-2026-11-22-v1.1.zip`; send the customer message (EN/中文) to 1.0 customers.
-8. Admin panel → Settings → YUMI AI updates: Latest 1.1.0 (optional now; this is where 1.1.1 and later are announced).
-9. Later: Windows start-up speed (fewer, larger files; task priority if R51C shows it), Mac test, brand guard in the build, npm 12 allow-scripts, AI-run installs in a real chat.
+**R51E (23 Nov, build 4): 30/30 PASS — build 4 is the 1.1.0 release file.** 1.0.0 → 1.1.0 upgrade (licence, token, settings kept), dashboard YUMI, Feishu/WhatsApp, ClawHub, QQ (108 s) + WeChat (132 s) **from the China mirror** (log: mirror 220 ms, npmjs.org 990 ms; install time on Windows is mostly npm itself, the mirror guards against slow npmjs.org nights like R51), Tavily, update checks, AI guard, **Update now 120 s, YUMI back 56 s after the restart** (R51C 460 s / 393 s), deactivate. Info: `yumi gateway start` after a hard stop 145 s (the command adds time; task start at login/after updates ~55 s) → 1.1.1.
+
+**Next (in order) — release, each step only with the owner's go-ahead:**
+1. Upload the licence server update `YUMI-Server-Update-S1U-2026-11-22.zip` to Hostinger (both folders; safe for 1.0 customers).
+2. **Publish 1.1.0** with P2 (`YUMI-P2-Publish-1.1.0.ps1.txt`; publishes exactly `yumi-ai-1.1.0-build4.tgz` SHA256 `48DA9DC13827C74F724B265A29C431528E88C22ED0537185E74B7EDE52835998` as yumi-ai@1.1.0; owner's npm login + 2FA).
+3. M1B until the China mirror serves 1.1.0 (announce only then).
+4. GitHub: tag v1.1.0 on `yumi-1.1` (commit a383bb24 or later docs-only) + release with the npm file; main stays 1.0.0 until the owner decides.
+5. Upload the website `YUMI-AI-Site-2026-11-22-v1.1.zip`; send the customer message (EN/中文) to 1.0 customers.
+6. Admin panel → Settings → YUMI AI updates: Latest 1.1.0 (optional; 1.1.1 and later are announced here).
+7. 1.1.1 list: `yumi gateway start` extra ~85 s on Windows; Windows start-up speed (fewer, larger files); Mac test; brand guard in the build; npm 12 allow-scripts; AI-run installs in a real chat; the task supervisor process title "openclaw-gateway".
