@@ -158,6 +158,6 @@ Add-on facts (npm, 20 Nov): `@openclaw/qqbot` 2026.7.1 (needs ≥2026.7.1 → fi
 2. ✅ (24 Nov, confirmed on npm: exact build 4, latest = 1.1.0) **Publish 1.1.0** with P2 (`YUMI-P2-Publish-1.1.0.ps1.txt`; publishes exactly `yumi-ai-1.1.0-build4.tgz` SHA256 `48DA9DC13827C74F724B265A29C431528E88C22ED0537185E74B7EDE52835998` as yumi-ai@1.1.0; owner's npm login + 2FA).
 3. ✅ (24 Nov) M1B: the China mirror serves 1.1.0, same file as npmjs.org.
 4. ✅ (24 Nov, by the owner; verified) GitHub: tag v1.1.0 on `yumi-1.1` (commit a383bb24 or later docs-only) + release with the npm file; main stays 1.0.0 until the owner decides.
-5. Upload the website `YUMI-AI-Site-2026-11-22-v1.1.zip`; send the customer message (EN/中文) to 1.0 customers.
+5. ✅ (24 Nov, website verified live) Upload the website `YUMI-AI-Site-2026-11-22-v1.1.zip`; send the customer message (EN/中文) to 1.0 customers.
 6. Admin panel → Settings → YUMI AI updates: Latest 1.1.0 (optional; 1.1.1 and later are announced here).
 7. 1.1.1 list: `yumi gateway start` extra ~85 s on Windows; Windows start-up speed (fewer, larger files); Mac test; brand guard in the build; npm 12 allow-scripts; AI-run installs in a real chat; the task supervisor process title "openclaw-gateway".
