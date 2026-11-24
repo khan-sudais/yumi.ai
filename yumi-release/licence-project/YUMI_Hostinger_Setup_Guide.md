@@ -51,7 +51,7 @@ Keep these three values for Step 5. **Never paste them in chat.**
 ## Step 4 — Upload the same zip into both folders (3 minutes)
 
 hPanel → **Files → File Manager**:
-1. Open **`public_html/yumi-admin`** → **Upload** `YUMI-Server-Hosting-2026-11-17.zip` → right-click it → **Extract** → extract **here** (into `public_html/admin`) → delete the zip.
+1. Open **`public_html/yumi-admin`** → **Upload** `YUMI-Server-Hosting-2026-11-17.zip` → right-click it → **Extract** → extract **here** (into `public_html/yumi-admin` itself) → delete the zip.
    You should now see `index.php`, `.htaccess`, `app`, `assets` **directly** inside `public_html/yumi-admin`. (If they are inside an extra sub-folder, move them up one level.)
 2. Do the same in **`public_html/licence`**.
 3. If either folder has a Hostinger placeholder file such as `default.php`, you can delete it.
