@@ -154,3 +154,44 @@ function totp_match(string $secretB32, string $code, ?int $now = null): ?int
     }
     return null;
 }
+
+// ---------------------------------------------------------------- licence keys that can be shown again
+
+/** 32-byte secret in the private folder (outside the website) that encrypts stored licence keys; made on first use. */
+function keyview_secret(bool $create): ?string
+{
+    if (Yumi::$private === null) return null;
+    $file = Yumi::$private . '/keys/keyview.secret';
+    if (is_file($file)) {
+        $raw = b64u_dec(trim((string) file_get_contents($file)));
+        return $raw !== null && strlen($raw) === SODIUM_CRYPTO_SECRETBOX_KEYBYTES ? $raw : null;
+    }
+    if (!$create) return null;
+    $raw = random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES);
+    $tmp = $file . '.tmp';
+    if (@file_put_contents($tmp, b64u_enc($raw), LOCK_EX) === false) return null;
+    @chmod($tmp, 0600);
+    if (!@rename($tmp, $file)) return null;
+    return $raw;
+}
+
+/** Encrypted copy of a licence key for the database, or null when the secret cannot be made. */
+function licence_key_seal(string $key): ?string
+{
+    $secret = keyview_secret(true);
+    if ($secret === null) return null;
+    $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+    return 'v1:' . b64u_enc($nonce . sodium_crypto_secretbox($key, $nonce, $secret));
+}
+
+/** The licence key from its encrypted copy, or null (no copy: made before S2, or the secret is missing). */
+function licence_key_open(?string $enc): ?string
+{
+    if ($enc === null || !str_starts_with($enc, 'v1:')) return null;
+    $secret = keyview_secret(false);
+    $raw = b64u_dec(substr($enc, 3));
+    if ($secret === null || $raw === null || strlen($raw) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) return null;
+    $key = sodium_crypto_secretbox_open(substr($raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), substr($raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), $secret);
+    return $key === false ? null : $key;
+}
+

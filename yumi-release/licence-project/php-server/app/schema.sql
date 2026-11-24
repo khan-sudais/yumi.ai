@@ -37,7 +37,8 @@ INSERT IGNORE INTO settings (name, value) VALUES
  ('support_contact',      'Contact your YUMI AI seller for support.'),
  ('locked_check_minutes', '5'),
  ('warn_days',            '7'),
- ('copy_flag_limit',      '3');
+ ('copy_flag_limit',      '3'),
+ ('schema_version',       '2');
 
 CREATE TABLE IF NOT EXISTS licences (
   id                   BIGINT UNSIGNED   NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -45,6 +46,7 @@ CREATE TABLE IF NOT EXISTS licences (
   customer_id          BIGINT UNSIGNED   NOT NULL,
   key_hash             CHAR(64)          NOT NULL,
   key_hint             VARCHAR(40)       NOT NULL,
+  key_enc              VARCHAR(255)      NULL,
   plan_name            VARCHAR(60)       NOT NULL DEFAULT 'Standard',
   status               ENUM('active','suspended','blocked') NOT NULL DEFAULT 'active',
   reason_code          VARCHAR(40)       NULL,
@@ -105,6 +107,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
 CREATE TABLE IF NOT EXISTS admin_users (
   id               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   email            VARCHAR(255)    NOT NULL,
+  role             VARCHAR(20)     NOT NULL DEFAULT 'owner',
   password_hash    VARCHAR(255)    NOT NULL,
   totp_secret      VARCHAR(64)     NOT NULL,
   totp_confirmed   TINYINT(1)      NOT NULL DEFAULT 0,

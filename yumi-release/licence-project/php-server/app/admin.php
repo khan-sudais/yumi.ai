@@ -1,5 +1,7 @@
 <?php
-// Admin panel: login (password + 2-step code), licences, devices, reasons, settings, activity.
+// Admin panel: login (password), licences, devices, reasons, settings, activity, admins.
+// Roles: owner (main admin: everything), manager (licences), viewer (looks only). Risky actions (Settings, Admins,
+// deleting logs) need the main admin's authenticator code, which unlocks them for 15 minutes.
 declare(strict_types=1);
 defined('YUMI') || exit;
 
@@ -7,6 +9,8 @@ require_once __DIR__ . '/web.php';
 
 const ADMIN_IDLE = 1800;      // 30 min without activity -> log in again
 const ADMIN_MAX = 43200;      // 12 h maximum session
+const ADMIN_UNLOCK = 900;     // risky actions stay unlocked 15 min after the authenticator code
+const ADMIN_ROLES = ['owner' => 'Main admin (everything)', 'manager' => 'Manager (licences)', 'viewer' => 'Viewer (looks only)'];
 
 // ---------------------------------------------------------------- shared bits
 
@@ -35,9 +39,92 @@ function current_admin(): ?array
         return null;
     }
     $a = q_one('SELECT * FROM admin_users WHERE id = ?', [$id]);
-    if (!$a || !(int) $a['totp_confirmed']) return null;
+    if (!$a) return null;
     $_SESSION['seen_at'] = $now;
     return $a;
+}
+
+function admin_role(array $me): string
+{
+    $r = (string) ($me['role'] ?? 'owner');
+    return isset(ADMIN_ROLES[$r]) ? $r : 'viewer';
+}
+
+function is_owner(array $me): bool
+{
+    return admin_role($me) === 'owner';
+}
+
+function can_manage(array $me): bool
+{
+    return admin_role($me) !== 'viewer';
+}
+
+function nav_for(array $me, string $active): array
+{
+    return ['active' => $active, 'email' => $me['email'], 'role' => admin_role($me)];
+}
+
+function deny(array $me): void
+{
+    http_response_code(403);
+    page('Not allowed', '<h1>Not allowed</h1><p>Your admin role (' . e(ADMIN_ROLES[admin_role($me)]) . ') cannot do this. Ask the main admin.</p>', nav_for($me, ''));
+}
+
+/** Seconds left of the 15-minute unlock for risky actions (0 = locked). */
+function unlocked_for(): int
+{
+    return max(0, (int) ($_SESSION['unlock_until'] ?? 0) - time());
+}
+
+/** The "unlock risky actions" card shown on Settings, Admins and Activity (main admin only). */
+function unlock_card(array $me, string $back): string
+{
+    $left = unlocked_for();
+    if ($left > 0) return '<p class="small muted">Risky actions unlocked for ' . (int) ceil($left / 60) . ' more min.</p>';
+    if (!(int) $me['totp_confirmed']) {
+        return '<div class="card narrow"><h2>Risky actions are locked</h2><p>Set up your authenticator app on the <a href="' . e(url('/account')) . '">Account</a> page first. '
+            . 'Its 6-digit code unlocks Settings, Admins and deleting logs.</p></div>';
+    }
+    return '<form method="post" action="' . e(url('/unlock')) . '" class="card narrow">' . csrf_field() . '<input type="hidden" name="back" value="' . e($back) . '">'
+        . '<h2>Risky actions are locked</h2><p class="small">Enter the 6-digit code from your authenticator app. It unlocks Settings, Admins and deleting logs for 15 minutes.</p>'
+        . '<label>6-digit code<input name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" required autocomplete="one-time-code"></label>'
+        . '<button class="primary">Unlock</button></form>';
+}
+
+/** True when risky actions are unlocked; otherwise says so and sends the admin back. */
+function require_unlocked(string $back): bool
+{
+    if (unlocked_for() > 0) return true;
+    flash('error', 'This is a risky action: unlock it first with the 6-digit code from your authenticator app.');
+    redirect($back);
+    return false;
+}
+
+function admin_unlock(array $me, string $method): void
+{
+    $back = (string) ($_POST['back'] ?? '/');
+    if (!in_array($back, ['/settings', '/admins', '/activity'], true)) $back = '/';
+    if ($method !== 'POST' || !is_owner($me)) {
+        deny($me);
+        return;
+    }
+    if (!csrf_ok()) {
+        flash('error', 'The form expired. Please try again.');
+    } elseif (!(int) $me['totp_confirmed']) {
+        flash('error', 'Set up your authenticator app on the Account page first.');
+    } else {
+        $step = totp_match($me['totp_secret'], post_str('code', 10));
+        if ($step !== null && $step > (int) $me['totp_last_step']) {
+            q('UPDATE admin_users SET totp_last_step = ? WHERE id = ?', [$step, $me['id']]);
+            $_SESSION['unlock_until'] = time() + ADMIN_UNLOCK;
+            audit('admin:' . $me['email'], 'admin_unlocked');
+            flash('ok', 'Risky actions unlocked for 15 minutes.');
+        } else {
+            flash('error', 'That code did not match. Try the newest code.');
+        }
+    }
+    redirect($back);
 }
 
 function licence_by_pid(string $pid): ?array
@@ -109,9 +196,8 @@ function admin_login(string $method): void
     if ($method === 'POST') {
         $email = strtolower(post_str('email', 255));
         $pass = (string) ($_POST['password'] ?? '');
-        $code = post_str('code', 10);
         $ip = substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
-        $fail = 'Email, password or code is wrong.';
+        $fail = 'Email or password is wrong.';
         if (!csrf_ok()) {
             flash('error', 'The form expired. Please try again.');
         } elseif (!rate_hit("login:$ip", 20, 900)) {
@@ -122,27 +208,17 @@ function admin_login(string $method): void
             if ($locked) {
                 flash('error', 'This account is locked for 15 minutes after too many wrong attempts.');
             } elseif ($a && password_verify($pass, $a['password_hash'])) {
-                if (!(int) $a['totp_confirmed']) {
-                    session_regenerate_id(true);
-                    $_SESSION['pending_2fa'] = (int) $a['id'];
-                    redirect('/2fa-setup');
-                    return;
+                if (password_needs_rehash($a['password_hash'], PASSWORD_DEFAULT)) {
+                    q('UPDATE admin_users SET password_hash = ? WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $a['id']]);
                 }
-                $step = totp_match($a['totp_secret'], $code);
-                if ($step !== null && $step > (int) $a['totp_last_step']) {
-                    if (password_needs_rehash($a['password_hash'], PASSWORD_DEFAULT)) {
-                        q('UPDATE admin_users SET password_hash = ? WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $a['id']]);
-                    }
-                    q('UPDATE admin_users SET totp_last_step = ?, failed_count = 0, locked_until = NULL, last_login_at = ? WHERE id = ?', [$step, dt(time()), $a['id']]);
-                    session_regenerate_id(true);
-                    $_SESSION['admin_id'] = (int) $a['id'];
-                    $_SESSION['login_at'] = $_SESSION['seen_at'] = time();
-                    audit('admin:' . $a['email'], 'admin_login', null, null, ['ip' => $ip]);
-                    redirect('/');
-                    return;
-                }
-                admin_count_failure($a, $ip);
-                flash('error', $fail);
+                q('UPDATE admin_users SET failed_count = 0, locked_until = NULL, last_login_at = ? WHERE id = ?', [dt(time()), $a['id']]);
+                session_regenerate_id(true);
+                $_SESSION['admin_id'] = (int) $a['id'];
+                $_SESSION['login_at'] = $_SESSION['seen_at'] = time();
+                $_SESSION['unlock_until'] = 0;
+                audit('admin:' . $a['email'], 'admin_login', null, null, ['ip' => $ip]);
+                redirect('/');
+                return;
             } else {
                 if ($a) admin_count_failure($a, $ip);
                 flash('error', $fail);
@@ -153,8 +229,8 @@ function admin_login(string $method): void
         . '<form method="post" action="' . e(url('/login')) . '">' . csrf_field()
         . '<label>Email<input name="email" type="email" required autocomplete="username" autofocus></label>'
         . '<label>Password<input name="password" type="password" required autocomplete="current-password"></label>'
-        . '<label>6-digit code from your authenticator app<input name="code" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code"></label>'
-        . '<button class="primary">Log in</button></form></div>';
+        . '<button class="primary">Log in</button></form>'
+        . '<p class="small muted">Risky actions (Settings, Admins, deleting logs) ask for the 6-digit code from the main admin\'s authenticator app.</p></div>';
     page('Log in', $body);
 }
 
@@ -220,9 +296,9 @@ function admin_dashboard(array $me): void
         . $tile('Active computers', $dev['active'] ?? 0)
         . $tile('Checked in last 24 h', $dev['seen24'] ?? 0)
         . $tile('Copy warnings', $dev['flagged'] ?? 0, '/activity')
-        . '</div><p><a class="button primary" href="' . e(url('/licences/new')) . '">+ New licence</a></p>'
+        . '</div>' . (can_manage($me) ? '<p><a class="button primary" href="' . e(url('/licences/new')) . '">+ New licence</a></p>' : '')
         . '<h2>Recent activity</h2>' . activity_table(q_all(activity_sql('') . ' ORDER BY a.id DESC LIMIT 15'));
-    page('Dashboard', $body, ['active' => '/', 'email' => $me['email']]);
+    page('Dashboard', $body, nav_for($me, '/'));
 }
 
 function activity_sql(string $where): string
@@ -307,13 +383,17 @@ function admin_licences(array $me): void
     $body = '<h1>Licences</h1><form method="get" action="' . e(url('/licences')) . '" class="filters">'
         . '<input name="q" value="' . e($qs) . '" placeholder="Email, name, licence key or lic_… id">'
         . '<select name="status">' . $opts . '</select><button>Search</button>'
-        . '<a class="button primary" href="' . e(url('/licences/new')) . '">+ New licence</a></form>'
+        . (can_manage($me) ? '<a class="button primary" href="' . e(url('/licences/new')) . '">+ New licence</a>' : '') . '</form>'
         . ($rows ? $t : '<p class="muted">No licences found.</p>');
-    page('Licences', $body, ['active' => '/licences', 'email' => $me['email']]);
+    page('Licences', $body, nav_for($me, '/licences'));
 }
 
 function admin_new_licence(array $me, string $method): void
 {
+    if (!can_manage($me)) {
+        deny($me);
+        return;
+    }
     if ($method === 'POST') {
         $email = strtolower(post_str('email', 255));
         $name = post_str('name', 255);
@@ -348,9 +428,9 @@ function admin_new_licence(array $me, string $method): void
             $pdo->beginTransaction();
             q('INSERT INTO customers (email, name, created_at) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE name = COALESCE(VALUES(name), name)', [$email, $name ?: null, $now]);
             $custId = (int) q_val('SELECT id FROM customers WHERE email = ?', [$email]);
-            q('INSERT INTO licences (public_id, customer_id, key_hash, key_hint, plan_name, devices_allowed, paid_until, offline_grace_hours, check_every_minutes, features, note, created_at, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                [$pid, $custId, licence_key_hash($core), licence_key_hint($core), $plan, $devices, $paid, $grace, $check, features_from_post(), post_str('note', 1000) ?: null, $now, $now]);
+            q('INSERT INTO licences (public_id, customer_id, key_hash, key_hint, key_enc, plan_name, devices_allowed, paid_until, offline_grace_hours, check_every_minutes, features, note, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [$pid, $custId, licence_key_hash($core), licence_key_hint($core), licence_key_seal($key), $plan, $devices, $paid, $grace, $check, features_from_post(), post_str('note', 1000) ?: null, $now, $now]);
             $licId = (int) $pdo->lastInsertId();
             audit('admin:' . $me['email'], 'licence_created', $licId, null, ['plan' => $plan, 'devices_allowed' => $devices, 'paid_until' => $paid]);
             $pdo->commit();
@@ -374,7 +454,46 @@ function admin_new_licence(array $me, string $method): void
         . '<label>Checks in every (minutes)<input name="check" type="number" min="5" max="1440" value="60"></label></div>'
         . '<label>Private note (only you see it)<textarea name="note" maxlength="1000"></textarea></label>'
         . '<button class="primary">Create licence</button></form>';
-    page('New licence', $body, ['active' => '/licences/new', 'email' => $me['email']]);
+    page('New licence', $body, nav_for($me, '/licences/new'));
+}
+
+/** The paid-until change asked for by an "extend" or "until" form: [ok, new value (null = no end date), text or problem]. */
+function paid_until_request(array $l): array
+{
+    if (post_str('do', 30) === 'extend') {
+        $days = post_int('days');
+        if ($days === null || $days < 1 || $days > 36500) return [false, null, 'Days: 1–36500.'];
+        $base = max(time(), ts($l['paid_until']) ?? time());
+        return [true, dt($base + $days * 86400), 'Add ' . $days . ' days'];
+    }
+    $u = post_str('until', 10);
+    if ($u === 'none') return [true, null, 'Remove the end date'];
+    $paid = date_end_of_day($u);
+    return $paid === null ? [false, null, 'Choose a date.'] : [true, $paid, 'Set the paid-until date'];
+}
+
+/** Shown before any paid-until change is saved: before → after, Confirm or Cancel. */
+function admin_confirm_paid_until(array $me, array $l): void
+{
+    [$ok, $new, $text] = paid_until_request($l);
+    if (!$ok) {
+        flash('error', $text);
+        redirect('/licence?id=' . $l['public_id']);
+        return;
+    }
+    $cust = q_one('SELECT * FROM customers WHERE id = ?', [$l['customer_id']]);
+    $do = post_str('do', 30);
+    $hidden = '<input type="hidden" name="id" value="' . e($l['public_id']) . '"><input type="hidden" name="do" value="' . e($do) . '"><input type="hidden" name="confirm" value="1">'
+        . ($do === 'extend' ? '<input type="hidden" name="days" value="' . (int) post_int('days') . '">' : '<input type="hidden" name="until" value="' . e(post_str('until', 10)) . '">');
+    $after = $new === null ? 'No end date' : fmt_dt($new) . ' (' . rel_days($new) . ')';
+    $body = '<h1>Confirm the change</h1><div class="card narrow"><p><b>' . e($cust['email'] ?? '') . '</b> · plan ' . e($l['plan_name']) . '</p>'
+        . '<p>' . e($text) . '.</p>'
+        . '<table class="list"><tr><th>Paid until now</th><td>' . e($l['paid_until'] === null ? 'No end date' : fmt_dt($l['paid_until'])) . '</td></tr>'
+        . '<tr><th>After the change</th><td><b>' . e($after) . '</b></td></tr></table>'
+        . '<form method="post" action="' . e(url('/licence')) . '" class="row">' . csrf_field() . $hidden
+        . '<button class="primary">Confirm change</button> <a class="button" href="' . e(url('/licence?id=' . $l['public_id'])) . '">Cancel</a></form>'
+        . '<p class="small muted">Nothing changes until you press Confirm change.</p></div>';
+    page('Confirm change', $body, nav_for($me, '/licences'));
 }
 
 function admin_licence(array $me, string $method): void
@@ -383,27 +502,43 @@ function admin_licence(array $me, string $method): void
     $l = licence_by_pid($pid);
     if (!$l) {
         http_response_code(404);
-        page('Not found', '<h1>Licence not found</h1>', ['active' => '/licences', 'email' => $me['email']]);
+        page('Not found', '<h1>Licence not found</h1>', nav_for($me, '/licences'));
         return;
     }
     if ($method === 'POST') {
+        if (!can_manage($me)) {
+            deny($me);
+            return;
+        }
+        if (in_array(post_str('do', 30), ['extend', 'until'], true) && post_str('confirm', 1) !== '1' && csrf_ok()) {
+            admin_confirm_paid_until($me, $l);
+            return;
+        }
         admin_licence_action($me, $l);
         redirect('/licence?id=' . $pid);
         return;
     }
+    $manage = can_manage($me);
     $cust = q_one('SELECT * FROM customers WHERE id = ?', [$l['customer_id']]);
     $reasons = load_reasons();
     $devices = q_all('SELECT * FROM devices WHERE licence_id = ? ORDER BY (status = \'active\') DESC, first_seen, id', [$l['id']]);
     $active = count(array_filter($devices, fn ($d) => $d['status'] === 'active'));
-    $newKey = '';
+    $steps = fn (string $key) => '<p class="small muted">Customer steps: install YUMI AI, then run <code>yumi activate ' . e($key) . '</code> or paste the key on the dashboard activation page.</p>';
+    $keyBox = '';
     if (!empty($_SESSION['new_key']) && $_SESSION['new_key'][0] === $pid) {
-        $newKey = '<div class="card keybox"><h2>Licence key — shown only now</h2><p>Copy it and send it to the customer. It is stored only as a fingerprint and cannot be shown again.</p>'
-            . '<p><code class="copy big">' . e($_SESSION['new_key'][1]) . '</code></p>'
-            . '<p class="small muted">Customer steps: install YUMI AI, then run <code>yumi activate ' . e($_SESSION['new_key'][1]) . '</code> or paste the key on the dashboard activation page.</p></div>';
+        $keyBox = '<div class="card keybox"><h2>New licence key</h2><p>Copy it and send it to the customer. '
+            . ($l['key_enc'] !== null ? 'You can show it again later on this page (Show key).' : 'It could not be stored for showing again, so copy it now.') . '</p>'
+            . '<p><code class="copy big">' . e($_SESSION['new_key'][1]) . '</code></p>' . $steps($_SESSION['new_key'][1]) . '</div>';
         unset($_SESSION['new_key']);
+    } elseif (!empty($_SESSION['show_key']) && $_SESSION['show_key'][0] === $pid) {
+        $keyBox = '<div class="card keybox"><h2>Licence key</h2><p><code class="copy big">' . e($_SESSION['show_key'][1]) . '</code></p>' . $steps($_SESSION['show_key'][1]) . '</div>';
+        unset($_SESSION['show_key']);
     }
-    $form = fn (string $do, string $inner, string $cls = '') => '<form method="post" action="' . e(url('/licence')) . '" class="' . $cls . '">' . csrf_field()
-        . '<input type="hidden" name="id" value="' . e($pid) . '"><input type="hidden" name="do" value="' . e($do) . '">' . $inner . '</form>';
+    // Viewers see the same page without any buttons or inputs.
+    $form = $manage
+        ? fn (string $do, string $inner, string $cls = '') => '<form method="post" action="' . e(url('/licence')) . '" class="' . $cls . '">' . csrf_field()
+            . '<input type="hidden" name="id" value="' . e($pid) . '"><input type="hidden" name="do" value="' . e($do) . '">' . $inner . '</form>'
+        : fn (string $do, string $inner, string $cls = '') => '';
 
     $statusCard = '<div class="card"><h2>On / off</h2><p>Now: ' . status_badge($l)
         . ($l['reason_code'] ? ' — ' . e($reasons[$l['reason_code']]['title'] ?? $l['reason_code']) : '') . '</p>'
@@ -414,22 +549,31 @@ function admin_licence(array $me, string $method): void
             . '<button class="primary">Apply</button><p class="small muted">YUMI stops or starts at its next check-in (active: every ' . (int) $l['check_every_minutes'] . ' min, stopped: every few minutes).</p>')
         . '</div>';
 
-    $paidCard = '<div class="card"><h2>Paid until</h2><p><b>' . e(fmt_dt($l['paid_until'])) . '</b> <span class="muted">' . e(rel_days($l['paid_until'])) . '</span></p>'
-        . '<div class="row">' . $form('extend', '<input type="hidden" name="days" value="30"><button>+ 30 days</button>', 'inline')
-        . $form('extend', '<input type="hidden" name="days" value="365"><button>+ 1 year</button>', 'inline')
-        . $form('extend', '<input name="days" type="number" min="1" max="36500" class="short" required placeholder="days"><button>+ days</button>', 'inline') . '</div>'
-        . '<div class="row">' . $form('until', '<input name="until" type="date" required><button>Set date</button>', 'inline')
-        . $form('until', '<input type="hidden" name="until" value="none"><button>No end date</button>', 'inline') . '</div>'
-        . '<p class="small muted">YUMI stops by itself at this time, even without internet.</p></div>';
+    $paidCard = '<div class="card"><h2>Paid until</h2><p><b>' . e($l['paid_until'] === null ? 'No end date' : fmt_dt($l['paid_until'])) . '</b> <span class="muted">' . e(rel_days($l['paid_until'])) . '</span></p>'
+        . ($manage
+            ? '<div class="row">' . $form('extend', '<input type="hidden" name="days" value="30"><button>+ 30 days</button>', 'inline')
+              . $form('extend', '<input type="hidden" name="days" value="365"><button>+ 1 year</button>', 'inline')
+              . $form('extend', '<input name="days" type="number" min="1" max="36500" class="short" required placeholder="days"><button>+ days</button>', 'inline') . '</div>'
+              . '<div class="row">' . $form('until', '<input name="until" type="date" required><button>Set date</button>', 'inline')
+              . $form('until', '<input type="hidden" name="until" value="none"><button>No end date</button>', 'inline') . '</div>'
+              . '<p class="small muted">You confirm every change on the next screen. YUMI stops by itself at this time, even without internet.</p>'
+            : '')
+        . '</div>';
 
-    $limitsCard = '<div class="card"><h2>Limits</h2>' . $form('limits',
-        '<div class="grid2"><label>Plan name<input name="plan" maxlength="60" value="' . e($l['plan_name']) . '"></label>'
-        . '<label>Computers allowed (' . $active . ' in use)<input name="devices" type="number" min="0" max="1000" value="' . (int) $l['devices_allowed'] . '"></label>'
-        . '<label>Works offline for (hours) — used when there is no end date<input name="grace" type="number" min="1" max="8760" value="' . (int) $l['offline_grace_hours'] . '"></label>'
-        . '<label>Checks in every (minutes)<input name="check" type="number" min="5" max="1440" value="' . (int) $l['check_every_minutes'] . '"></label></div>'
-        . '<button>Save limits</button>') . '</div>';
+    $limitsCard = '<div class="card"><h2>Limits</h2>' . ($manage
+        ? $form('limits',
+            '<div class="grid2"><label>Plan name<input name="plan" maxlength="60" value="' . e($l['plan_name']) . '"></label>'
+            . '<label>Computers allowed (' . $active . ' in use)<input name="devices" type="number" min="0" max="1000" value="' . (int) $l['devices_allowed'] . '"></label>'
+            . '<label>Works offline for (hours) — used when there is no end date<input name="grace" type="number" min="1" max="8760" value="' . (int) $l['offline_grace_hours'] . '"></label>'
+            . '<label>Checks in every (minutes)<input name="check" type="number" min="5" max="1440" value="' . (int) $l['check_every_minutes'] . '"></label></div>'
+            . '<button>Save limits</button>')
+        : '<p>Plan ' . e($l['plan_name']) . ' · computers allowed ' . (int) $l['devices_allowed'] . ' (' . $active . ' in use) · offline ' . (int) $l['offline_grace_hours'] . ' h · checks in every ' . (int) $l['check_every_minutes'] . ' min</p>')
+        . '</div>';
 
-    $featCard = '<div class="card"><h2>Plan switches</h2>' . $form('features', features_inputs($l['features']) . '<button>Save switches</button>') . '</div>';
+    $on = array_keys(array_filter(resolve_features($l['features'])));
+    $featCard = '<div class="card"><h2>Plan switches</h2>' . ($manage
+        ? $form('features', features_inputs($l['features']) . '<button>Save switches</button>')
+        : '<p>' . e($on ? implode(', ', $on) : 'all off') . '</p>') . '</div>';
 
     $dt = '<table class="list"><tr><th>Computer</th><th>Status</th><th>YUMI</th><th>First / last check-in</th><th>IP</th><th></th></tr>';
     foreach ($devices as $d) {
@@ -445,22 +589,31 @@ function admin_licence(array $me, string $method): void
     $dt .= '</table>';
     $devCard = '<div class="card"><h2>Computers</h2>' . ($devices ? $dt : '<p class="muted">Not activated yet.</p>') . '</div>';
 
-    $noteCard = '<div class="card"><h2>Private note</h2>' . $form('note', '<textarea name="note" maxlength="1000">' . e($l['note'] ?? '') . '</textarea><button>Save note</button>')
+    $noteCard = '<div class="card"><h2>Private note</h2>'
+        . ($manage
+            ? $form('note', '<textarea name="note" maxlength="1000">' . e($l['note'] ?? '') . '</textarea><button>Save note</button>')
+            : '<p>' . e($l['note'] ?? '—') . '</p>')
         . '<h2>Licence key</h2><p>Key: <code>' . e($l['key_hint']) . '</code></p>'
-        . $form('reset_key', '<label class="check"><input type="checkbox" name="confirm" value="1" required> I understand the old key stops working for new activations (computers already active keep working).</label><button class="danger">Make a new key</button>')
+        . ($manage
+            ? ($l['key_enc'] !== null
+                ? $form('show_key', '<button>Show key</button>', 'inline')
+                : '<p class="small muted">This key was made before keys could be shown again, so only its fingerprint is stored. “Make a new key” gives a key you can show later (computers already active keep working).</p>')
+              . $form('reset_key', '<label class="check"><input type="checkbox" name="confirm" value="1" required> I understand the old key stops working for new activations (computers already active keep working).</label><button class="danger">Make a new key</button>')
+            : '')
         . '</div>';
 
     $hist = activity_table(q_all(activity_sql('WHERE a.licence_id = ?') . ' ORDER BY a.id DESC LIMIT 50', [$l['id']]));
     $body = '<p><a href="' . e(url('/licences')) . '">← Licences</a></p>'
         . '<h1>' . e($cust['email']) . ' ' . status_badge($l) . '</h1>'
         . '<p class="muted">' . e($cust['name'] ?? '') . ' · ' . e($l['public_id']) . ' · plan ' . e($l['plan_name']) . ' · created ' . e(fmt_dt($l['created_at'])) . '</p>'
-        . $newKey . '<div class="cols">' . $statusCard . $paidCard . $limitsCard . $featCard . '</div>' . $devCard . $noteCard
+        . $keyBox . '<div class="cols">' . $statusCard . $paidCard . $limitsCard . $featCard . '</div>' . $devCard . $noteCard
         . '<h2>History</h2>' . $hist;
-    page($cust['email'], $body, ['active' => '/licences', 'email' => $me['email']]);
+    page($cust['email'], $body, nav_for($me, '/licences'));
 }
 
 function admin_licence_action(array $me, array $l): void
 {
+    if (!can_manage($me)) return;
     if (!csrf_ok()) {
         flash('error', 'The form expired. Please try again.');
         return;
@@ -489,24 +642,14 @@ function admin_licence_action(array $me, array $l): void
             }
             break;
         case 'extend':
-            $days = post_int('days');
-            if ($days === null || $days < 1 || $days > 36500) {
-                flash('error', 'Days: 1–36500.');
-                return;
-            }
-            $base = max(time(), ts($l['paid_until']) ?? time());
-            q('UPDATE licences SET paid_until = ?, updated_at = ? WHERE id = ?', [dt($base + $days * 86400), $now, $id]);
-            flash('ok', "Added $days days.");
-            break;
         case 'until':
-            $u = post_str('until', 10);
-            $paid = $u === 'none' ? null : date_end_of_day($u);
-            if ($u !== 'none' && $paid === null) {
-                flash('error', 'Choose a date.');
+            [$ok, $paid, $text] = paid_until_request($l);
+            if (!$ok) {
+                flash('error', $text);
                 return;
             }
             q('UPDATE licences SET paid_until = ?, updated_at = ? WHERE id = ?', [$paid, $now, $id]);
-            flash('ok', $paid === null ? 'No end date.' : 'Paid-until date set.');
+            flash('ok', $paid === null ? 'Done: no end date.' : 'Done: paid until ' . fmt_dt($paid) . '.');
             break;
         case 'limits':
             $dev = post_int('devices');
@@ -532,9 +675,18 @@ function admin_licence_action(array $me, array $l): void
             if (empty($_POST['confirm'])) return;
             $key = generate_licence_key();
             $core = normalize_licence_key($key);
-            q('UPDATE licences SET key_hash = ?, key_hint = ?, updated_at = ? WHERE id = ?', [licence_key_hash($core), licence_key_hint($core), $now, $id]);
+            q('UPDATE licences SET key_hash = ?, key_hint = ?, key_enc = ?, updated_at = ? WHERE id = ?', [licence_key_hash($core), licence_key_hint($core), licence_key_seal($key), $now, $id]);
             audit($actor, 'licence_key_replaced', $id);
             $_SESSION['new_key'] = [$l['public_id'], $key];
+            return;
+        case 'show_key':
+            $key = licence_key_open($l['key_enc'] ?? null);
+            if ($key === null) {
+                flash('info', 'This key cannot be shown: it was made before keys could be shown again (or the key file in the private folder is missing). Use “Make a new key”.');
+                return;
+            }
+            audit($actor, 'licence_key_viewed', $id);
+            $_SESSION['show_key'] = [$l['public_id'], $key];
             return;
         case 'device_remove':
         case 'device_restore':
@@ -559,21 +711,62 @@ function admin_licence_action(array $me, array $l): void
     if ($before !== $after) audit($actor, 'licence_changed', $id, null, ['before' => array_diff_assoc($before, $after), 'after' => array_diff_assoc($after, $before)]);
 }
 
-function admin_activity(array $me): void
+function admin_activity(array $me, string $method): void
 {
+    if ($method === 'POST') {
+        if (!is_owner($me)) {
+            deny($me);
+            return;
+        }
+        if (!csrf_ok()) {
+            flash('error', 'The form expired. Please try again.');
+            redirect('/activity');
+            return;
+        }
+        if (!require_unlocked('/activity')) return;
+        $choices = ['30' => 30, '90' => 90, '365' => 365, 'all' => 0];
+        $older = post_str('older', 10);
+        if (!isset($choices[$older]) || empty($_POST['confirm'])) {
+            flash('error', 'Choose what to delete and tick the box to confirm.');
+            redirect('/activity');
+            return;
+        }
+        $n = $older === 'all'
+            ? q('DELETE FROM audit_log')->rowCount()
+            : q('DELETE FROM audit_log WHERE at < ?', [dt(time() - $choices[$older] * 86400)])->rowCount();
+        // One entry stays as the record of the deletion.
+        audit('admin:' . $me['email'], 'logs_deleted', null, null, ['older_than' => $older === 'all' ? 'everything' : $older . ' days', 'rows' => $n]);
+        flash('ok', $n . ' activity entries deleted.');
+        redirect('/activity');
+        return;
+    }
     $rows = q_all(activity_sql('') . ' ORDER BY a.id DESC LIMIT 300');
-    page('Activity', '<h1>Activity</h1><p class="muted">Every admin change, activation, check problem and login. Newest first.</p>' . activity_table($rows),
-        ['active' => '/activity', 'email' => $me['email']]);
+    $delete = '';
+    if (is_owner($me)) {
+        $delete = unlock_card($me, '/activity')
+            . '<form method="post" action="' . e(url('/activity')) . '" class="card narrow">' . csrf_field()
+            . '<h2>Delete activity</h2><p class="small">Removes old entries from this list and from each licence’s history. Licences, customers and computers are not touched.</p>'
+            . '<label>Delete<select name="older"><option value="30">older than 30 days</option><option value="90">older than 90 days</option><option value="365">older than 1 year</option><option value="all">everything</option></select></label>'
+            . '<label class="check"><input type="checkbox" name="confirm" value="1" required> Yes, delete these entries (this cannot be undone)</label>'
+            . '<button class="danger">Delete</button></form>';
+    }
+    page('Activity', '<h1>Activity</h1><p class="muted">Every admin change, activation, check problem and login. Newest first.</p>' . $delete . activity_table($rows),
+        nav_for($me, '/activity'));
 }
 
 function admin_settings(array $me, string $method, string $path): void
 {
+    if (!is_owner($me)) {
+        deny($me);
+        return;
+    }
     if ($method === 'POST') {
         if (!csrf_ok()) {
             flash('error', 'The form expired. Please try again.');
             redirect('/settings');
             return;
         }
+        if (!require_unlocked('/settings')) return;
         $actor = 'admin:' . $me['email'];
         if ($path === '/settings/backup-key') {
             admin_backup_key($actor);
@@ -644,7 +837,7 @@ function admin_settings(array $me, string $method, string $path): void
         $reasonsRows .= '<tr><td><code>' . e($code) . '</code></td><td><input name="title_' . e($code) . '" maxlength="80" value="' . e($r['title']) . '"></td>'
             . '<td><input name="msg_' . e($code) . '" maxlength="300" value="' . e($r['message']) . '"></td></tr>';
     }
-    $body = '<h1>Settings</h1>'
+    $body = '<h1>Settings</h1>' . unlock_card($me, '/settings')
         . '<form method="post" action="' . e(url('/settings')) . '" class="card">' . csrf_field() . '<h2>General</h2>'
         . $field('support_contact', 'Support contact shown to locked customers', 'text', 'maxlength="200" required')
         . '<div class="grid2">' . $field('locked_check_minutes', 'When stopped, YUMI checks every (minutes)', 'number', 'min="1" max="60"')
@@ -668,7 +861,7 @@ function admin_settings(array $me, string $method, string $path): void
               . '<p>Create the <b>backup key</b> once. The secret part downloads to your computer and is <b>not</b> kept on this server — store it offline (USB). '
               . 'It lets you move to a new server without updating every YUMI.</p><button>Create backup key (download)</button></form>')
         . '</div>';
-    page('Settings', $body, ['active' => '/settings', 'email' => $me['email']]);
+    page('Settings', $body, nav_for($me, '/settings'));
 }
 
 /** Asks npm for the file fingerprint of yumi-ai@<version>. Returns [integrity, null] or [null, problem text]. */
@@ -784,6 +977,111 @@ function admin_backup_key(string $actor): void
     echo $txt;
 }
 
+function admin_admins(array $me, string $method): void
+{
+    if (!is_owner($me)) {
+        deny($me);
+        return;
+    }
+    if ($method === 'POST') {
+        if (!csrf_ok()) {
+            flash('error', 'The form expired. Please try again.');
+            redirect('/admins');
+            return;
+        }
+        if (!require_unlocked('/admins')) return;
+        $actor = 'admin:' . $me['email'];
+        $do = post_str('do', 20);
+        $p1 = (string) ($_POST['pass1'] ?? '');
+        $p2 = (string) ($_POST['pass2'] ?? '');
+        $passOk = strlen($p1) >= 12 && $p1 === $p2;
+        if ($do === 'add') {
+            $email = strtolower(post_str('email', 255));
+            $role = post_str('role', 20);
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) flash('error', 'Email is not valid.');
+            elseif (!isset(ADMIN_ROLES[$role])) flash('error', 'Choose a role.');
+            elseif (!$passOk) flash('error', 'Password: at least 12 characters, typed the same twice.');
+            elseif (q_one('SELECT id FROM admin_users WHERE email = ?', [$email])) flash('error', 'There is already an admin with this email.');
+            else {
+                q('INSERT INTO admin_users (email, role, password_hash, totp_secret, created_at) VALUES (?, ?, ?, ?, ?)',
+                    [$email, $role, password_hash($p1, PASSWORD_DEFAULT), base32_encode(random_bytes(20)), dt(time())]);
+                audit($actor, 'admin_added', null, null, ['email' => $email, 'role' => $role]);
+                flash('ok', 'Admin added. Give them this panel’s address, their email and the password; they can change the password under Account.');
+            }
+            redirect('/admins');
+            return;
+        }
+        $u = q_one('SELECT * FROM admin_users WHERE id = ?', [post_int('admin') ?? 0]);
+        if (!$u) {
+            redirect('/admins');
+            return;
+        }
+        $self = (int) $u['id'] === (int) $me['id'];
+        $lastOwner = admin_role($u) === 'owner' && (int) q_val("SELECT COUNT(*) FROM admin_users WHERE role = 'owner'") <= 1;
+        switch ($do) {
+            case 'role':
+                $role = post_str('role', 20);
+                if (!isset(ADMIN_ROLES[$role])) flash('error', 'Choose a role.');
+                elseif ($self) flash('error', 'You cannot change your own role.');
+                elseif ($lastOwner && $role !== 'owner') flash('error', 'Keep at least one main admin.');
+                else {
+                    q('UPDATE admin_users SET role = ? WHERE id = ?', [$role, $u['id']]);
+                    audit($actor, 'admin_role_changed', null, null, ['email' => $u['email'], 'role' => $role]);
+                    flash('ok', 'Role changed.');
+                }
+                break;
+            case 'password':
+                if (!$passOk) flash('error', 'Password: at least 12 characters, typed the same twice.');
+                else {
+                    q('UPDATE admin_users SET password_hash = ?, failed_count = 0, locked_until = NULL WHERE id = ?', [password_hash($p1, PASSWORD_DEFAULT), $u['id']]);
+                    audit($actor, 'admin_password_set', null, null, ['email' => $u['email']]);
+                    flash('ok', 'New password set for ' . $u['email'] . '.');
+                }
+                break;
+            case 'reset_2fa':
+                q('UPDATE admin_users SET totp_secret = ?, totp_confirmed = 0, totp_last_step = 0 WHERE id = ?', [base32_encode(random_bytes(20)), $u['id']]);
+                audit($actor, 'admin_2fa_reset', null, null, ['email' => $u['email']]);
+                flash('ok', 'Authenticator removed for ' . $u['email'] . '. They can set up a new one under Account.');
+                break;
+            case 'remove':
+                if ($self) flash('error', 'You cannot remove yourself.');
+                elseif ($lastOwner) flash('error', 'Keep at least one main admin.');
+                else {
+                    q('DELETE FROM admin_users WHERE id = ?', [$u['id']]);
+                    audit($actor, 'admin_removed', null, null, ['email' => $u['email'], 'role' => admin_role($u)]);
+                    flash('ok', 'Admin removed. They are logged out at once.');
+                }
+                break;
+        }
+        redirect('/admins');
+        return;
+    }
+    $opts = fn (string $sel) => implode('', array_map(fn ($r) => '<option value="' . e($r) . '"' . ($r === $sel ? ' selected' : '') . '>' . e(ADMIN_ROLES[$r]) . '</option>', array_keys(ADMIN_ROLES)));
+    $f = fn (array $u, string $do, string $inner, string $cls = 'inline') => '<form method="post" action="' . e(url('/admins')) . '" class="' . $cls . '">' . csrf_field()
+        . '<input type="hidden" name="admin" value="' . (int) $u['id'] . '"><input type="hidden" name="do" value="' . e($do) . '">' . $inner . '</form>';
+    $t = '<table class="list"><tr><th>Admin</th><th>Role</th><th>Authenticator</th><th>Last login</th><th></th></tr>';
+    foreach (q_all('SELECT * FROM admin_users ORDER BY (role = \'owner\') DESC, email') as $u) {
+        $self = (int) $u['id'] === (int) $me['id'];
+        $t .= '<tr><td>' . e($u['email']) . ($self ? ' <span class="muted">(you)</span>' : '') . '</td>'
+            . '<td>' . ($self ? e(ADMIN_ROLES[admin_role($u)]) : $f($u, 'role', '<select name="role">' . $opts(admin_role($u)) . '</select><button>Save</button>')) . '</td>'
+            . '<td>' . ((int) $u['totp_confirmed'] ? 'set up' . ($self ? '' : ' ' . $f($u, 'reset_2fa', '<button class="danger">Remove</button>')) : '<span class="muted">not set up</span>') . '</td>'
+            . '<td class="small nowrap">' . e(fmt_dt($u['last_login_at'])) . '</td>'
+            . '<td>' . ($self ? '' : '<details><summary>Set a new password</summary>' . $f($u, 'password', '<input name="pass1" type="password" minlength="12" required placeholder="new password (12+)" autocomplete="new-password">'
+                . '<input name="pass2" type="password" minlength="12" required placeholder="again" autocomplete="new-password"><button>Set password</button>', 'stack') . '</details>'
+                . $f($u, 'remove', '<button class="danger">Remove admin</button>')) . '</td></tr>';
+    }
+    $t .= '</table>';
+    $body = '<h1>Admins</h1><p class="muted">Main admin: everything. Manager: create and change licences, show licence keys. Viewer: looks only (no keys, no changes).</p>'
+        . unlock_card($me, '/admins') . '<div class="card">' . $t . '</div>'
+        . '<form method="post" action="' . e(url('/admins')) . '" class="card narrow">' . csrf_field() . '<input type="hidden" name="do" value="add">'
+        . '<h2>Add an admin</h2><label>Email<input name="email" type="email" required maxlength="255" autocomplete="off"></label>'
+        . '<label>Role<select name="role">' . $opts('manager') . '</select></label>'
+        . '<label>Password (12+ characters; give it to them, they can change it)<input name="pass1" type="password" minlength="12" required autocomplete="new-password"></label>'
+        . '<label>Password again<input name="pass2" type="password" minlength="12" required autocomplete="new-password"></label>'
+        . '<button class="primary">Add admin</button></form>';
+    page('Admins', $body, nav_for($me, '/admins'));
+}
+
 function admin_account(array $me, string $method, string $path): void
 {
     if ($method === 'POST') {
@@ -818,9 +1116,12 @@ function admin_account(array $me, string $method, string $path): void
         . '<label>New password (12+ characters)<input name="new1" type="password" minlength="12" required autocomplete="new-password"></label>'
         . '<label>New password again<input name="new2" type="password" minlength="12" required autocomplete="new-password"></label><button class="primary">Change password</button></form>'
         . '<form method="post" action="' . e(url('/account/reset-2fa')) . '" class="card narrow">' . csrf_field()
-        . '<h2>New phone?</h2><p>Set up 2-step verification again (you will scan a new code).</p>'
-        . '<label>Current password<input name="current" type="password" required autocomplete="current-password"></label><button class="danger">Reset 2-step verification</button></form>';
-    page('Account', $body, ['active' => '/account', 'email' => $me['email']]);
+        . ((int) $me['totp_confirmed']
+            ? '<h2>Authenticator app</h2><p>Set up. New phone? Set it up again (you will scan a new code).</p>'
+            : '<h2>Authenticator app</h2><p>' . (is_owner($me) ? 'Not set up yet. You need it for risky actions (Settings, Admins, deleting logs).' : 'Not set up (optional for your role).') . '</p>')
+        . '<label>Current password<input name="current" type="password" required autocomplete="current-password"></label>'
+        . '<button' . ((int) $me['totp_confirmed'] ? ' class="danger">Set up again' : ' class="primary">Set up authenticator') . '</button></form>';
+    page('Account', $body, nav_for($me, '/account'));
 }
 
 // ---------------------------------------------------------------- router
@@ -828,6 +1129,15 @@ function admin_account(array $me, string $method, string $path): void
 function yumi_admin(string $path, string $method): void
 {
     web_session();
+    try {
+        yumi_upgrade_schema();
+    } catch (Throwable $e) {
+        error_log('YUMI database upgrade failed: ' . $e->getMessage());
+        http_response_code(500);
+        page('Database upgrade needed', '<div class="card narrow"><h1>Database upgrade needed</h1><p>The admin panel could not add its new database columns. '
+            . 'Nothing was changed. Send this message to Claude: <code>' . e($e->getMessage()) . '</code></p></div>');
+        return;
+    }
     if ($path === '/login') {
         admin_login($method);
         return;
@@ -849,7 +1159,7 @@ function yumi_admin(string $path, string $method): void
         redirect('/login');
         return;
     }
-    if ($method === 'POST' && !csrf_ok() && !in_array($path, ['/licence', '/settings', '/settings/reasons', '/settings/updates', '/settings/backup-key', '/account', '/account/reset-2fa', '/licences/new'], true)) {
+    if ($method === 'POST' && !csrf_ok() && !in_array($path, ['/licence', '/settings', '/settings/reasons', '/settings/updates', '/settings/backup-key', '/account', '/account/reset-2fa', '/licences/new', '/unlock', '/admins', '/activity'], true)) {
         http_response_code(403);
         return;
     }
@@ -867,7 +1177,13 @@ function yumi_admin(string $path, string $method): void
             admin_licence($me, $method);
             return;
         case '/activity':
-            admin_activity($me);
+            admin_activity($me, $method);
+            return;
+        case '/admins':
+            admin_admins($me, $method);
+            return;
+        case '/unlock':
+            admin_unlock($me, $method);
             return;
         case '/settings':
         case '/settings/reasons':
@@ -881,5 +1197,5 @@ function yumi_admin(string $path, string $method): void
             return;
     }
     http_response_code(404);
-    page('Not found', '<h1>Page not found</h1>', ['active' => '', 'email' => $me['email']]);
+    page('Not found', '<h1>Page not found</h1>', nav_for($me, ''));
 }

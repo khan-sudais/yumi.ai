@@ -82,14 +82,20 @@ function page(string $title, string $body, ?array $nav = null): void
     web_headers();
     $navHtml = '';
     if ($nav !== null) {
-        $items = ['/' => 'Dashboard', '/licences' => 'Licences', '/licences/new' => 'New licence', '/activity' => 'Activity', '/settings' => 'Settings', '/account' => 'Account'];
+        // Main admin (owner): everything. Manager: licences. Viewer: looks only.
+        $role = $nav['role'] ?? 'owner';
+        $items = ['/' => 'Dashboard', '/licences' => 'Licences'];
+        if ($role !== 'viewer') $items['/licences/new'] = 'New licence';
+        $items['/activity'] = 'Activity';
+        if ($role === 'owner') $items += ['/settings' => 'Settings', '/admins' => 'Admins'];
+        $items['/account'] = 'Account';
         foreach ($items as $p => $label) {
             $cls = ($nav['active'] ?? '') === $p ? ' class="on"' : '';
             $navHtml .= '<a href="' . e(url($p)) . '"' . $cls . '>' . e($label) . '</a>';
         }
         $navHtml = '<nav class="top"><span class="brand">YUMI AI · Admin</span><div class="links">' . $navHtml . '</div>'
             . '<form method="post" action="' . e(url('/logout')) . '" class="logout">' . csrf_field()
-            . '<span class="who">' . e($nav['email'] ?? '') . '</span><button class="link">Log out</button></form></nav>';
+            . '<span class="who">' . e($nav['email'] ?? '') . (isset($nav['role']) ? ' · ' . e(['owner' => 'main admin', 'manager' => 'manager', 'viewer' => 'viewer'][$nav['role']] ?? $nav['role']) : '') . '</span><button class="link">Log out</button></form></nav>';
     }
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<meta name="robots" content="noindex,nofollow"><title>' . e($title) . ' · YUMI AI Admin</title>'

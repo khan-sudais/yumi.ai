@@ -47,6 +47,21 @@ public key, the nonce matches its request, and the device fingerprint is its own
 on the next check; mismatches are counted as possible copies (3 in 24 h → device removed, reason
 `device_copied`). Unknown fields are ignored by both sides.
 
+## Admin panel roles and safety (S2, PHP edition)
+
+- Login: email + password. The main admin's authenticator code is asked only for risky actions (Settings,
+  Admins, deleting logs); one code unlocks them for 15 minutes (`/unlock`, replay-protected).
+- Roles (`admin_users.role`): `owner` = main admin (everything), `manager` = licences + show keys,
+  `viewer` = read-only. Menu "Admins" (owner) adds/changes/removes admins; the last owner cannot be removed.
+- Licence keys made from S2 on are stored encrypted (`licences.key_enc`, XSalsa20-Poly1305 with
+  `yumi-private/keys/keyview.secret`, created on first use) and can be shown again ("Show key", logged).
+  Older keys exist only as a fingerprint.
+- Activity: the owner can delete entries older than 30/90/365 days or all; one `logs_deleted` entry stays.
+- Paid-until changes (+30 days, +1 year, + days, set date, no end date) show a confirm page first.
+- Existing databases upgrade themselves on the first admin request (`yumi_upgrade_schema`, settings
+  `schema_version` = 2): adds the two columns only; existing admins become `owner`. The Node edition
+  (VPS backup) has no web admin panel and is unchanged.
+
 ## YUMI AI updates (YUMI 1.1+)
 
 Admin panel → Settings → "YUMI AI updates" (Node edition: `admin.mjs update <version> [--min V] [--notes-en T]

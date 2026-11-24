@@ -41,3 +41,6 @@ code { background:#f0f2f6; padding:1px 6px; border-radius:5px; font-size:13px; w
 .qr img { width:220px; height:220px; image-rendering:pixelated; } ul.checks { list-style:none; padding:0; } .checks .ok { color:var(--ok); } .checks .bad { color:var(--bad); }
 ol.steps li { margin-bottom:6px; }
 @media (max-width:640px) { nav.top .who { display:none; } nav.top .links { order:3; flex-basis:100%; } nav.top .logout { margin-left:auto; } h1 { font-size:20px; } }
+/* S2: Admins page */
+details summary { cursor: pointer; margin-bottom: .4rem; }
+form.stack { display: grid; gap: .4rem; max-width: 16rem; margin-bottom: .6rem; }

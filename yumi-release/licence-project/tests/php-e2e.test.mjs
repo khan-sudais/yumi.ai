@@ -85,7 +85,8 @@ class Browser {
 
 function startPhp(dir, host) {
   return new Promise((resolve, reject) => {
-    const p = spawn("php", ["-S", `${host}:0`, "-t", dir, join(dir, "index.php")], {
+    // The 4b tests rewrite config.php while the server runs: re-check changed files on every request.
+    const p = spawn("php", ["-d", "opcache.revalidate_freq=0", "-S", `${host}:0`, "-t", dir, join(dir, "index.php")], {
       env: { ...process.env, YUMI_TEST_DB_SOCKET: SOCK },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -125,7 +126,17 @@ function client(name, extra = {}) {
 const stateOf = (c) => JSON.parse(readFileSync(join(c.dir, "licence", "state.json"), "utf8"));
 
 const admin = new Browser("");
-const act = (fields) => admin.post("/licence", { id: LIC, ...fields });
+// Paid-until changes ask for confirmation first (S2); the helper confirms, the confirm page has its own test.
+const act = (fields) =>
+  admin.post("/licence", { id: LIC, ...(["extend", "until"].includes(fields.do) ? { confirm: "1" } : {}), ...fields });
+const sql = (q) => execFileSync("mysql", ["-uroot", "-S", SOCK, "-NBe", q, DB], { encoding: "utf8" }).trim();
+async function loginAs(email, password) {
+  const b = new Browser(A);
+  await b.get("/login");
+  const r = await b.post("/login", { email, password });
+  assert.equal(r.status, 303, `login ${email}`);
+  return b;
+}
 const auditActions = () => execFileSync("mysql", ["-uroot", "-S", SOCK, "-NBe", `SELECT action FROM ${DB}.audit_log`], { encoding: "utf8" });
 
 before(async () => {
@@ -141,7 +152,7 @@ before(async () => {
     execFileSync("chmod", ["-R", "a+rwX", join(home, "..", "..")]);
     writeFileSync("/etc/apache2/sites-available/yumi-e2e.conf", [8091, 8092].map((port, i) => {
       const dir = i === 0 ? adminDir : licDir;
-      return `Listen ${port}\n<VirtualHost *:${port}>\n DocumentRoot ${dir}\n SetEnv YUMI_TEST_DB_SOCKET ${SOCK}\n <Directory ${dir}>\n  AllowOverride All\n  Require all granted\n </Directory>\n</VirtualHost>\n`;
+      return `Listen ${port}\n<VirtualHost *:${port}>\n DocumentRoot ${dir}\n SetEnv YUMI_TEST_DB_SOCKET ${SOCK}\n php_admin_value opcache.revalidate_freq 0\n <Directory ${dir}>\n  AllowOverride All\n  Require all granted\n </Directory>\n</VirtualHost>\n`;
     }).join(""));
     execFileSync("a2ensite", ["yumi-e2e"]);
     execFileSync("apachectl", ["graceful"]);
@@ -218,17 +229,31 @@ describe("1. setup page", () => {
 });
 
 describe("2. admin login security", () => {
-  test("logout, then login needs password AND a fresh 2-step code", async () => {
+  test("logout, then login with email and password (no code at login, S2)", async () => {
     await admin.post("/logout", {});
     assert.equal((await admin.get("/")).status, 303);
     await admin.get("/login");
-    let r = await admin.post("/login", { email: ADMIN_EMAIL, password: ADMIN_PASS, code: "" });
+    let r = await admin.post("/login", { email: ADMIN_EMAIL, password: "not the password!!" });
     assert.match(r.text, /wrong/);
     await admin.get("/login");
-    r = await admin.post("/login", { email: ADMIN_EMAIL, password: ADMIN_PASS, code: totp(SECRET, 1) });
+    assert.doesNotMatch((await admin.get("/login")).text, /name="code"/, "no code box at login");
+    r = await admin.post("/login", { email: ADMIN_EMAIL, password: ADMIN_PASS });
     assert.equal(r.status, 303, "logged in");
     assert.equal(r.location, "/");
     assert.match((await admin.get("/")).text, /Dashboard/);
+  });
+
+  test("risky actions (Settings) need the authenticator code; one code unlocks them for 15 minutes", async () => {
+    let page = (await admin.get("/settings")).text;
+    assert.match(page, /Risky actions are locked/);
+    let r = await admin.follow(await admin.post("/settings", { support_contact: "changed without code", locked_check_minutes: "5", warn_days: "7", copy_flag_limit: "3", display_timezone: "UTC" }));
+    assert.match(r.text, /risky action/);
+    assert.doesNotMatch((await admin.get("/settings")).text, /changed without code/);
+    r = await admin.follow(await admin.post("/unlock", { code: "000000", back: "/settings" }));
+    assert.match(r.text, /did not match/);
+    r = await admin.follow(await admin.post("/unlock", { code: totp(SECRET, 1), back: "/settings" }));
+    assert.match(r.text, /unlocked for 15 minutes/);
+    assert.doesNotMatch(r.text, /Risky actions are locked/);
   });
 
   test("forms without the security token change nothing", async () => {
@@ -244,7 +269,7 @@ describe("2. admin login security", () => {
 describe("3. licences from the admin panel → YUMI", () => {
   let c1;
   let c2;
-  test("create a licence; key shown once", async () => {
+  test("create a licence; key shown at creation, later only with Show key", async () => {
     await admin.get("/licences/new");
     let r = await admin.post("/licences/new", {
       email: "Buyer@Example.com", name: "Buyer", plan: "Pro", devices: "1", period: "days", days: "30", grace: "72", check: "60",
@@ -472,6 +497,8 @@ describe("4b. YUMI AI updates (Settings → YUMI AI updates)", () => {
     const cfg = join(home, "yumi-private", "config.php");
     const text = readFileSync(cfg, "utf8").replace(/\);\s*$/, `  'npm_registry' => 'http://127.0.0.1:${registry.address().port}',\n);\n`);
     writeFileSync(cfg, text);
+    // PHP's opcache re-reads changed files at most every 2 s (revalidate_freq): wait so config.php is seen.
+    await new Promise((r) => setTimeout(r, 2500));
     await admin.get("/licences/new");
     const r = await admin.follow(await admin.post("/licences/new", {
       email: "upd@example.com", name: "Updater", plan: "Pro", devices: "3", period: "days", days: "30", grace: "72", check: "60",
@@ -601,6 +628,140 @@ describe("5. API hardening and brute force", () => {
     await b.get("/login");
     const r = await b.post("/login", { email: ADMIN_EMAIL, password: ADMIN_PASS, code: totp(SECRET) });
     assert.match(r.text, /locked/);
+  });
+});
+
+describe("7. S2: database upgrade, keys shown again, confirm, admins, logs", () => {
+  let mgr;
+  let viewer;
+  test("an S1 database is upgraded on the first admin page: nothing lost, existing admin = main admin", async () => {
+    sql("ALTER TABLE admin_users DROP COLUMN role; ALTER TABLE licences DROP COLUMN key_enc; DELETE FROM settings WHERE name = 'schema_version';");
+    const before = sql("SELECT COUNT(*) FROM licences");
+    assert.match((await admin.get("/")).text, /Dashboard/);
+    assert.equal(sql("SELECT value FROM settings WHERE name = 'schema_version'"), "2");
+    assert.equal(sql("SELECT GROUP_CONCAT(DISTINCT role) FROM admin_users"), "owner");
+    assert.equal(sql("SELECT COUNT(*) FROM licences"), before);
+    assert.equal(sql("SELECT COUNT(*) FROM licences WHERE key_enc IS NOT NULL"), "0");
+    assert.match(auditActions(), /database_upgraded/);
+    // The licence service keeps working, and an old licence explains why its key cannot be shown.
+    assert.equal((await (await fetch(`${L}/v1/health`)).json()).ok, true);
+    const page = (await admin.get(`/licence?id=${LIC}`)).text;
+    assert.match(page, /made before keys could be shown again/);
+    assert.doesNotMatch(page, /Show key/);
+  });
+
+  test("a new licence key can be shown again later (and the viewing is logged)", async () => {
+    let r = await admin.post("/licences/new", { email: "again@example.com", plan: "Standard", devices: "1", period: "days", days: "30", grace: "72", check: "60", feat_chat: "1" });
+    const pid = r.location.match(/id=(lic_[0-9a-z]+)/)[1];
+    r = await admin.follow(r);
+    const key = r.text.match(/code class="copy big">(YUMI-[0-9A-Z-]+)</)[1];
+    assert.match(r.text, /show it again later/);
+    let page = (await admin.get(`/licence?id=${pid}`)).text;
+    assert.doesNotMatch(page, new RegExp(key), "not on the page by itself");
+    assert.match(page, /Show key/);
+    assert.doesNotMatch(sql(`SELECT key_enc FROM licences WHERE public_id = '${pid}'`), new RegExp(key.replace(/-/g, "")), "stored encrypted");
+    page = (await admin.follow(await admin.post("/licence", { id: pid, do: "show_key" }))).text;
+    assert.match(page, new RegExp(`code class="copy big">${key}<`));
+    assert.match(auditActions(), /licence_key_viewed/);
+    // (Activating from this test machine is locked out by section 5; the stored key must be the created one.)
+    // "Make a new key" gives a key that can be shown again too.
+    page = (await admin.follow(await admin.post("/licence", { id: pid, do: "reset_key", confirm: "1" }))).text;
+    const key2 = page.match(/code class="copy big">(YUMI-[0-9A-Z-]+)</)[1];
+    page = (await admin.follow(await admin.post("/licence", { id: pid, do: "show_key" }))).text;
+    assert.match(page, new RegExp(key2));
+  });
+
+  test("paid-until changes wait for Confirm; Cancel changes nothing", async () => {
+    const before = sql(`SELECT IFNULL(paid_until, 'none') FROM licences WHERE public_id = '${LIC}'`);
+    for (const fields of [{ do: "extend", days: "30" }, { do: "extend", days: "365" }, { do: "until", until: "2031-01-15" }, { do: "until", until: "none" }]) {
+      await admin.get(`/licence?id=${LIC}`);
+      const r = await admin.post("/licence", { id: LIC, ...fields });
+      assert.equal(r.status, 200);
+      assert.match(r.text, /Confirm the change/);
+      assert.match(r.text, /After the change/);
+      assert.match(r.text, /Cancel/);
+      assert.equal(sql(`SELECT IFNULL(paid_until, 'none') FROM licences WHERE public_id = '${LIC}'`), before, `no change before Confirm (${JSON.stringify(fields)})`);
+    }
+    await admin.get(`/licence?id=${LIC}`);
+    const ok = await admin.follow(await admin.post("/licence", { id: LIC, do: "until", until: "2031-01-15", confirm: "1" }));
+    assert.match(ok.text, /Done: paid until 2031-01-15/);
+    assert.match(sql(`SELECT paid_until FROM licences WHERE public_id = '${LIC}'`), /^2031-01-15/);
+  });
+
+  test("main admin adds a manager and a viewer", async () => {
+    await admin.get("/admins");
+    for (const [email, role] of [["mgr@example.com", "manager"], ["view@example.com", "viewer"]]) {
+      const r = await admin.follow(await admin.post("/admins", { do: "add", email, role, pass1: "manager pass 123", pass2: "manager pass 123" }));
+      assert.match(r.text, /Admin added/);
+    }
+    assert.equal(sql("SELECT role FROM admin_users WHERE email = 'mgr@example.com'"), "manager");
+    mgr = await loginAs("mgr@example.com", "manager pass 123");
+    viewer = await loginAs("view@example.com", "manager pass 123");
+  });
+
+  test("manager: creates and changes licences, shows keys; no Settings, Admins or log deletion", async () => {
+    const home = (await mgr.get("/")).text;
+    assert.match(home, /New licence/);
+    assert.doesNotMatch(home, /href="\/settings"|href="\/admins"/);
+    await mgr.get("/licences/new");
+    const r = await mgr.post("/licences/new", { email: "bymanager@example.com", plan: "Standard", devices: "1", period: "none", grace: "72", check: "60" });
+    assert.equal(r.status, 303);
+    const pid = r.location.match(/id=(lic_[0-9a-z]+)/)[1];
+    await mgr.follow(r);
+    assert.match((await mgr.follow(await mgr.post("/licence", { id: pid, do: "show_key" }))).text, /code class="copy big">YUMI-/);
+    assert.equal((await mgr.get("/settings")).status, 403);
+    assert.equal((await mgr.get("/admins")).status, 403);
+    assert.equal((await mgr.post("/activity", { older: "all", confirm: "1" })).status, 403);
+    assert.equal((await mgr.post("/unlock", { code: totp(SECRET), back: "/settings" })).status, 403);
+  });
+
+  test("viewer: looks only (no keys, no buttons, changes refused)", async () => {
+    const list = (await viewer.get("/licences")).text;
+    assert.match(list, /Licences/);
+    assert.doesNotMatch(list, /New licence/);
+    const page = (await viewer.get(`/licence?id=${LIC}`)).text;
+    assert.doesNotMatch(page, /name="do"/, "no forms");
+    assert.doesNotMatch(page, /Show key/);
+    const before = sql(`SELECT status FROM licences WHERE public_id = '${LIC}'`);
+    assert.equal((await viewer.post("/licence", { id: LIC, do: "status", status: "blocked", reason: "other" })).status, 403);
+    assert.equal(sql(`SELECT status FROM licences WHERE public_id = '${LIC}'`), before);
+    assert.equal((await viewer.post("/licence", { id: LIC, do: "show_key" })).status, 403);
+    assert.equal((await viewer.get("/licences/new")).status, 403);
+    assert.equal((await viewer.get("/settings")).status, 403);
+    assert.doesNotMatch((await viewer.get("/activity")).text, /Delete activity/);
+  });
+
+  test("admins page guards: keep one main admin, cannot remove yourself; removed admins are logged out", async () => {
+    const ownerId = sql(`SELECT id FROM admin_users WHERE email = '${ADMIN_EMAIL}'`);
+    await admin.get("/admins");
+    let r = await admin.follow(await admin.post("/admins", { do: "remove", admin: ownerId }));
+    assert.match(r.text, /cannot remove yourself/);
+    const vid = sql("SELECT id FROM admin_users WHERE email = 'view@example.com'");
+    r = await admin.follow(await admin.post("/admins", { do: "role", admin: vid, role: "manager" }));
+    assert.match(r.text, /Role changed/);
+    r = await admin.follow(await admin.post("/admins", { do: "remove", admin: vid }));
+    assert.match(r.text, /Admin removed/);
+    assert.equal((await viewer.get("/")).status, 303, "logged out");
+    // A second session of the owner without the unlock cannot manage admins; a replayed code is refused.
+    sql(`UPDATE admin_users SET locked_until = NULL, failed_count = 0 WHERE email = '${ADMIN_EMAIL}'`); // locked by section 5
+    const b = await loginAs(ADMIN_EMAIL, ADMIN_PASS);
+    await b.get("/admins");
+    r = await b.follow(await b.post("/admins", { do: "remove", admin: sql("SELECT id FROM admin_users WHERE email = 'mgr@example.com'") }));
+    assert.match(r.text, /risky action/);
+    const used = Number(sql(`SELECT totp_last_step FROM admin_users WHERE email = '${ADMIN_EMAIL}'`));
+    r = await b.follow(await b.post("/unlock", { code: totp(SECRET, used - Math.floor(Date.now() / 30000)), back: "/admins" }));
+    assert.match(r.text, /did not match/, "a code already used cannot unlock again");
+  });
+
+  test("main admin deletes logs; one entry records the deletion", async () => {
+    await admin.get("/activity");
+    assert.match((await admin.get("/activity")).text, /Delete activity/);
+    let r = await admin.follow(await admin.post("/activity", { older: "30" }));
+    assert.match(r.text, /tick the box/);
+    r = await admin.follow(await admin.post("/activity", { older: "all", confirm: "1" }));
+    assert.match(r.text, /activity entries deleted/);
+    assert.equal(auditActions().trim(), "logs_deleted");
+    assert.equal((await (await fetch(`${L}/v1/health`)).json()).ok, true, "licence service still works");
   });
 });
 

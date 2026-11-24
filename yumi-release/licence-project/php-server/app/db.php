@@ -104,3 +104,32 @@ function load_reasons(): array
     foreach (q_all('SELECT code, title, message, sort_order FROM reasons ORDER BY sort_order, code') as $r) $out[$r['code']] = $r;
     return $out;
 }
+
+// ---------------------------------------------------------------- automatic upgrade of an existing database
+
+const YUMI_SCHEMA_VERSION = 2;
+
+function db_has_column(string $table, string $column): bool
+{
+    return (int) q_val('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', [$table, $column]) > 0;
+}
+
+/**
+ * Brings a database made by an earlier version up to date. Only adds what is missing; never deletes or rewrites data.
+ * Version 2 (S2): admin_users.role (existing admins become the main admin = "owner") and licences.key_enc
+ * (encrypted copy of new licence keys, so they can be shown again). Safe to run on every admin request: one cheap read.
+ */
+function yumi_upgrade_schema(): void
+{
+    $v = (int) (q_val("SELECT value FROM settings WHERE name = 'schema_version'") ?? 1);
+    if ($v >= YUMI_SCHEMA_VERSION) return;
+    if (!db_has_column('admin_users', 'role')) {
+        db()->exec("ALTER TABLE admin_users ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'owner' AFTER email");
+    }
+    if (!db_has_column('licences', 'key_enc')) {
+        db()->exec('ALTER TABLE licences ADD COLUMN key_enc VARCHAR(255) NULL AFTER key_hint');
+    }
+    q("INSERT INTO settings (name, value) VALUES ('schema_version', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [(string) YUMI_SCHEMA_VERSION]);
+    audit('system', 'database_upgraded', null, null, ['from' => $v, 'to' => YUMI_SCHEMA_VERSION]);
+}
+
