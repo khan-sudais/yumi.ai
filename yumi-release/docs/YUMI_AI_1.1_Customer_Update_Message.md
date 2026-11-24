@@ -1,6 +1,6 @@
 # Message to YUMI AI 1.0 customers (send only after 1.1.0 is on npm AND the China mirror serves it — M1B)
 
-Status: DRAFT — the commands are being checked by R51 (1.0.0 customer upgrades to 1.1.0 on a clean Windows PC).
+Status: READY (24 Nov 2026) — 1.1.0 is on npm and the China mirror (M1B OK); the three update commands were tested in R51E (1.0.0 customer → 1.1.0, licence and settings kept).
 
 ---
 
