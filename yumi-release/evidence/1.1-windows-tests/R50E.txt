@@ -1,0 +1,129 @@
+# YUMI AI Windows test output R50E (pasted by the owner, 2026-11-22 13:07 UTC)
+
+== R50E. updates through the background service (no licence key needed) ==
+-- 1. Preflight
+[OK] package found and checked: D:\Downloads\yumi-ai-1.1.0-rc.1b.tgz
+[OK] other parts come from https://registry.npmmirror.com
+[OK] run folder D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R50E-SANDBOX-20261122-202448
+-- 2. Starting Windows Sandbox (do NOT start anything inside it; about 20-45 minutes)
+sandbox> == R50E sandbox start 2026-11-22T20:24:58 ==
+sandbox> RESULT PASS 0 test registry ready
+sandbox> RESULT PASS 1 install rc.1 - 57 s
+sandbox> step: gateway login token in the config (what yumi onboard does), then the background service
+sandbox> RESULT PASS 2 gateway login token saved
+sandbox> RESULT PASS 3 service installed, started and answers - 114 s after install
+sandbox> INFO one yumi command (yumi --version) takes 0 s in this Sandbox
+sandbox> INFO service start to ready (from its own log), seconds: 65
+sandbox> step: Update now (the dashboard button) through the background service
+sandbox> RESULT PASS 6 update status: runs as service
+sandbox> RESULT PASS 7 Update now accepted - target 1.1.0-rc.2
+sandbox> RESULT FAIL 8 Update now: rc.1 to rc.2 and YUMI answers again - update finished after 1501 s, answers after 1501 s, installed 1.1.0-rc.1
+sandbox> RESULT FAIL 9 update log says RESULT ok
+sandbox> INFO update log (npm warnings left out):
+sandbox>      2026-11-22T12:29:18.686Z YUMI AI update: 1.1.0-rc.1 -> 1.1.0-rc.2
+sandbox>      2026-11-22T12:29:18.686Z Stopping YUMI AI ...
+sandbox>      SUCCESS: The scheduled task "YUMI AI Gateway" has been terminated successfully.
+sandbox> RESULT FAIL 10 version after Update now - YUMI AI 1.1.0-rc.1 (engine 2026.10.6)
+sandbox> step: yumi update in Command Prompt while the service runs
+sandbox> INFO last answer while waiting:
+sandbox>      {
+sandbox>        "ok": false,
+sandbox>        "error": {
+sandbox>          "type": "gateway_transport_error",
+sandbox>          "kind": "closed",
+sandbox>          "message": "Gateway not reachable at ws://127.0.0.1:18790 (ECONNREFUSED).",
+sandbox> RESULT FAIL 11 yumi update: rc.2 to rc.3 and YUMI answers again - 432 s
+sandbox> INFO update log after yumi update (last lines):
+sandbox>      2026-11-22T12:29:18.686Z YUMI AI update: 1.1.0-rc.1 -> 1.1.0-rc.2
+sandbox>      2026-11-22T12:29:18.686Z Stopping YUMI AI ...
+sandbox>      SUCCESS: The scheduled task "YUMI AI Gateway" has been terminated successfully.
+sandbox>      2026-11-22T12:55:29.504Z YUMI AI update: 1.1.0-rc.1 -> 1.1.0-rc.3
+sandbox>      2026-11-22T12:55:29.507Z Installing YUMI AI 1.1.0-rc.3 from http://127.0.0.1:4873 ...
+sandbox>      2026-11-22T12:56:31.200Z RESULT ok 1.1.0-rc.3
+sandbox> INFO yumi update output:
+sandbox>      YUMI AI 1.1.0-rc.1 → 1.1.0-rc.3
+sandbox>        Download from: http://127.0.0.1:4873
+sandbox>      YUMI AI update: 1.1.0-rc.1 -> 1.1.0-rc.3
+sandbox>      Installing YUMI AI 1.1.0-rc.3 from http://127.0.0.1:4873 ...
+sandbox>      @audio/decode). What changed: https://github.com/audiojs/decode/releases
+sandbox>      DOMException instead
+sandbox>      e_modules\\.yumi-ai-7zVuItQj',
+sandbox>      DAGUtilityAccount\AppData\Roaming\npm\node_modules\.yumi-ai-7zVuItQj\node_modul
+sandbox>      es\@koromix\koffi-win32-x64\win32_x64\koffi.node'] {
+sandbox>      npm\\node_modules\\.yumi-ai-7zVuItQj\\node_modules\\@koromix\\koffi-win32-x64\\
+sandbox>      win32_x64\\koffi.node'
+sandbox>      changed 496 packages in 1m
+sandbox>      allowScripts:
+sandbox>      no-op')
+sandbox>      ./engine-requirements.js)
+sandbox>      src/koffi --prebuild --release)
+sandbox>      scripts/postinstall)
+sandbox>      --allow-scripts=@google/genai,baileys,esbuild,koffi,protobufjs` to allow these
+sandbox>      scripts once, or `npm config set
+sandbox>      allow-scripts=@google/genai,baileys,esbuild,koffi,protobufjs --location=user`
+sandbox>      to allow them for all global installs.
+sandbox>      RESULT ok 1.1.0-rc.3
+sandbox>      ✔ YUMI AI 1.1.0-rc.3 is installed.
+sandbox> step: a broken new version must be put back automatically
+sandbox> RESULT FAIL 12 broken rc.4 put back: still rc.3 and YUMI answers - 144 s
+sandbox> INFO update log after the broken update (last lines):
+sandbox>      SUCCESS: The scheduled task "YUMI AI Gateway" has been terminated successfully.
+sandbox>      2026-11-22T12:55:29.504Z YUMI AI update: 1.1.0-rc.1 -> 1.1.0-rc.3
+sandbox>      2026-11-22T12:55:29.507Z Installing YUMI AI 1.1.0-rc.3 from http://127.0.0.1:4873 ...
+sandbox>      2026-11-22T12:56:31.200Z RESULT ok 1.1.0-rc.3
+sandbox>      2026-11-22T13:02:42.844Z YUMI AI update: 1.1.0-rc.3 -> 1.1.0-rc.4
+sandbox>      2026-11-22T13:02:42.847Z Installing YUMI AI 1.1.0-rc.4 from http://127.0.0.1:4873 ...
+sandbox>      2026-11-22T13:03:44.152Z The new version could not be installed. Putting back YUMI AI 1.1.0-rc.3 ...
+sandbox>      2026-11-22T13:03:44.154Z Installing YUMI AI 1.1.0-rc.3 from http://127.0.0.1:4873 ...
+sandbox>      2026-11-22T13:03:56.510Z   that did not work
+sandbox>      2026-11-22T13:03:56.511Z RESULT failed YUMI AI could not be installed. Run in Command Prompt: npm install -g yumi-ai@1.1.0-rc.3
+sandbox> INFO yumi update output:
+sandbox>      YUMI AI 1.1.0-rc.3 → 1.1.0-rc.4
+sandbox>        Download from: http://127.0.0.1:4873
+sandbox>      YUMI AI update: 1.1.0-rc.3 -> 1.1.0-rc.4
+sandbox>      Installing YUMI AI 1.1.0-rc.4 from http://127.0.0.1:4873 ...
+sandbox>      @audio/decode). What changed: https://github.com/audiojs/decode/releases
+sandbox>      DOMException instead
+sandbox>      e_modules\\.yumi-ai-7zVuItQj',
+sandbox>      DAGUtilityAccount\AppData\Roaming\npm\node_modules\.yumi-ai-7zVuItQj\node_modul
+sandbox>      es\@koromix\koffi-win32-x64\win32_x64\koffi.node'] {
+sandbox>      npm\\node_modules\\.yumi-ai-7zVuItQj\\node_modules\\@koromix\\koffi-win32-x64\\
+sandbox>      win32_x64\\koffi.node'
+sandbox>      changed 496 packages in 1m
+sandbox>      allowScripts:
+sandbox>      no-op')
+sandbox>      ./engine-requirements.js)
+sandbox>      src/koffi --prebuild --release)
+sandbox>      scripts/postinstall)
+sandbox>      --allow-scripts=@google/genai,baileys,esbuild,koffi,protobufjs` to allow these
+sandbox>      scripts once, or `npm config set
+sandbox>      allow-scripts=@google/genai,baileys,esbuild,koffi,protobufjs --location=user`
+sandbox>      to allow them for all global installs.
+sandbox>      The new version could not be installed. Putting back YUMI AI 1.1.0-rc.3 ...
+sandbox>      Installing YUMI AI 1.1.0-rc.3 from http://127.0.0.1:4873 ...
+sandbox>      npm error code EBUSY
+sandbox>      npm error syscall copyfile
+sandbox> RESULT PASS 13 the AI cannot run yumi update from a chat
+sandbox> INFO service start to ready for every start (seconds): 65
+sandbox> RESULT PASS 14 service removed and npm uninstall
+sandbox> == R50E sandbox end 2026-11-22T21:06:10 ==
+
+=================== R50E REPORT ===================
+RESULT PASS 0 test registry ready
+RESULT PASS 1 install rc.1 - 57 s
+RESULT PASS 2 gateway login token saved
+RESULT PASS 3 service installed, started and answers - 114 s after install
+RESULT PASS 6 update status: runs as service
+RESULT PASS 7 Update now accepted - target 1.1.0-rc.2
+RESULT FAIL 8 Update now: rc.1 to rc.2 and YUMI answers again - update finished after 1501 s, answers after 1501 s, installed 1.1.0-rc.1
+RESULT FAIL 9 update log says RESULT ok
+RESULT FAIL 10 version after Update now - YUMI AI 1.1.0-rc.1 (engine 2026.10.6)
+RESULT FAIL 11 yumi update: rc.2 to rc.3 and YUMI answers again - 432 s
+RESULT FAIL 12 broken rc.4 put back: still rc.3 and YUMI answers - 144 s
+RESULT PASS 13 the AI cannot run yumi update from a chat
+RESULT PASS 14 service removed and npm uninstall
+=== R50E RESULT: 8/13 PASS === (you can close the Sandbox window now; it deletes itself)
+Evidence: D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R50E-SANDBOX-20261122-202448
+Copy everything from '== R50E' down (including all sandbox> lines) and paste it to Claude.
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32>

@@ -1,0 +1,15 @@
+# YUMI AI Windows test output M1B (pasted by the owner, 2026-11-24 13:55 UTC)
+
+== M1B. China mirror: find out why it gives the wrong YUMI AI file ==
+-- 1. Official npm server (npmjs.org)
+   latest = 1.1.0   (unpacked size 186 MB)
+   versions = 0.0.0-stage, 1.0.0, 1.1.0
+-- 2. China mirror (npmmirror.com)
+   latest = 1.1.0
+   versions = 0.0.0-stage, 1.0.0, 1.1.0
+[OK] the China mirror already serves yumi-ai 1.1.0, the same file as npmjs.org
+
+China command (fast, the mirror has the right file; npm checks the file fingerprint while installing):
+   npm install -g yumi-ai@1.1.0 --registry=https://registry.npmmirror.com
+A PC that already got the wrong tiny package: first  npm uninstall -g yumi-ai  then the command above.
+PS C:\Users\<owner>>

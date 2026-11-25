@@ -1,0 +1,51 @@
+# YUMI AI Windows test output R52 (pasted by the owner, 2026-11-23 11:28 UTC)
+
+== R52. Why does YUMI start slower as the background service? (no licence key needed) ==
+-- 1. Preflight
+[OK] package found and checked: D:\Downloads\yumi-ai-1.1.0-build2.tgz
+[OK] run folder D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R52-SANDBOX-20261123-182812
+-- 2. Starting Windows Sandbox (do NOT start anything inside it; about 30-60 minutes)
+sandbox> == R52 sandbox start 2026-11-23T18:28:22 ==
+sandbox> RESULT PASS 1 YUMI AI 1.1.0 installed
+sandbox> RESULT PASS 2 background service installed - task priority 7
+sandbox> TIME one yumi command (yumi --version): 1 s
+sandbox> TIME one yumi command (yumi --version): 1 s
+sandbox> step: warm program files
+sandbox> TIME A1 warm (started directly, normal priority): YUMI answers +38 s
+sandbox> TIME B1 warm (task priority 7): supervisor started +0 s, YUMI process +186 s, YUMI answers +401 s
+sandbox> TIME B2 warm (task priority 7): supervisor started +1 s, YUMI process +183 s, YUMI answers +399 s
+sandbox> INFO task priority now 7 (SUCCESS: The scheduled task "YUMI AI Gateway" has successfully been created.)
+sandbox> TIME C1 warm (task priority 7): supervisor started +1 s, YUMI process +183 s, YUMI answers +400 s
+sandbox> TIME C2 warm (task priority 7): supervisor started +1 s, YUMI process +183 s, YUMI answers +402 s
+sandbox> TIME A2 warm (started directly, normal priority): YUMI answers +212 s
+sandbox> step: all program files new (like right after an update)
+sandbox> INFO reinstalled (all program files new, like after an update): version 1.1.0, 99 s
+sandbox> TIME C3 new files (task priority 7): supervisor started +1 s, YUMI process +183 s, YUMI answers +401 s
+sandbox> INFO task priority now 7 (SUCCESS: The scheduled task "YUMI AI Gateway" has successfully been created.)
+sandbox> INFO reinstalled (all program files new, like after an update): version 1.1.0, 98 s
+sandbox> TIME B3 new files (task priority 7): supervisor started +1 s, YUMI process +184 s, YUMI answers +405 s
+sandbox> INFO reinstalled (all program files new, like after an update): version 1.1.0, 98 s
+sandbox> TIME A3 new files (started directly, normal priority): YUMI answers +211 s
+sandbox> RESULT PASS 3 all trials ran
+sandbox> RESULT PASS 4 cleanup
+sandbox> == R52 sandbox end 2026-11-23T19:27:14 ==
+
+=================== R52 REPORT ===================
+RESULT PASS 1 YUMI AI 1.1.0 installed
+RESULT PASS 2 background service installed - task priority 7
+TIME one yumi command (yumi --version): 1 s
+TIME one yumi command (yumi --version): 1 s
+TIME A1 warm (started directly, normal priority): YUMI answers +38 s
+TIME B1 warm (task priority 7): supervisor started +0 s, YUMI process +186 s, YUMI answers +401 s
+TIME B2 warm (task priority 7): supervisor started +1 s, YUMI process +183 s, YUMI answers +399 s
+TIME C1 warm (task priority 7): supervisor started +1 s, YUMI process +183 s, YUMI answers +400 s
+TIME C2 warm (task priority 7): supervisor started +1 s, YUMI process +183 s, YUMI answers +402 s
+TIME A2 warm (started directly, normal priority): YUMI answers +212 s
+TIME C3 new files (task priority 7): supervisor started +1 s, YUMI process +183 s, YUMI answers +401 s
+TIME B3 new files (task priority 7): supervisor started +1 s, YUMI process +184 s, YUMI answers +405 s
+TIME A3 new files (started directly, normal priority): YUMI answers +211 s
+RESULT PASS 3 all trials ran
+RESULT PASS 4 cleanup
+Evidence: D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R52-SANDBOX-20261123-182812
+Copy everything from '== R52' down (including all sandbox> lines) and paste it to Claude.
+PS C:\WINDOWS\System32>

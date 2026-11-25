@@ -1,0 +1,138 @@
+# YUMI AI Windows test output R50D (pasted by the owner, 2026-11-22 11:50 UTC)
+
+== R50D. updates through the background service (no licence key needed) ==
+-- 1. Preflight
+[OK] package found and checked: D:\Downloads\yumi-ai-1.1.0-rc.1.tgz
+[OK] other parts come from https://registry.npmmirror.com
+[OK] run folder D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R50D-SANDBOX-20261122-191248
+-- 2. Starting Windows Sandbox (do NOT start anything inside it; about 20-45 minutes)
+sandbox> == R50D sandbox start 2026-11-22T19:12:59 ==
+sandbox> RESULT PASS 0 test registry ready
+sandbox> RESULT PASS 1 install rc.1 - 54 s
+sandbox> step: gateway login token in the config (what yumi onboard does), then the background service
+sandbox> RESULT PASS 2 gateway login token saved
+sandbox> RESULT PASS 3 service installed, started and answers - 111 s after install
+sandbox> INFO one yumi command (yumi --version) takes 0 s in this Sandbox
+sandbox> INFO service start to ready (from its own log), seconds: 64
+sandbox> step: Update now (the dashboard button) through the background service
+sandbox> RESULT PASS 6 update status: runs as service
+sandbox> RESULT PASS 7 Update now accepted - target 1.1.0-rc.2
+sandbox> INFO last answer while waiting:
+sandbox>      {
+sandbox>        "ok": false,
+sandbox>        "error": {
+sandbox>          "type": "gateway_transport_error",
+sandbox>          "kind": "closed",
+sandbox>          "message": "Gateway not reachable at ws://127.0.0.1:18790 (ECONNREFUSED).",
+sandbox> RESULT FAIL 8 Update now: rc.1 to rc.2 and YUMI answers again - update finished after 450 s, answers after 753 s, installed 1.1.0-rc.2
+sandbox> RESULT PASS 9 update log says RESULT ok
+sandbox> INFO update log:
+sandbox>      2026-11-22T11:17:09.580Z YUMI AI update: 1.1.0-rc.1 -> 1.1.0-rc.2
+sandbox>      2026-11-22T11:17:09.581Z Stopping YUMI AI â€¦
+sandbox>      2026-11-22T11:20:09.587Z Installing YUMI AI 1.1.0-rc.2 from http://127.0.0.1:4873 â€¦
+sandbox>      npm warn ERESOLVE overriding peer dependency
+sandbox>      npm warn While resolving: baileys@7.0.0-rc14
+sandbox>      npm warn Found: audio-decode@3.12.0
+sandbox>      npm warn node_modules/yumi-ai/node_modules/audio-decode
+sandbox>      npm warn   audio-decode@"3.12.0" from yumi-ai@1.1.0-rc.2
+sandbox>      npm warn   node_modules/yumi-ai
+sandbox>      npm warn     yumi-ai@"1.1.0-rc.2" from the root project
+sandbox>      npm warn
+sandbox>      npm warn Could not resolve dependency:
+sandbox>      npm warn peerOptional audio-decode@"^2.1.3" from baileys@7.0.0-rc14
+sandbox>      npm warn node_modules/yumi-ai/node_modules/baileys
+sandbox> RESULT PASS 10 version after Update now - YUMI AI 1.1.0-rc.2 (engine 2026.10.6)
+sandbox> step: yumi update in Command Prompt while the service runs
+sandbox> INFO last answer while waiting:
+sandbox>      {
+sandbox>        "ok": false,
+sandbox>        "error": {
+sandbox>          "type": "gateway_transport_error",
+sandbox>          "kind": "closed",
+sandbox>          "message": "Gateway not reachable at ws://127.0.0.1:18790 (ECONNREFUSED).",
+sandbox> RESULT FAIL 11 yumi update: rc.2 to rc.3 and YUMI answers again - 387 s
+sandbox> INFO yumi update output:
+sandbox>      YUMI AI 1.1.0-rc.2 → 1.1.0-rc.3
+sandbox>        Download from: http://127.0.0.1:4873
+sandbox>      YUMI AI update: 1.1.0-rc.2 -> 1.1.0-rc.3
+sandbox>      Installing YUMI AI 1.1.0-rc.3 from http://127.0.0.1:4873 …
+sandbox>      yumi.cmd : npm warn ERESOLVE overriding peer dependency
+sandbox>         :String) [], RemoteException
+sandbox>      npm warn While resolving: baileys@7.0.0-rc14
+sandbox>      npm warn Found: audio-decode@3.12.0
+sandbox>      npm warn node_modules/yumi-ai/node_modules/audio-decode
+sandbox>      npm warn   audio-decode@"3.12.0" from yumi-ai@1.1.0-rc.3
+sandbox>      npm warn   node_modules/yumi-ai
+sandbox>      npm warn     yumi-ai@"1.1.0-rc.3" from the root project
+sandbox>      npm warn
+sandbox>      npm warn Could not resolve dependency:
+sandbox>      npm warn peerOptional audio-decode@"^2.1.3" from baileys@7.0.0-rc14
+sandbox>      npm warn node_modules/yumi-ai/node_modules/baileys
+sandbox>      npm warn   baileys@"7.0.0-rc14" from yumi-ai@1.1.0-rc.3
+sandbox>      npm warn   node_modules/yumi-ai
+sandbox>      npm warn
+sandbox>      npm warn Conflicting peer dependency: audio-decode@2.2.3
+sandbox>      npm warn node_modules/audio-decode
+sandbox>      npm warn   peerOptional audio-decode@"^2.1.3" from baileys@7.0.0-rc14
+sandbox>      npm warn   node_modules/yumi-ai/node_modules/baileys
+sandbox>      npm warn     baileys@"7.0.0-rc14" from yumi-ai@1.1.0-rc.3
+sandbox>      npm warn     node_modules/yumi-ai
+sandbox> step: a broken new version must be put back automatically
+sandbox> INFO last answer while waiting:
+sandbox>      {
+sandbox>        "ok": false,
+sandbox>        "error": {
+sandbox>          "type": "gateway_transport_error",
+sandbox>          "kind": "closed",
+sandbox>          "message": "Gateway not reachable at ws://127.0.0.1:18790 (ECONNREFUSED).",
+sandbox> RESULT FAIL 12 broken rc.4 put back: still rc.3 and YUMI answers - 474 s
+sandbox> INFO yumi update output:
+sandbox>      YUMI AI 1.1.0-rc.3 → 1.1.0-rc.4
+sandbox>        Download from: http://127.0.0.1:4873
+sandbox>      YUMI AI update: 1.1.0-rc.3 -> 1.1.0-rc.4
+sandbox>      Installing YUMI AI 1.1.0-rc.4 from http://127.0.0.1:4873 …
+sandbox>      yumi.cmd : npm warn ERESOLVE overriding peer dependency
+sandbox>         :String) [], RemoteException
+sandbox>      npm warn While resolving: baileys@7.0.0-rc14
+sandbox>      npm warn Found: audio-decode@3.12.0
+sandbox>      npm warn node_modules/yumi-ai/node_modules/audio-decode
+sandbox>      npm warn   audio-decode@"3.12.0" from yumi-ai@1.1.0-rc.4
+sandbox>      npm warn   node_modules/yumi-ai
+sandbox>      npm warn     yumi-ai@"1.1.0-rc.4" from the root project
+sandbox>      npm warn
+sandbox>      npm warn Could not resolve dependency:
+sandbox>      npm warn peerOptional audio-decode@"^2.1.3" from baileys@7.0.0-rc14
+sandbox>      npm warn node_modules/yumi-ai/node_modules/baileys
+sandbox>      npm warn   baileys@"7.0.0-rc14" from yumi-ai@1.1.0-rc.4
+sandbox>      npm warn   node_modules/yumi-ai
+sandbox>      npm warn
+sandbox>      npm warn Conflicting peer dependency: audio-decode@2.2.3
+sandbox>      npm warn node_modules/audio-decode
+sandbox>      npm warn   peerOptional audio-decode@"^2.1.3" from baileys@7.0.0-rc14
+sandbox>      npm warn   node_modules/yumi-ai/node_modules/baileys
+sandbox>      npm warn     baileys@"7.0.0-rc14" from yumi-ai@1.1.0-rc.4
+sandbox>      npm warn     node_modules/yumi-ai
+sandbox> RESULT PASS 13 the AI cannot run yumi update from a chat
+sandbox> INFO service start to ready for every start (seconds): 64
+sandbox> RESULT PASS 14 service removed and npm uninstall
+sandbox> == R50D sandbox end 2026-11-22T19:45:43 ==
+
+=================== R50D REPORT ===================
+RESULT PASS 0 test registry ready
+RESULT PASS 1 install rc.1 - 54 s
+RESULT PASS 2 gateway login token saved
+RESULT PASS 3 service installed, started and answers - 111 s after install
+RESULT PASS 6 update status: runs as service
+RESULT PASS 7 Update now accepted - target 1.1.0-rc.2
+RESULT FAIL 8 Update now: rc.1 to rc.2 and YUMI answers again - update finished after 450 s, answers after 753 s, installed 1.1.0-rc.2
+RESULT PASS 9 update log says RESULT ok
+RESULT PASS 10 version after Update now - YUMI AI 1.1.0-rc.2 (engine 2026.10.6)
+RESULT FAIL 11 yumi update: rc.2 to rc.3 and YUMI answers again - 387 s
+RESULT FAIL 12 broken rc.4 put back: still rc.3 and YUMI answers - 474 s
+RESULT PASS 13 the AI cannot run yumi update from a chat
+RESULT PASS 14 service removed and npm uninstall
+=== R50D RESULT: 10/13 PASS === (you can close the Sandbox window now; it deletes itself)
+Evidence: D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R50D-SANDBOX-20261122-191248
+Copy everything from '== R50D' down (including all sandbox> lines) and paste it to Claude.
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32>

@@ -1,0 +1,131 @@
+# YUMI AI Windows test output R51C (pasted by the owner, 2026-11-23 10:16 UTC)
+
+== R51C. YUMI AI 1.1.0 (build 2) final test: a 1.0 customer upgrades, then everything is checked ==
+-- 1. Preflight
+[OK] package found and checked: D:\Downloads\yumi-ai-1.1.0-build2.tgz
+[OK] public registry: https://registry.npmmirror.com
+[OK] run folder D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R51C-SANDBOX-20261123-173900
+-- 2. TEST licence key (hidden; used once inside the Sandbox, then deleted; the seat is freed at the end)
+Paste the TEST licence key and press Enter: ****************************
+-- 3. Starting Windows Sandbox (do NOT start anything inside it; the test runs by itself, about 30-60 minutes)
+sandbox> == R51C sandbox start 2026-11-23T17:39:31 ==
+sandbox> step: test registry (the 1.1.0 release file unchanged, plus a renumbered copy for the update test)
+sandbox> prepared 1.1.0 (the release file, unchanged)
+sandbox> prepared 1.1.1-r51.1 (same content, new version number)
+sandbox> RESULT PASS 0 test registry ready - other parts from https://registry.npmmirror.com
+sandbox> step: a YUMI AI 1.0.0 customer (installed from the public registry, activated, background service)
+sandbox> RESULT PASS 1 YUMI AI 1.0.0 installed from the public registry - 56 s from https://registry.npmmirror.com
+sandbox> RESULT PASS 2 1.0.0: login token saved and licence activated (real licence server) - ✔ YUMI AI is active
+sandbox> RESULT PASS 3 1.0.0 background service answers - 2 s after start
+sandbox> step: upgrade as a customer might try first: npm install while YUMI 1.0.0 is still running
+sandbox> RESULT PASS 4 npm install while 1.0.0 runs: YUMI still works afterwards - npm exit 0, installed 1.1.0, file locked: False, 54 s
+sandbox> INFO npm errors in that attempt:
+sandbox> INFO yumi --version afterwards: YUMI AI 1.1.0 (engine 2026.10.6)
+sandbox> INFO the running service still answers: True
+sandbox> step: the recommended upgrade: yumi gateway stop, npm install -g yumi-ai@latest, yumi gateway start (a script needs --force for the stop; customers type it without)
+sandbox> RESULT PASS 5 recommended upgrade: 1.1.0 installed - stop exit 0, npm exit 0, 80 s
+sandbox> RESULT PASS 6 version is 1.1.0 - YUMI AI 1.1.0 (engine 2026.10.6)
+sandbox> RESULT PASS 7 service answers after the upgrade (same login token, settings kept) - 2 s after start
+sandbox> RESULT PASS 8 licence still active after the upgrade (no new activation) - code ok
+sandbox> INFO yumi licence status:
+sandbox>      ✔ YUMI AI is active
+sandbox>        Plan: Standard  ·  Computers allowed: 10
+sandbox>        Paid until: 12/18/2026, 5:51:52 PM
+sandbox>        Last licence check: 11/23/2026, 5:47:03 PM
+sandbox>        Support: Email: <email hidden>
+sandbox> RESULT PASS 9 gateway status is clean - Service: Scheduled Task (registered)
+sandbox> INFO yumi gateway status:
+sandbox>      Service: Scheduled Task (registered)
+sandbox>      File logs: ~\AppData\Local\Temp\openclaw\openclaw-yumi-2026-11-23.log
+sandbox>      Command: C:\yumi\node\node.exe --max-old-space-size=2048 C:\Users\WDAGUtilityAccount\AppData\Roaming\npm\node_modules\yumi-ai\dist\index.js gateway --port 18790 --allow-unconfigured
+sandbox>      Service file: ~\.yumi\gateway.cmd
+sandbox>      Working dir: ~\.yumi
+sandbox>      Service env: OPENCLAW_PROFILE=yumi OPENCLAW_STATE_DIR=C:\Users\WDAGUtilityAccount\.yumi OPENCLAW_CONFIG_PATH=C:\Users\WDAGUtilityAccount\.yumi\openclaw.json OPENCLAW_GATEWAY_PORT=18790
+sandbox>      Gateway heap: service argv: --max-old-space-size=2048; installer recommendation: 2048 MiB old space (4094 MiB physical capacity; adaptive cap 8192 MiB; native headroom cap 3070 MiB); runtime V8 ceiling: not measured
+sandbox>      Host desktop: disabled
+sandbox>      Config (cli): ~\.yumi\openclaw.json
+sandbox>      Config (service): ~\.yumi\openclaw.json
+sandbox>      Gateway: bind=loopback (127.0.0.1), port=18790 (service args)
+sandbox>      Check target: ws://127.0.0.1:18790
+sandbox>      Dashboard: http://127.0.0.1:18790/
+sandbox>      Check note: Loopback-only gateway; only local clients can connect.
+sandbox>      CLI version: 2026.10.6 (~\AppData\Roaming\npm\node_modules\yumi-ai\yumi.mjs)
+sandbox>      Gateway version: 2026.10.6
+sandbox> step: dashboard page
+sandbox> RESULT PASS 10 dashboard page is YUMI AI (no OpenClaw text) - title: YUMI AI - Workspace
+sandbox> RESULT PASS 11 dashboard app file loads - assets/index-DKIjMdFj.js
+sandbox> step: channels and add-ons with yumi commands
+sandbox> RESULT PASS 12 Feishu and WhatsApp built in
+sandbox> RESULT PASS 13a ClawHub skill search - @steipete/weather
+sandbox> RESULT PASS 13b ClawHub skill install - ╭─ ClawHub Security Audit ─────────────────────────────────────────────────────────────╮
+sandbox> RESULT PASS 14a QQ add-on - exit 0, 106 s
+sandbox> INFO QQ add-on output:
+sandbox>      Installed plugin: openclaw-qqbot
+sandbox>      Applied in Gateway generation 3.
+sandbox> RESULT PASS 14b WeChat add-on 2.4.10 - exit 0, 136 s
+sandbox> INFO WeChat add-on output:
+sandbox>      Installed plugin: openclaw-weixin
+sandbox>      Applied in Gateway generation 4.
+sandbox> INFO add-ons downloaded from the China mirror: False
+sandbox> RESULT PASS 14c Tavily web search settings accepted
+sandbox> RESULT PASS 14d add-ons loaded after a restart - restart 3 s
+sandbox> RESULT PASS 15 yumi update --check never offers an older version - YUMI AI 1.1.0 is newer than the offered 1.0.0; nothing to do.
+sandbox> RESULT PASS 16 the AI cannot run yumi update from a chat
+sandbox> step: Update now from the final 1.1.0 (its own updater) to a newer test version
+sandbox> RESULT PASS 17 service set to the test registry (test step only) and answers - 2 s
+sandbox> RESULT PASS 18 Update now accepted - target 1.1.1-r51.1
+sandbox> RESULT PASS 19 Update now: 1.1.0 to the test version, YUMI answers again - update finished after 460 s, answers after 472 s, installed 1.1.1-r51.1
+sandbox> RESULT PASS 20 update log: RESULT ok, the task started and YUMI seen running again
+sandbox> INFO update log (npm warnings left out):
+sandbox>      2026-11-23T10:00:39.813Z YUMI AI update: 1.1.0 -> 1.1.1-r51.1
+sandbox>      2026-11-23T10:00:39.814Z Stopping YUMI AI ...
+sandbox>      SUCCESS: The scheduled task "YUMI AI Gateway" has been terminated successfully.
+sandbox>      2026-11-23T10:00:42.790Z Installing YUMI AI 1.1.1-r51.1 from http://127.0.0.1:4873 ...
+sandbox>      changed 496 packages in 52s
+sandbox>      2026-11-23T10:01:35.243Z Starting YUMI AI ...
+sandbox>      SUCCESS: Attempted to run the scheduled task "YUMI AI Gateway".
+sandbox>      2026-11-23T10:01:38.258Z   the YUMI AI task is running
+sandbox>      2026-11-23T10:08:11.260Z   YUMI AI is running again (393 s)
+sandbox>      2026-11-23T10:08:11.260Z RESULT ok 1.1.1-r51.1
+sandbox> RESULT PASS 21 licence still active after the update - code ok
+sandbox> step: start time, YUMI started directly (normal priority) vs as the background task
+sandbox> INFO YUMI started directly answers after 58 s (from start: 58 s)
+sandbox> INFO YUMI started as the background task answers after 201 s
+sandbox> RESULT PASS 22 deactivate frees the seat - ✔ YUMI AI was deactivated on this computer. The device seat is free again.
+sandbox> INFO service start to ready for every start (seconds): 66, 65, 79, 81, 232, 57, 83
+sandbox> RESULT PASS 23 service removed and npm uninstall
+sandbox> == R51C sandbox end 2026-11-23T18:15:01 ==
+
+=================== R51C REPORT ===================
+RESULT PASS 0 test registry ready - other parts from https://registry.npmmirror.com
+RESULT PASS 1 YUMI AI 1.0.0 installed from the public registry - 56 s from https://registry.npmmirror.com
+RESULT PASS 2 1.0.0: login token saved and licence activated (real licence server) - ✔ YUMI AI is active
+RESULT PASS 3 1.0.0 background service answers - 2 s after start
+RESULT PASS 4 npm install while 1.0.0 runs: YUMI still works afterwards - npm exit 0, installed 1.1.0, file locked: False, 54 s
+RESULT PASS 5 recommended upgrade: 1.1.0 installed - stop exit 0, npm exit 0, 80 s
+RESULT PASS 6 version is 1.1.0 - YUMI AI 1.1.0 (engine 2026.10.6)
+RESULT PASS 7 service answers after the upgrade (same login token, settings kept) - 2 s after start
+RESULT PASS 8 licence still active after the upgrade (no new activation) - code ok
+RESULT PASS 9 gateway status is clean - Service: Scheduled Task (registered)
+RESULT PASS 10 dashboard page is YUMI AI (no OpenClaw text) - title: YUMI AI - Workspace
+RESULT PASS 11 dashboard app file loads - assets/index-DKIjMdFj.js
+RESULT PASS 12 Feishu and WhatsApp built in
+RESULT PASS 13a ClawHub skill search - @steipete/weather
+RESULT PASS 13b ClawHub skill install - ╭─ ClawHub Security Audit ─────────────────────────────────────────────────────────────╮
+RESULT PASS 14a QQ add-on - exit 0, 106 s
+RESULT PASS 14b WeChat add-on 2.4.10 - exit 0, 136 s
+RESULT PASS 14c Tavily web search settings accepted
+RESULT PASS 14d add-ons loaded after a restart - restart 3 s
+RESULT PASS 15 yumi update --check never offers an older version - YUMI AI 1.1.0 is newer than the offered 1.0.0; nothing to do.
+RESULT PASS 16 the AI cannot run yumi update from a chat
+RESULT PASS 17 service set to the test registry (test step only) and answers - 2 s
+RESULT PASS 18 Update now accepted - target 1.1.1-r51.1
+RESULT PASS 19 Update now: 1.1.0 to the test version, YUMI answers again - update finished after 460 s, answers after 472 s, installed 1.1.1-r51.1
+RESULT PASS 20 update log: RESULT ok, the task started and YUMI seen running again
+RESULT PASS 21 licence still active after the update - code ok
+RESULT PASS 22 deactivate frees the seat - ✔ YUMI AI was deactivated on this computer. The device seat is free again.
+RESULT PASS 23 service removed and npm uninstall
+=== R51C RESULT: 28/28 PASS === (you can close the Sandbox window now; it deletes itself)
+Evidence: D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R51C-SANDBOX-20261123-173900
+Copy everything from '== R51C' down (including all sandbox> lines) and paste it to Claude.
+PS C:\WINDOWS\System32>

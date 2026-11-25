@@ -1,0 +1,720 @@
+# YUMI AI 1.1.0 from npm, fresh Windows Sandbox, owner's own test (24/25 Nov 2026). Licence key and e-mail hidden.
+
+Microsoft Windows [Version 10.0.26100.10075]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\WDAGUtilityAccount>node -v
+v24.22.1
+
+C:\Users\WDAGUtilityAccount>npm install -g yumi-ai@1.1.0 --registry=https://registry.npmmirror.com
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: baileys@7.0.0-rc14
+npm warn Found: audio-decode@3.12.0
+npm warn node_modules/yumi-ai/node_modules/audio-decode
+npm warn   audio-decode@"3.12.0" from yumi-ai@1.1.0
+npm warn   node_modules/yumi-ai
+npm warn     yumi-ai@"1.1.0" from the root project
+npm warn
+npm warn Could not resolve dependency:
+npm warn peerOptional audio-decode@"^2.1.3" from baileys@7.0.0-rc14
+npm warn node_modules/yumi-ai/node_modules/baileys
+npm warn   baileys@"7.0.0-rc14" from yumi-ai@1.1.0
+npm warn   node_modules/yumi-ai
+npm warn
+npm warn Conflicting peer dependency: audio-decode@2.2.3
+npm warn node_modules/audio-decode
+npm warn   peerOptional audio-decode@"^2.1.3" from baileys@7.0.0-rc14
+npm warn   node_modules/yumi-ai/node_modules/baileys
+npm warn     baileys@"7.0.0-rc14" from yumi-ai@1.1.0
+npm warn     node_modules/yumi-ai
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+npm warn deprecated audio-decode@3.12.0: Deprecated: use @audio/decode (npm i @audio/decode). What changed: https://github.com/audiojs/decode/releases
+
+added 486 packages in 54s
+
+192 packages are looking for funding
+  run `npm fund` for details
+npm warn install-scripts 6 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   @google/genai@2.27.0 (preinstall: echo 'preinstall: no-op')
+npm warn install-scripts   baileys@7.0.0-rc14 (preinstall: node ./engine-requirements.js)
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts   koffi@3.3.2 (install: node ./cnoke.cjs -P . -D src/koffi --prebuild --release)
+npm warn install-scripts   protobufjs@7.6.6 (postinstall: node scripts/postinstall)
+npm warn install-scripts   yumi-ai@1.1.0 (preinstall: node scripts/preinstall-package-manager-warning.mjs; postinstall: node scripts/postinstall-bundled-plugins.mjs)
+npm warn install-scripts
+npm warn install-scripts Run `npm install -g --allow-scripts=@google/genai,baileys,esbuild,koffi,protobufjs,yumi-ai` to allow these scripts once, or `npm config set allow-scripts=@google/genai,baileys,esbuild,koffi,protobufjs,yumi-ai --location=user` to allow them for all global installs.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+C:\Users\WDAGUtilityAccount>yumi --version
+YUMI AI 1.1.0 (engine 2026.10.6)
+
+C:\Users\WDAGUtilityAccount>yumi activate YUMI-<hidden>
+|
+o
+
+YUMI AI 1.1.0 (engine 2026.10.6) - Your AI, your way.
+
+✔ YUMI AI is active
+  Plan: Standard  ·  Computers allowed: 10
+  Paid until: 12/18/2026, 5:51:52 PM
+  Last licence check: 11/24/2026, 11:52:05 PM
+  Support: Email: <email hidden>
+  YUMI AI is ready. If the gateway is running it picks this up within a minute.
+
+C:\Users\WDAGUtilityAccount>yumi onboard
+|
+o
+
+YUMI AI 1.1.0 (engine 2026.10.6) - Your AI, your way.
+
+         •
+        :●:
+        ●●●
+     .:●●●●●:.         █   █ █   █ █▄ ▄█ ▀▀█▀▀   █▀▀▀█ ▀▀█▀▀
+ .:•●●●●●●●●●●●•:.      ▀█▀  █   █ █ ▀ █   █     █▀▀▀█   █
+     .:●●●●●:.           ▀   ▀▀▀▀▀ ▀   ▀ ▀▀▀▀▀   ▀   ▀ ▀▀▀▀▀
+        ●●●
+        :●:
+         •
+
+
+T  Hi — I'm YUMI AI. I keep this system running. Let's get you set up.
+|
+o  Setup choices -------------------------------------------------------+
+|                                                                       |
+|  For the full step-by-step wizard, run `yumi onboard --classic`.  |
+|                                                                       |
++-----------------------------------------------------------------------+
+|
+o  Security disclaimer ---------------------------------------------------------+
+|                                                                               |
+|  YUMI AI runs an AI agent with real access to this machine. Security guide:  |
+|                                      |
+|                                                                               |
++-------------------------------------------------------------------------------+
+|
+o  How would you like to start?
+|  Quick start (recommended)
+|
+o  What would you like to create?
+|  One agent
+|
+o  AI detection complete.
+|
+o  AI found --------------------------------------------+
+|                                                       |
+|  No existing AI access was detected on this machine.  |
+|                                                       |
++-------------------------------------------------------+
+|
+o  Recommended installs -------------------------+
+|                                                |
+|  Ollama — Run open models locally              |
+|    https://ollama.com/download                 |
+|  LM Studio — Local model desktop app           |
+|    https://lmstudio.ai/download                |
+|  Claude Code — Anthropic's coding agent CLI    |
+|    https://code.claude.com/docs/en/quickstart  |
+|  Codex CLI — OpenAI's coding agent CLI         |
+|    https://developers.openai.com/codex/cli/    |
+|                                                |
++------------------------------------------------+
+|
+o  Model/auth provider
+|  More…
+|
+o  Model/auth provider
+|  Volcano Engine
+|
+o  Enter Volcano Engine API key
+|  ••••••••••••••••••••••••••••••••••••••••••••••
+|
+|
+o  Inference ready -------------------------------------+
+|                                                       |
+|  Inference verified: volcengine-plan/ark-code-latest  |
+|  AI check: replied in 13.9s                           |
+|                                                       |
++-------------------------------------------------------+
+|
+Workspace OK: ~\.yumi\workspace
+Sessions OK: ~\.yumi\agents\main\sessions
+(||)  Setting up your workspace, gateway, and sessions…|
+o  Local setup --------------------------------------------------------------------------+
+|                                                                                        |
+|  Workspace: ~\.yumi\workspace                                                          |
+|  Gateway: service installation skipped. Run `yumi gateway run` to start it in the  |
+|  foreground.                                                                           |
+|                                                                                        |
++----------------------------------------------------------------------------------------+
+o  Everything's in place.
+|
+—  Everything's in place.
+
+         •
+        :●:
+        ●●●
+     .:●●●●●:.         █   █ █   █ █▄ ▄█ ▀▀█▀▀   █▀▀▀█ ▀▀█▀▀
+ .:•●●●●●●●●●●●•:.      ▀█▀  █   █ █ ▀ █   █     █▀▀▀█   █
+     .:●●●●●:.           ▀   ▀▀▀▀▀ ▀   ▀ ▀▀▀▀▀   ▀   ▀ ▀▀▀▀▀
+        ●●●
+        :●:
+         •
+
+
+23:53:47 [gateway] loading configuration…
+23:53:47 [gateway] resolving authentication…
+23:53:47 [gateway] starting...
+23:53:49 [gateway] shutdown budget at startup: drain=315000ms shutdown=325000ms reserve=10000ms exitMargin=5000ms; source=Gateway stop policy=330000ms
+23:53:49 [gateway] YUMI AI licence: YUMI AI is active
+[gateway] startup phase: gateway.server-start-import starting total=85142.6ms
+[gateway] startup phase: gateway.server-start-import 151.4ms total=85294.0ms start=85142.6ms
+23:53:50 [gateway] startup phase: process.bootstrap 85306.5ms total=85306.5ms
+23:53:52 [gateway] startup phase: state.schema-preflight starting total=88177.4ms
+23:53:53 [gateway] startup phase: state.schema-preflight 485.8ms total=88663.2ms
+23:53:53 [gateway] startup phase: config.auth starting total=88736.6ms
+23:53:55 [gateway] startup phase: config.auth 2160.0ms total=90896.7ms
+23:53:55 [gateway] startup phase: state.desktop-approval-admission starting total=91152.4ms
+23:53:55 [gateway] startup phase: state.desktop-approval-admission 8.1ms total=91160.5ms
+23:53:55 [gateway] startup phase: sessions.admission starting total=91161.6ms
+23:53:55 [gateway] startup phase: sessions.admission 39.3ms total=91200.9ms
+23:53:58 [gateway] starting HTTP server...
+23:53:58 [health-monitor] started (interval: 300s, startup-grace: 60s, channel-connect-grace: 120s)
+23:54:01 [gateway] startup phase: http.bound 0.0ms total=97076.4ms
+23:54:01 [gateway] startup phase: runtime.early starting total=97079.7ms
+23:54:01 [gateway] startup phase: runtime.early.discovery starting total=97085.0ms
+23:54:01 [gateway] startup phase: runtime.early.discovery 5.8ms total=97090.8ms
+23:54:01 [gateway] startup phase: runtime.early.lazy-runtime-imports starting total=97091.9ms
+23:54:01 [gateway] startup phase: runtime.early.lazy-runtime-imports 4.2ms total=97096.2ms
+23:54:01 [gateway] startup phase: runtime.early.skills-listener starting total=97097.4ms
+23:54:01 [gateway] startup phase: runtime.early.skills-listener 2.2ms total=97099.7ms
+23:54:01 [gateway] startup phase: runtime.early 20.8ms total=97100.4ms
+23:54:01 [gateway] startup phase: post-attach.system-ca starting total=97125.8ms
+23:54:01 [gateway] startup phase: post-attach.system-ca 1.3ms total=97127.1ms
+23:54:01 [gateway] startup phase: sidecars.main-session-recovery starting total=97131.9ms
+23:54:01 [gateway] startup phase: plugins.runtime-post-bind starting total=97135.8ms
+23:54:02 [gateway] startup phase: plugins.runtime-post-bind 593.5ms total=97729.3ms
+23:54:02 [gateway] startup phase: plugins.runtime-attach starting total=97730.4ms
+23:54:02 [gateway] startup phase: plugins.runtime-attach 8.0ms total=97738.4ms
+23:54:02 [gateway] startup phase: sidecars.main-session-recovery 621.0ms total=97752.9ms
+23:54:02 [gateway] startup phase: sidecars.worker-environments starting total=97754.8ms
+23:54:02 [gateway] agent model: volcengine-plan/ark-code-latest (thinking=medium, fast=off)
+23:54:02 [gateway] http server listening (15 plugins: anthropic, browser, canvas, cua-computer, device-pair, file-transfer, geolocation, github, linux-node, memory-core, ollama, openai, talk-voice, volcengine, xai; 12.7s)
+23:54:02 [gateway] log file: C:\Users\WDAGUtilityAccount\AppData\Local\Temp\openclaw\openclaw-yumi-2026-11-24.log
+23:54:02 [gateway] Older local CLI/SDK versions can bypass Gateway state mutation routing. Use matching CLI/SDK and Gateway versions; direct state writes from another process while this Gateway owns state are unsupported.
+23:54:02 [gateway] native runtime: {"pid":10672,"platform":"win32","arch":"x64","node":"24.22.1","v8":"13.6.233.17-node.58","uv":"1.52.1","openssl":"3.5.9","sqlite":"3.53.4","sqliteClose":{"explicitSqliteCloseReleasesNativeResources":true,"decided":true,"reason":"Node runtime"}}
+23:54:02 [gateway] worker startup state: {"workerCount":8,"workerLifecycle":[{"script":"other","started":1,"retired":[{"reason":"exit","count":1}]},{"script":"gateway-state-owner-heartbeat.worker.js","started":3,"retired":[{"reason":"exit","count":2}]},{"script":"sqlite-store.worker.js","started":1,"retired":[]},{"script":"worker-native-lifecycle.worker.js","started":1,"retired":[]},{"script":"openclaw-state-read.worker.js","started":2,"retired":[]},{"script":"session-transcript.worker.js","started":1,"retired":[]},{"script":"provider-prompt-state.worker.js","started":1,"retired":[]},{"script":"openclaw-state-lease-heartbeat.worker.js","started":1,"retired":[]}],"compute":{"limit":15,"active":0,"waitingPools":0,"pendingTasks":0,"pendingBytes":0}}
+23:54:02 [gateway] startup phase: sidecars.worker-environments 107.6ms total=97862.3ms
+23:54:02 [gateway] starting channels and sidecars...
+23:54:02 [gateway] startup phase: sidecars.internal-hooks starting total=97866.4ms
+23:54:02 [hooks] loaded 1 internal hook handler
+23:54:02 [gateway] startup phase: sidecars.internal-hooks 41.0ms total=97907.5ms
+23:54:02 [gateway] startup phase: sidecars.model-runtime starting total=97908.5ms
+23:54:02 [gateway] startup phase: sidecars.model-runtime 179.1ms total=98087.5ms
+23:54:02 [gateway] startup phase: sidecars.reply-runtime starting total=98090.8ms
+23:54:03 [gateway] startup phase: sidecars.reply-runtime 300.0ms total=98390.8ms
+23:54:03 [gateway] startup phase: sidecars.chat-metadata starting total=98391.9ms
+23:54:03 [gateway] startup phase: sidecars.chat-metadata 1.9ms total=98393.8ms
+23:54:03 [gateway] startup phase: sidecars.channels starting total=98394.7ms
+23:54:03 [gateway] startup phase: sidecars.channels 1.6ms total=98396.3ms
+23:54:03 [gateway] startup phase: sidecars.plugin-services starting total=98397.2ms
+23:54:03 [plugins] memory-core: created managed dreaming cron job.
+23:54:03 [gateway] startup phase: sidecars.plugin-services 183.9ms total=98581.1ms
+23:54:03 [gateway] startup outcomes: internal-hooks=loaded; internal-startup-hook=scheduled; gateway-start-hooks=scheduled; gmail-watcher=skipped (hooks-disabled); gmail-model=skipped (not-configured)
+23:54:03 [gateway] ready
+23:54:03 [gateway] startup phase: runtime.worker-pool-metrics starting total=98587.3ms
+23:54:03 [gateway] startup phase: runtime.worker-pool-metrics 4.9ms total=98592.2ms
+23:54:03 [gateway] startup phase: ready 1.2ms total=98593.4ms
+23:54:03 [heartbeat] started
+23:54:03 [gateway] startup phase: sidecars.subagent-recovery starting total=99205.0ms
+23:54:03 [gateway] startup phase: post-ready.startup-maintenance starting total=99208.1ms
+23:54:03 [gateway] startup phase: startup.maintenance.plugin-registry starting total=99221.0ms
+23:54:03 [gateway] startup phase: startup.maintenance.channels starting total=99225.5ms
+23:54:03 [gateway] startup phase: startup.maintenance.sessions starting total=99228.3ms
+23:54:03 [gateway] startup phase: startup.maintenance.pairing starting total=99229.3ms
+23:54:03 [gateway] startup phase: startup.maintenance.sessions 4.4ms total=99232.7ms
+23:54:03 [gateway] startup phase: startup.maintenance.channels 9.0ms total=99234.5ms
+23:54:03 [gateway] startup phase: startup.maintenance.pairing 10.6ms total=99240.0ms
+23:54:03 [gateway] startup phase: sidecars.subagent-recovery 39.6ms total=99244.6ms
+23:54:04 [gateway] startup phase: startup.maintenance.plugin-registry 737.3ms total=99958.2ms
+23:54:04 [gateway] startup phase: post-ready.startup-maintenance 751.5ms total=99959.6ms
+23:54:04 Continue in your browser: Opening the Control UI dashboard and waiting for it to connect…
+23:54:05 [gateway] device pairing auto-approved device=682f6d3256dd0d4a9c7c3f402ee7804c7c3a8cc135879c38334506c8cad83932 role=operator
+23:54:06 [ws] webchat connected conn=c38cb611-144d-4840-94d8-3a1ba2f7f706 remote=127.0.0.1 client=openclaw-control-ui webchat v2026.10.6 build=2026.10.6-b57a89d910cf-2026-11-23T14-34-40.454Z
+23:54:06 [ws] ⇄ res ✓ sessions.list 55ms source=sidebar rowMode=compact limit=200 offset=0 filterKind=includeGlobal+includeUnknown+configuredAgentsOnly+agentId bytes=718 conn=c38cb611…f706 id=3:5b0090ee-7…51ab
+23:54:06 [ws] ⇄ res ✓ update.status 200ms bytes=121 conn=c38cb611…f706 id=5:7b3ed818-a…7059
+23:54:06 [ws] ⇄ res ✓ presence.activity 250ms bytes=92 conn=c38cb611…f706 id=6:d7b72122-7…02b3
+23:54:06 [ws] ⇄ res ✓ plugin.surface.refresh 222ms bytes=227 conn=c38cb611…f706 id=9:5cfa9af5-5…7451
+23:54:06 [ws] ⇄ res ✓ plugins.controlUi.list 301ms bytes=190 conn=c38cb611…f706 id=7:2a781a1f-0…10ff
+23:54:06 [ws] ⇄ res ✓ question.list 284ms bytes=98 conn=c38cb611…f706 id=10:c47b3633-…fdc6
+23:54:06 [ws] ⇄ res ✓ models.authStatus 305ms bytes=7047 conn=c38cb611…f706 id=12:47eb2065-…1703
+23:54:06 [ws] ⇄ res ✓ agents.list 472ms bytes=869 conn=c38cb611…f706 id=8:b730ed8f-0…f24d
+23:54:06 [ws] ⇄ res ✓ sessions.describe 406ms bytes=98 conn=c38cb611…f706 id=14:1bf33137-…ac45
+23:54:06 [ws] ⇄ res ✓ exec.approval.list 279ms bytes=84 conn=c38cb611…f706 id=15:3deaf801-…65dc
+23:54:06 [ws] ⇄ res ✓ plugin.approval.list 282ms bytes=84 conn=c38cb611…f706 id=16:d4102fc6-…b540
+23:54:06 [ws] ⇄ res ✓ openclaw.approval.list 284ms bytes=84 conn=c38cb611…f706 id=17:8072aea1-…817d
+23:54:06 [ws] ⇄ res ✗ mcp.app.discover 462ms errorCode=FORBIDDEN errorMessage=The requested session is unavailable; open an existing session first. bytes=227 conn=c38cb611…f706 id=13:4d06c161-…aea7
+23:54:07 [ws] ⇄ res ✓ config.get 1225ms bytes=13582 conn=c38cb611…f706 id=4:4f01534d-8…d263
+23:54:07 [ws] ⇄ res ✓ board.get 1071ms bytes=150 conn=c38cb611…f706 id=18:ff255c13-…3585
+23:54:07 [ws] ⇄ res ✓ agent.identity.get 1250ms bytes=148 conn=c38cb611…f706 id=11:fe12e9f8-…288c
+23:54:07 [ws] ⇄ res ✓ sessions.viewers.set 1095ms bytes=117 conn=c38cb611…f706 id=21:6a5daac8-…a04f
+23:54:07 [ws] ⇄ res ✓ talk.catalog 1258ms bytes=3648 conn=c38cb611…f706 id=22:5c3daab7-…5845
+23:54:07 [ws] ⇄ res ✓ controlUi.sessionPullRequests.subscribe 1168ms bytes=102 conn=c38cb611…f706 id=23:abdcfd46-…9cc7
+23:54:07 [ws] ⇄ res ✓ yumi.licence.status 1198ms bytes=448 conn=c38cb611…f706 id=25:f7af6baa-…e1c1
+23:54:07 [ws] ⇄ res ✓ sessions.observer.visibility 379ms bytes=93 conn=c38cb611…f706 id=26:bc3de32e-…cad2
+[sqlite/transaction] slow SQLite transaction hold async=false database=C:\Users\WDAGUtilityAccount\.yumi\state\openclaw.sqlite operation=devicePairing.verifyToken elapsedMs=1032 phases={"prepareMs":2,"beginMs":0,"sqlMs":12,"hostAdmissionWaitMs":1020,"commitMs":0} isMainThread=false mode=immediate pid=10672 threadId=5 thresholdMs=1000
+23:54:07 [ws] ⇄ res ✓ projects.list 1459ms bytes=284 conn=c38cb611…f706 id=19:667a41f6-…5949
+23:54:07 Continue in your browser: Dashboard connected — continuing in your browser.
+23:54:07 Dashboard: http://127.0.0.1:18790/
+23:54:07 Gateway is running in the foreground. Press Ctrl+C to stop.
+23:54:07 To keep the Gateway running in the background later: yumi gateway install
+23:54:07 Run yumi to open the TUI, or yumi dashboard to reopen the web dashboard.
+23:54:07 [ws] ⇄ res ✓ users.prefs.get 107ms bytes=110 conn=c38cb611…f706 id=27:35bcbf34-…5f01
+23:54:07 [ws] ⇄ res ✓ sessions.messages.subscribe 1418ms bytes=253 conn=c38cb611…f706 id=24:6c849f86-…f36a
+23:54:11 [ws] ⇄ res ✓ chat.startup 3708ms bytes=1496 conn=c38cb611…f706 id=28:50093df7-…2881
+23:54:11 [ws] ⇄ res ✓ mentions.list 154ms bytes=166 conn=c38cb611…f706 id=30:87a8862b-…5ff8
+23:54:11 [ws] ⇄ res ✓ sessions.groups.defaults 75ms bytes=97 conn=c38cb611…f706 id=33:29ebd52e-…6a22
+23:54:11 [ws] ⇄ res ✓ taskSuggestions.list 81ms bytes=100 conn=c38cb611…f706 id=34:b4b6e104-…6d0e
+23:54:12 [ws] ⇄ res ✓ sessions.branches.list 119ms bytes=97 conn=c38cb611…f706 id=36:dc7e6468-…7fae
+23:54:12 [ws] ⇄ res ✓ session.discussion.info 123ms bytes=98 conn=c38cb611…f706 id=37:7e493a4b-…02ed
+23:54:12 [ws] ⇄ res ✓ sessions.companion.state 127ms bytes=98 conn=c38cb611…f706 id=38:410b8d70-…2e9d
+23:54:12 [ws] ⇄ res ✓ sessions.list 61ms source=sidebar rowMode=compact limit=1 offset=0 filterKind=includeGlobal+includeUnknown+excludeSubagents+excludeCron+excludeSystem+configuredAgentsOnly bytes=811 conn=c38cb611…f706 id=42:2ba44d4a-…ee42
+23:54:12 [ws] ⇄ res ✓ controlUi.sessionPullRequests.subscribe 149ms bytes=101 conn=c38cb611…f706 id=39:fdf8d609-…2391
+23:54:12 [ws] ⇄ res ✓ cron.status 155ms bytes=329 conn=c38cb611…f706 id=41:bae8290d-…8ec6
+23:54:12 [ws] ⇄ res ✓ cron.list 158ms bytes=1102 conn=c38cb611…f706 id=40:cb2fdd74-…db6f
+23:54:12 [gateway] external session catalog HOME fallback skipped: isolated state; configure an explicit root to enable reason=isolated_state
+23:54:12 [ws] ⇄ res ✓ chat.metadata 1223ms bytes=22748 conn=c38cb611…f706 id=31:470db5f0-…67a6
+23:54:13 [ws] ⇄ res ✓ progressCard.get 1388ms bytes=95 conn=c38cb611…f706 id=32:d4128000-…bb02
+23:54:14 [ws] ⇄ res ✓ system.info 3084ms bytes=1234 conn=c38cb611…f706 id=35:cfb2fe20-…f337
+23:54:22 [ws] ⇄ res ✓ models.list 16489ms bytes=37244 conn=c38cb611…f706 id=catalog:c38c…f706
+23:54:23 [ws] ⇄ res ✓ models.list 16996ms bytes=37200 conn=c38cb611…f706 id=20:54c660a2-…55c3
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/skills/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/workspace/.agents/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/agents/main/agent/workshop-skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/workspace/.agents/skills/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/agents/main/agent/workshop-skills/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/workspace/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/workspace/skills/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/AppData/Roaming/npm/node_modules/yumi-ai/dist/extensions/browser/skills/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/AppData/Roaming/npm/node_modules/yumi-ai/dist/extensions/canvas/skills/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/AppData/Roaming/npm/node_modules/yumi-ai/dist/extensions/browser/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/AppData/Roaming/npm/node_modules/yumi-ai/dist/extensions/canvas/skills) every 30000 ms: fs-safe did not report a reason
+23:55:32 [ws] ⇄ res ✓ talk.catalog 81ms bytes=3648 conn=c38cb611…f706 id=53:90a21150-…e0ec
+23:55:43 [ws] ⇄ res ✓ chat.send 199ms runId=0ac16a9e-43dc-481a-9956-321cd97104da bytes=215 conn=c38cb611…f706 id=57:2d0e0d74-…7bcd
+23:55:48 [sessions/lifecycle] slow session lifecycle operation pid=10672 threadId=0 isMainThread=true diagnosticEpoch=625a393dba007baa omittedObservations=0 operationId=2 operation=lifecycle sessionScopeHash=971cd97e55c7958866376b9a9f6e3f883e878a4458ef4fc405278752b2e8beb2 identityCount=1 operationTraceId=f125cfcb35dd90f620f0c922056dc1e8 operationSpanId=450d88c63a013277 elapsedMs=4546 completionDelayMs=0 mutationQueueWaitMs=0 lifecycleQueueWaitMs=0 phaseDurationsMs={"prepare":0,"run":4546,"finalize":0} signalAborted=false
+23:55:52 [ws] ⇄ res ✓ session.members.listEvidence 172ms bytes=430 conn=c38cb611…f706 id=62:e8660393-…1b4a
+23:55:52 [ws] ⇄ res ✓ sessions.github.options 198ms bytes=281 conn=c38cb611…f706 id=61:7bd4cf45-…dde1
+23:55:52 [ws] ⇄ res ✓ session.reactions.list 309ms bytes=149 conn=c38cb611…f706 id=60:ce8470fb-…4521
+23:55:52 [ws] ⇄ res ✓ models.list 522ms bytes=37200 conn=c38cb611…f706 id=58:1ba39abf-…3772
+23:55:53 [ws] ⇄ res ✓ chat.history 1013ms bytes=2477 conn=c38cb611…f706 id=63:6a52e011-…8dad
+23:55:54 [ws] ⇄ res ✓ skills.status 410ms bytes=51460 conn=c38cb611…f706 id=65:a2103df4-…ba53
+23:55:54 [ws] ⇄ res ✓ skills.library.list 468ms bytes=305 conn=c38cb611…f706 id=66:75bc43ee-…6a04
+23:55:57 [agent/embedded] tool-search: cataloged 59 tools behind compact prompt surface
+23:56:00 [ws] ⇄ res ✓ chat.history 4446ms bytes=3633 conn=c38cb611…f706 id=67:42c3cbb0-…876e
+23:56:00 [ws] ⇄ res ✓ chat.history 4793ms bytes=3633 conn=c38cb611…f706 id=68:4bebe1ca-…af7a
+23:56:00 [gateway] slow chat send 16545ms stage=startup ack=200ms preparation=7272ms replyContext=0ms authoring=3ms replyInitialization=9264ms dispatch=1ms
+23:56:00 [ws] ⇄ res ✓ chat.history 50ms bytes=2511 conn=c38cb611…f706 id=75:16c08fe8-…8cd2
+23:56:00 [ws] ⇄ res ✓ models.list 294ms bytes=37200 conn=c38cb611…f706 id=74:fbe204ac-…812c
+23:56:01 [ws] ⇄ res ✓ sessions.branches.list 1129ms bytes=237 conn=c38cb611…f706 id=69:af7141d9-…f94f
+23:56:03 [provider-transport-fetch] [model-fetch] response provider=volcengine-plan api=openai-completions model=ark-code-latest status=200 elapsedMs=2506 dispatcher=new contentType=text/event-stream
+23:56:09 [ws] ⇄ res ✓ node.list 50ms bytes=113 conn=c38cb611…f706 id=87:9bf75eaf-…be6d
+23:56:09 [ws] ⇄ res ✓ environments.list 54ms bytes=568 conn=c38cb611…f706 id=86:36e4bf8a-…9437
+23:56:12 [ws] ⇄ res ✓ system.info 3041ms bytes=1280 conn=c38cb611…f706 id=88:16d45062-…9f2d
+23:56:29 [ws] ⇄ res ✓ models.list 146ms bytes=37179 conn=c38cb611…f706 id=100:cff284f7…42df
+23:56:29 [ws] ⇄ res ✓ cron.runs 665ms bytes=162 conn=c38cb611…f706 id=96:b7087643-…c3fc
+23:56:43 [ws] ⇄ res ✓ plugins.catalog.categories 376ms bytes=8233 conn=c38cb611…f706 id=103:2ff47396…4870
+23:56:44 [ws] ⇄ res ✓ plugins.catalog.browse 1055ms bytes=162794 conn=c38cb611…f706 id=104:09ea87aa…eba8
+23:56:53 [fetch-timeout] fetch timeout after 5000ms (elapsed 5001ms) operation=fetchWithSsrFGuard url=https://avatars.githubusercontent.com/u/83839061
+23:56:57 [fetch-timeout] fetch timeout after 5000ms (elapsed 5011ms) operation=media response headers url=https://github.com/mem0ai.png
+23:57:03 [fetch-timeout] fetch timeout after 5000ms (elapsed 5007ms) operation=media response headers url=https://github.com/xiangxinai/openguardrails/blob/main/frontend/public/logo-dark.png
+23:57:04 [ws] ⇄ res ✓ tools.catalog 238ms bytes=20023 conn=c38cb611…f706 id=106:248c0089…13f3
+23:57:04 [ws] ⇄ res ✓ plugins.inspect 240ms bytes=2072 conn=c38cb611…f706 id=107:8026adfd…85ba
+23:57:06 [fetch-timeout] fetch timeout after 5000ms (elapsed 5005ms) operation=fetchWithSsrFGuard url=https://clawhub.ai/api/v1/skill-icons/9ed7c15c58a7702d0c46e4507caadfe9bec0e709c736122e751a1001e389c672
+23:57:07 [ws] ⇄ res ✓ plugins.catalog.get 2280ms bytes=3897 conn=c38cb611…f706 id=108:29ca1386…c917
+23:57:08 [fetch-timeout] fetch timeout after 5000ms (elapsed 5005ms) operation=fetchWithSsrFGuard url=https://avatars.githubusercontent.com/u/17515813
+23:57:16 [fetch-timeout] fetch timeout after 5000ms (elapsed 5015ms) operation=fetchWithSsrFGuard url=https://avatars.githubusercontent.com/u/8470346
+23:57:22 [fetch-timeout] fetch timeout after 5000ms (elapsed 5002ms) operation=fetchWithSsrFGuard url=https://avatars.githubusercontent.com/u/6995990
+23:57:22 [fetch-timeout] fetch timeout after 5000ms (elapsed 5001ms) operation=fetchWithSsrFGuard url=https://avatars.githubusercontent.com/u/58931545
+23:57:39 [provider-transport-fetch] [model-fetch] response provider=volcengine-plan api=openai-completions model=ark-code-latest status=200 elapsedMs=18448 dispatcher=new contentType=text/event-stream
+23:57:41 [ws] ⇄ res ✓ plugins.catalog.browse 350ms bytes=162794 conn=c38cb611…f706 id=117:e6d514ec…1bea
+23:57:41 [ws] ⇄ res ✓ plugins.catalog.browse 412ms bytes=162794 conn=c38cb611…f706 id=118:1218b98d…1f83
+23:57:43 [provider-transport-fetch] [model-fetch] response provider=volcengine-plan api=openai-completions model=ark-code-latest status=200 elapsedMs=2429 dispatcher=reused contentType=text/event-stream
+23:57:48 [ws] ⇄ res ✓ controlUi.linkPreview 5055ms bytes=124931 conn=c38cb611…f706 id=120:41c7dd23…2382
+23:58:00 [ws] ⇄ res ✓ openclaw.chat 40387ms bytes=661 conn=c38cb611…f706 id=114:ea497a57…83c9
+23:58:01 [agent/embedded] embedded run timeout: runId=openclaw-greeting-f5bb29cc-e6c2-4b69-abf6-a5f579e93195 sessionId=openclaw-greeting-f5bb29cc-e6c2-4b69-abf6-a5f579e93195-session timeoutMs=20000
+23:58:13 [fetch-timeout] fetch timeout after 5000ms (elapsed 5003ms) operation=fetchWithSsrFGuard url=https://clawhub.ai/og/profile
+23:58:13 [ws] ⇄ res ✓ controlUi.linkPreview 6592ms bytes=1308 conn=c38cb611…f706 id=123:8ae0bf2c…980d
+23:58:14 [ws] ⇄ res ✓ artifacts.list 61ms bytes=99 conn=c38cb611…f706 id=129:06be3302…c452
+23:58:26 [ws] ⇄ res ✓ system.info 3015ms bytes=1276 conn=c38cb611…f706 id=133:9752326a…eea8
+23:58:36 [ws] ⇄ res ✓ models.list 101ms bytes=37179 conn=c38cb611…f706 id=149:f6a463cb…c95d
+23:59:16 [ws] ⇄ res ✓ system.info 2678ms bytes=1252 conn=c38cb611…f706 id=157:910448dd…34da
+23:59:26 [ws] ⇄ res ✓ wizard.start 886ms bytes=291 conn=c38cb611…f706 id=160:5efeb589…f7c6
+23:59:37 [ws] ⇄ res ✓ wizard.next 1525ms bytes=367 conn=c38cb611…f706 id=163:6a83abd3…aa2b
+00:00:09 [ws] ⇄ res ✓ talk.catalog 73ms bytes=3649 conn=c38cb611…f706 id=177:54e9b626…f064
+00:00:09 [ws] ⇄ res ✓ voicewake.get 77ms bytes=115 conn=c38cb611…f706 id=176:61b4ba5a…ddf7
+00:00:20 [ws] ⇄ res ✓ system.info 2766ms bytes=1245 conn=c38cb611…f706 id=179:51de703d…d496
+00:00:44 [ws] ⇄ res ✓ usage.status 60ms bytes=143 conn=c38cb611…f706 id=185:49b72735…ea1c
+00:00:46 [ws] ⇄ res ✓ sessions.usage 2024ms bytes=1505 conn=c38cb611…f706 id=186:bd8598c6…bd4c
+00:00:53 [ws] ⇄ res ✓ webSearch.status 455ms bytes=9551 conn=c38cb611…f706 id=188:dad12c49…b465
+00:01:15 [ws] ⇄ res ✓ skills.status 521ms bytes=51461 conn=c38cb611…f706 id=197:6ffae1a0…63b7
+00:01:29 [ws] ⇄ res ✓ config.schema.lookup 70ms bytes=1238 conn=c38cb611…f706 id=199:38365844…16e0
+00:01:29 [ws] ⇄ res ✓ plugins.list 95ms bytes=114066 conn=c38cb611…f706 id=200:68d4f157…2dae
+00:01:29 [ws] ⇄ res ✓ doctor.memory.status 231ms bytes=1377 conn=c38cb611…f706 id=201:374d31b6…798b
+00:02:14 [ws] ⇄ res ✓ models.list 167ms bytes=40142 conn=c38cb611…f706 id=209:54b1c317…2dd5
+00:02:14 [ws] ⇄ res ✓ health 176ms cached=true bytes=1762 conn=c38cb611…f706 id=212:789e991c…79f1
+00:02:14 [ws] ⇄ res ✓ status 190ms bytes=3175 conn=c38cb611…f706 id=211:3f890f05…2fa4
+00:02:49 [ws] ⇄ res ✓ mcp.app.discover 53ms bytes=113 conn=c38cb611…f706 id=232:b2edfa9c…dc61
+00:02:49 [ws] ⇄ res ✓ openclaw.chat.history 52ms bytes=95 conn=c38cb611…f706 id=234:84a72413…3870
+00:02:56 [ws] ⇄ res ✓ sessions.branches.list 73ms bytes=311 conn=c38cb611…f706 id=242:12f56012…23b1
+00:02:56 [ws] ⇄ res ✓ models.list 113ms bytes=37201 conn=c38cb611…f706 id=239:faa184ad…8fdd
+00:02:56 [ws] ⇄ res ✓ sessions.patch 132ms bytes=1984 conn=c38cb611…f706 id=241:65789148…e290
+00:03:10 [ws] ⇄ res ✓ chat.send 289ms runId=40e905d7-8650-4a1a-bc5b-2277f95d1415 bytes=231 conn=c38cb611…f706 id=251:1865b445…5fde
+00:03:11 [ws] ⇄ res ✓ chat.history 50ms bytes=9437 conn=c38cb611…f706 id=253:d920dbdb…da46
+00:03:11 [agent/embedded] tool-search: cataloged 59 tools behind compact prompt surface
+00:03:13 [gateway] slow chat send 2257ms stage=startup ack=290ms preparation=1919ms replyContext=0ms authoring=5ms replyInitialization=308ms dispatch=22ms
+00:03:13 [agent/embedded] [prompt-cache] message 0 (user) differs from the previous request; history must be append-only; changed fields: envelope.timestamp, envelope.__openclaw sessionKey=agent:main:main
+00:03:18 [provider-transport-fetch] [model-fetch] response provider=volcengine-plan api=openai-completions model=ark-code-latest status=200 elapsedMs=4454 dispatcher=new contentType=text/event-stream
+00:03:58 [ws] ⇄ res ✓ sessions.patch 51ms bytes=2123 conn=c38cb611…f706 id=265:564550f2…1cde
+00:04:50 [ws] ⇄ res ✓ chat.send 218ms runId=45b8a5d6-e63e-4fc4-8be0-8264c20bc7d0 bytes=229 conn=c38cb611…f706 id=275:7740bddd…a487
+00:04:51 [agent/embedded] tool-search: cataloged 59 tools behind compact prompt surface
+00:04:52 [gateway] slow chat send 1953ms stage=startup ack=219ms preparation=1677ms replyContext=0ms authoring=3ms replyInitialization=253ms dispatch=19ms
+00:05:42 [ws] ⇄ res ✓ talk.catalog 73ms bytes=3649 conn=c38cb611…f706 id=289:8587f8ff…a07b
+00:10:24 [diagnostic] liveness heartbeat delayed: overdue=265541ms elapsed=295541ms; deferring recovery decisions
+00:10:24 [health] host timing gap detected: process was frozen ~259334ms; restarting channels when idle and refreshing health
+00:10:24 [health] host thaw channel restart deferred: gateway still has active work
+00:10:24 [provider-transport-fetch] [model-fetch] error provider=volcengine-plan api=openai-completions model=ark-code-latest elapsedMs=331559 name=Error code=undefined causeName=undefined causeCode=undefined message=LLM idle timeout (120s): no response from model
+00:10:24 [ws] closed before connect conn=928faa9a-b9b6-4d09-b22d-2b02fa5b7cda peer=127.0.0.1:59994->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=4 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=59994 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:59994->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=1261242d-86ca-425b-8f65-0a11dd3f6141 peer=127.0.0.1:54233->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=9 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=54233 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:54233->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=f1e0d0d6-eb69-41ff-974e-9dca77478365 peer=127.0.0.1:50416->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=15 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=50416 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:50416->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=cb860236-4210-4f8e-aac9-3f694fa749fe peer=127.0.0.1:60968->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=18 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=60968 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:60968->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=505e53e2-e4be-4ff1-9ace-b76437ca6bcc peer=127.0.0.1:63755->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=21 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=63755 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:63755->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=467e10e9-2ec9-4b6e-941e-c1e3976849d7 peer=127.0.0.1:61322->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=24 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=61322 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:61322->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=b08c9db4-5371-41ce-b8b6-800bc8d671b3 peer=127.0.0.1:49949->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=26 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=49949 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:49949->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=fec43141-2f12-4697-883c-d3d92a07d751 peer=127.0.0.1:65118->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=31 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=65118 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:65118->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=84316c2f-dbd4-4a6c-8fed-091984e149fd peer=127.0.0.1:50916->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=39 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=50916 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:50916->127.0.0.1:18790
+00:10:24 [ws] webchat disconnected code=1006 reason=n/a conn=c38cb611-144d-4840-94d8-3a1ba2f7f706
+00:10:24 [agent/embedded] transient same-model retry 1/8 for volcengine-plan/ark-code-latest reason=timeout: delayMs=763
+00:10:24 [ws] webchat connected conn=07a1621a-571c-4173-85df-f4b3e59a2741 remote=127.0.0.1 client=openclaw-control-ui webchat v2026.10.6 build=2026.10.6-b57a89d910cf-2026-11-23T14-34-40.454Z
+00:10:24 [ws] ⇄ res ✓ mcp.app.discover 51ms bytes=112 conn=07a1621a…2741 id=13:846a356b-…1fa3
+00:10:24 [ws] ⇄ res ✓ talk.catalog 108ms bytes=3648 conn=07a1621a…2741 id=18:96555590-…499b
+00:10:24 [ws] ⇄ res ✓ sessions.describe 91ms bytes=2695 conn=07a1621a…2741 id=19:9381aeeb-…1ffc
+00:10:24 [ws] ⇄ res ✓ controlUi.sessionPullRequests.subscribe 93ms bytes=102 conn=07a1621a…2741 id=20:ae86ddb6-…66f0
+00:10:24 [ws] ⇄ res ✓ session.reactions.list 120ms bytes=149 conn=07a1621a…2741 id=16:c0ffc3a6-…f768
+00:10:24 [ws] ⇄ res ✓ board.get 127ms bytes=150 conn=07a1621a…2741 id=17:221b3af5-…dc18
+00:10:24 [ws] ⇄ res ✓ sessions.viewers.set 111ms bytes=117 conn=07a1621a…2741 id=22:686caa73-…c65b
+00:10:24 [ws] ⇄ res ✓ plugin.surface.refresh 84ms bytes=228 conn=07a1621a…2741 id=23:73ef6ba7-…ac28
+00:10:24 [ws] ⇄ res ✓ themes.list 192ms bytes=2860 conn=07a1621a…2741 id=14:bfc6d0a2-…5d20
+00:10:24 [ws] ⇄ res ✓ projects.list 201ms bytes=284 conn=07a1621a…2741 id=12:34bfebd8-…bf8e
+00:10:24 [ws] ⇄ res ✓ session.members.listEvidence 150ms bytes=430 conn=07a1621a…2741 id=25:03e96cd6-…f1d6
+00:10:24 [ws] ⇄ res ✓ sessions.github.options 160ms bytes=281 conn=07a1621a…2741 id=24:b4cd655b-…6e7f
+00:10:24 [ws] ⇄ res ✓ models.list 297ms bytes=37200 conn=07a1621a…2741 id=10:99d7d0f7-…0c84
+00:10:24 [ws] ⇄ res ✓ sessions.messages.subscribe 282ms bytes=253 conn=07a1621a…2741 id=21:c52d4df1-…1cc3
+00:10:25 [ws] ⇄ res ✓ agent.identity.get 375ms bytes=148 conn=07a1621a…2741 id=11:8a497c0b-…1f32
+00:10:25 [ws] ⇄ res ✓ sessions.usage 207ms bytes=5940 conn=07a1621a…2741 id=33:1fe55164-…ec48
+00:10:25 [ws] ⇄ res ✓ chat.startup 144ms bytes=66543 conn=07a1621a…2741 id=39:4edee97e-…7202
+00:10:25 [agent/embedded] tool-search: cataloged 59 tools behind compact prompt surface
+00:10:32 [ws] ⇄ res ✓ talk.catalog 80ms bytes=3648 conn=07a1621a…2741 id=45:254b9077-…ea64
+00:10:32 [ws] ⇄ res ✓ usage.status 82ms bytes=124 conn=07a1621a…2741 id=46:c83fdc4f-…427f
+00:10:32 [ws] ⇄ res ✓ sessions.usage 138ms bytes=7649 conn=07a1621a…2741 id=47:1fdd72ba-…e083
+00:10:32 [ws] ⇄ res ✓ sessions.usage 51ms bytes=7599 conn=07a1621a…2741 id=49:77fe1c1d-…72db
+00:10:40 [ws] ⇄ res ✓ system.info 3024ms bytes=1269 conn=07a1621a…2741 id=56:89b3954c-…4b53
+
+
+
+
+
+
+.............................
+|  Workspace: ~\.yumi\workspace                                                          |
+|  Gateway: service installation skipped. Run `yumi gateway run` to start it in the  |
+|  foreground.                                                                           |
+|                                                                                        |
++----------------------------------------------------------------------------------------+
+o  Everything's in place.
+|
+—  Everything's in place.
+
+         •
+        :●:
+        ●●●
+     .:●●●●●:.         █   █ █   █ █▄ ▄█ ▀▀█▀▀   █▀▀▀█ ▀▀█▀▀
+ .:•●●●●●●●●●●●•:.      ▀█▀  █   █ █ ▀ █   █     █▀▀▀█   █
+     .:●●●●●:.           ▀   ▀▀▀▀▀ ▀   ▀ ▀▀▀▀▀   ▀   ▀ ▀▀▀▀▀
+        ●●●
+        :●:
+         •
+
+
+23:53:47 [gateway] loading configuration…
+23:53:47 [gateway] resolving authentication…
+23:53:47 [gateway] starting...
+23:53:49 [gateway] shutdown budget at startup: drain=315000ms shutdown=325000ms reserve=10000ms exitMargin=5000ms; source=Gateway stop policy=330000ms
+23:53:49 [gateway] YUMI AI licence: YUMI AI is active
+[gateway] startup phase: gateway.server-start-import starting total=85142.6ms
+[gateway] startup phase: gateway.server-start-import 151.4ms total=85294.0ms start=85142.6ms
+23:53:50 [gateway] startup phase: process.bootstrap 85306.5ms total=85306.5ms
+23:53:52 [gateway] startup phase: state.schema-preflight starting total=88177.4ms
+23:53:53 [gateway] startup phase: state.schema-preflight 485.8ms total=88663.2ms
+23:53:53 [gateway] startup phase: config.auth starting total=88736.6ms
+23:53:55 [gateway] startup phase: config.auth 2160.0ms total=90896.7ms
+23:53:55 [gateway] startup phase: state.desktop-approval-admission starting total=91152.4ms
+23:53:55 [gateway] startup phase: state.desktop-approval-admission 8.1ms total=91160.5ms
+23:53:55 [gateway] startup phase: sessions.admission starting total=91161.6ms
+23:53:55 [gateway] startup phase: sessions.admission 39.3ms total=91200.9ms
+23:53:58 [gateway] starting HTTP server...
+23:53:58 [health-monitor] started (interval: 300s, startup-grace: 60s, channel-connect-grace: 120s)
+23:54:01 [gateway] startup phase: http.bound 0.0ms total=97076.4ms
+23:54:01 [gateway] startup phase: runtime.early starting total=97079.7ms
+23:54:01 [gateway] startup phase: runtime.early.discovery starting total=97085.0ms
+23:54:01 [gateway] startup phase: runtime.early.discovery 5.8ms total=97090.8ms
+23:54:01 [gateway] startup phase: runtime.early.lazy-runtime-imports starting total=97091.9ms
+23:54:01 [gateway] startup phase: runtime.early.lazy-runtime-imports 4.2ms total=97096.2ms
+23:54:01 [gateway] startup phase: runtime.early.skills-listener starting total=97097.4ms
+23:54:01 [gateway] startup phase: runtime.early.skills-listener 2.2ms total=97099.7ms
+23:54:01 [gateway] startup phase: runtime.early 20.8ms total=97100.4ms
+23:54:01 [gateway] startup phase: post-attach.system-ca starting total=97125.8ms
+23:54:01 [gateway] startup phase: post-attach.system-ca 1.3ms total=97127.1ms
+23:54:01 [gateway] startup phase: sidecars.main-session-recovery starting total=97131.9ms
+23:54:01 [gateway] startup phase: plugins.runtime-post-bind starting total=97135.8ms
+23:54:02 [gateway] startup phase: plugins.runtime-post-bind 593.5ms total=97729.3ms
+23:54:02 [gateway] startup phase: plugins.runtime-attach starting total=97730.4ms
+23:54:02 [gateway] startup phase: plugins.runtime-attach 8.0ms total=97738.4ms
+23:54:02 [gateway] startup phase: sidecars.main-session-recovery 621.0ms total=97752.9ms
+23:54:02 [gateway] startup phase: sidecars.worker-environments starting total=97754.8ms
+23:54:02 [gateway] agent model: volcengine-plan/ark-code-latest (thinking=medium, fast=off)
+23:54:02 [gateway] http server listening (15 plugins: anthropic, browser, canvas, cua-computer, device-pair, file-transfer, geolocation, github, linux-node, memory-core, ollama, openai, talk-voice, volcengine, xai; 12.7s)
+23:54:02 [gateway] log file: C:\Users\WDAGUtilityAccount\AppData\Local\Temp\openclaw\openclaw-yumi-2026-11-24.log
+23:54:02 [gateway] Older local CLI/SDK versions can bypass Gateway state mutation routing. Use matching CLI/SDK and Gateway versions; direct state writes from another process while this Gateway owns state are unsupported.
+23:54:02 [gateway] native runtime: {"pid":10672,"platform":"win32","arch":"x64","node":"24.22.1","v8":"13.6.233.17-node.58","uv":"1.52.1","openssl":"3.5.9","sqlite":"3.53.4","sqliteClose":{"explicitSqliteCloseReleasesNativeResources":true,"decided":true,"reason":"Node runtime"}}
+23:54:02 [gateway] worker startup state: {"workerCount":8,"workerLifecycle":[{"script":"other","started":1,"retired":[{"reason":"exit","count":1}]},{"script":"gateway-state-owner-heartbeat.worker.js","started":3,"retired":[{"reason":"exit","count":2}]},{"script":"sqlite-store.worker.js","started":1,"retired":[]},{"script":"worker-native-lifecycle.worker.js","started":1,"retired":[]},{"script":"openclaw-state-read.worker.js","started":2,"retired":[]},{"script":"session-transcript.worker.js","started":1,"retired":[]},{"script":"provider-prompt-state.worker.js","started":1,"retired":[]},{"script":"openclaw-state-lease-heartbeat.worker.js","started":1,"retired":[]}],"compute":{"limit":15,"active":0,"waitingPools":0,"pendingTasks":0,"pendingBytes":0}}
+23:54:02 [gateway] startup phase: sidecars.worker-environments 107.6ms total=97862.3ms
+23:54:02 [gateway] starting channels and sidecars...
+23:54:02 [gateway] startup phase: sidecars.internal-hooks starting total=97866.4ms
+23:54:02 [hooks] loaded 1 internal hook handler
+23:54:02 [gateway] startup phase: sidecars.internal-hooks 41.0ms total=97907.5ms
+23:54:02 [gateway] startup phase: sidecars.model-runtime starting total=97908.5ms
+23:54:02 [gateway] startup phase: sidecars.model-runtime 179.1ms total=98087.5ms
+23:54:02 [gateway] startup phase: sidecars.reply-runtime starting total=98090.8ms
+23:54:03 [gateway] startup phase: sidecars.reply-runtime 300.0ms total=98390.8ms
+23:54:03 [gateway] startup phase: sidecars.chat-metadata starting total=98391.9ms
+23:54:03 [gateway] startup phase: sidecars.chat-metadata 1.9ms total=98393.8ms
+23:54:03 [gateway] startup phase: sidecars.channels starting total=98394.7ms
+23:54:03 [gateway] startup phase: sidecars.channels 1.6ms total=98396.3ms
+23:54:03 [gateway] startup phase: sidecars.plugin-services starting total=98397.2ms
+23:54:03 [plugins] memory-core: created managed dreaming cron job.
+23:54:03 [gateway] startup phase: sidecars.plugin-services 183.9ms total=98581.1ms
+23:54:03 [gateway] startup outcomes: internal-hooks=loaded; internal-startup-hook=scheduled; gateway-start-hooks=scheduled; gmail-watcher=skipped (hooks-disabled); gmail-model=skipped (not-configured)
+23:54:03 [gateway] ready
+23:54:03 [gateway] startup phase: runtime.worker-pool-metrics starting total=98587.3ms
+23:54:03 [gateway] startup phase: runtime.worker-pool-metrics 4.9ms total=98592.2ms
+23:54:03 [gateway] startup phase: ready 1.2ms total=98593.4ms
+23:54:03 [heartbeat] started
+23:54:03 [gateway] startup phase: sidecars.subagent-recovery starting total=99205.0ms
+23:54:03 [gateway] startup phase: post-ready.startup-maintenance starting total=99208.1ms
+23:54:03 [gateway] startup phase: startup.maintenance.plugin-registry starting total=99221.0ms
+23:54:03 [gateway] startup phase: startup.maintenance.channels starting total=99225.5ms
+23:54:03 [gateway] startup phase: startup.maintenance.sessions starting total=99228.3ms
+23:54:03 [gateway] startup phase: startup.maintenance.pairing starting total=99229.3ms
+23:54:03 [gateway] startup phase: startup.maintenance.sessions 4.4ms total=99232.7ms
+23:54:03 [gateway] startup phase: startup.maintenance.channels 9.0ms total=99234.5ms
+23:54:03 [gateway] startup phase: startup.maintenance.pairing 10.6ms total=99240.0ms
+23:54:03 [gateway] startup phase: sidecars.subagent-recovery 39.6ms total=99244.6ms
+23:54:04 [gateway] startup phase: startup.maintenance.plugin-registry 737.3ms total=99958.2ms
+23:54:04 [gateway] startup phase: post-ready.startup-maintenance 751.5ms total=99959.6ms
+23:54:04 Continue in your browser: Opening the Control UI dashboard and waiting for it to connect…
+23:54:05 [gateway] device pairing auto-approved device=682f6d3256dd0d4a9c7c3f402ee7804c7c3a8cc135879c38334506c8cad83932 role=operator
+23:54:06 [ws] webchat connected conn=c38cb611-144d-4840-94d8-3a1ba2f7f706 remote=127.0.0.1 client=openclaw-control-ui webchat v2026.10.6 build=2026.10.6-b57a89d910cf-2026-11-23T14-34-40.454Z
+23:54:06 [ws] ⇄ res ✓ sessions.list 55ms source=sidebar rowMode=compact limit=200 offset=0 filterKind=includeGlobal+includeUnknown+configuredAgentsOnly+agentId bytes=718 conn=c38cb611…f706 id=3:5b0090ee-7…51ab
+23:54:06 [ws] ⇄ res ✓ update.status 200ms bytes=121 conn=c38cb611…f706 id=5:7b3ed818-a…7059
+23:54:06 [ws] ⇄ res ✓ presence.activity 250ms bytes=92 conn=c38cb611…f706 id=6:d7b72122-7…02b3
+23:54:06 [ws] ⇄ res ✓ plugin.surface.refresh 222ms bytes=227 conn=c38cb611…f706 id=9:5cfa9af5-5…7451
+23:54:06 [ws] ⇄ res ✓ plugins.controlUi.list 301ms bytes=190 conn=c38cb611…f706 id=7:2a781a1f-0…10ff
+23:54:06 [ws] ⇄ res ✓ question.list 284ms bytes=98 conn=c38cb611…f706 id=10:c47b3633-…fdc6
+23:54:06 [ws] ⇄ res ✓ models.authStatus 305ms bytes=7047 conn=c38cb611…f706 id=12:47eb2065-…1703
+23:54:06 [ws] ⇄ res ✓ agents.list 472ms bytes=869 conn=c38cb611…f706 id=8:b730ed8f-0…f24d
+23:54:06 [ws] ⇄ res ✓ sessions.describe 406ms bytes=98 conn=c38cb611…f706 id=14:1bf33137-…ac45
+23:54:06 [ws] ⇄ res ✓ exec.approval.list 279ms bytes=84 conn=c38cb611…f706 id=15:3deaf801-…65dc
+23:54:06 [ws] ⇄ res ✓ plugin.approval.list 282ms bytes=84 conn=c38cb611…f706 id=16:d4102fc6-…b540
+23:54:06 [ws] ⇄ res ✓ openclaw.approval.list 284ms bytes=84 conn=c38cb611…f706 id=17:8072aea1-…817d
+23:54:06 [ws] ⇄ res ✗ mcp.app.discover 462ms errorCode=FORBIDDEN errorMessage=The requested session is unavailable; open an existing session first. bytes=227 conn=c38cb611…f706 id=13:4d06c161-…aea7
+23:54:07 [ws] ⇄ res ✓ config.get 1225ms bytes=13582 conn=c38cb611…f706 id=4:4f01534d-8…d263
+23:54:07 [ws] ⇄ res ✓ board.get 1071ms bytes=150 conn=c38cb611…f706 id=18:ff255c13-…3585
+23:54:07 [ws] ⇄ res ✓ agent.identity.get 1250ms bytes=148 conn=c38cb611…f706 id=11:fe12e9f8-…288c
+23:54:07 [ws] ⇄ res ✓ sessions.viewers.set 1095ms bytes=117 conn=c38cb611…f706 id=21:6a5daac8-…a04f
+23:54:07 [ws] ⇄ res ✓ talk.catalog 1258ms bytes=3648 conn=c38cb611…f706 id=22:5c3daab7-…5845
+23:54:07 [ws] ⇄ res ✓ controlUi.sessionPullRequests.subscribe 1168ms bytes=102 conn=c38cb611…f706 id=23:abdcfd46-…9cc7
+23:54:07 [ws] ⇄ res ✓ yumi.licence.status 1198ms bytes=448 conn=c38cb611…f706 id=25:f7af6baa-…e1c1
+23:54:07 [ws] ⇄ res ✓ sessions.observer.visibility 379ms bytes=93 conn=c38cb611…f706 id=26:bc3de32e-…cad2
+[sqlite/transaction] slow SQLite transaction hold async=false database=C:\Users\WDAGUtilityAccount\.yumi\state\openclaw.sqlite operation=devicePairing.verifyToken elapsedMs=1032 phases={"prepareMs":2,"beginMs":0,"sqlMs":12,"hostAdmissionWaitMs":1020,"commitMs":0} isMainThread=false mode=immediate pid=10672 threadId=5 thresholdMs=1000
+23:54:07 [ws] ⇄ res ✓ projects.list 1459ms bytes=284 conn=c38cb611…f706 id=19:667a41f6-…5949
+23:54:07 Continue in your browser: Dashboard connected — continuing in your browser.
+23:54:07 Dashboard: http://127.0.0.1:18790/
+23:54:07 Gateway is running in the foreground. Press Ctrl+C to stop.
+23:54:07 To keep the Gateway running in the background later: yumi gateway install
+23:54:07 Run yumi to open the TUI, or yumi dashboard to reopen the web dashboard.
+23:54:07 [ws] ⇄ res ✓ users.prefs.get 107ms bytes=110 conn=c38cb611…f706 id=27:35bcbf34-…5f01
+23:54:07 [ws] ⇄ res ✓ sessions.messages.subscribe 1418ms bytes=253 conn=c38cb611…f706 id=24:6c849f86-…f36a
+23:54:11 [ws] ⇄ res ✓ chat.startup 3708ms bytes=1496 conn=c38cb611…f706 id=28:50093df7-…2881
+23:54:11 [ws] ⇄ res ✓ mentions.list 154ms bytes=166 conn=c38cb611…f706 id=30:87a8862b-…5ff8
+23:54:11 [ws] ⇄ res ✓ sessions.groups.defaults 75ms bytes=97 conn=c38cb611…f706 id=33:29ebd52e-…6a22
+23:54:11 [ws] ⇄ res ✓ taskSuggestions.list 81ms bytes=100 conn=c38cb611…f706 id=34:b4b6e104-…6d0e
+23:54:12 [ws] ⇄ res ✓ sessions.branches.list 119ms bytes=97 conn=c38cb611…f706 id=36:dc7e6468-…7fae
+23:54:12 [ws] ⇄ res ✓ session.discussion.info 123ms bytes=98 conn=c38cb611…f706 id=37:7e493a4b-…02ed
+23:54:12 [ws] ⇄ res ✓ sessions.companion.state 127ms bytes=98 conn=c38cb611…f706 id=38:410b8d70-…2e9d
+23:54:12 [ws] ⇄ res ✓ sessions.list 61ms source=sidebar rowMode=compact limit=1 offset=0 filterKind=includeGlobal+includeUnknown+excludeSubagents+excludeCron+excludeSystem+configuredAgentsOnly bytes=811 conn=c38cb611…f706 id=42:2ba44d4a-…ee42
+23:54:12 [ws] ⇄ res ✓ controlUi.sessionPullRequests.subscribe 149ms bytes=101 conn=c38cb611…f706 id=39:fdf8d609-…2391
+23:54:12 [ws] ⇄ res ✓ cron.status 155ms bytes=329 conn=c38cb611…f706 id=41:bae8290d-…8ec6
+23:54:12 [ws] ⇄ res ✓ cron.list 158ms bytes=1102 conn=c38cb611…f706 id=40:cb2fdd74-…db6f
+23:54:12 [gateway] external session catalog HOME fallback skipped: isolated state; configure an explicit root to enable reason=isolated_state
+23:54:12 [ws] ⇄ res ✓ chat.metadata 1223ms bytes=22748 conn=c38cb611…f706 id=31:470db5f0-…67a6
+23:54:13 [ws] ⇄ res ✓ progressCard.get 1388ms bytes=95 conn=c38cb611…f706 id=32:d4128000-…bb02
+23:54:14 [ws] ⇄ res ✓ system.info 3084ms bytes=1234 conn=c38cb611…f706 id=35:cfb2fe20-…f337
+23:54:22 [ws] ⇄ res ✓ models.list 16489ms bytes=37244 conn=c38cb611…f706 id=catalog:c38c…f706
+23:54:23 [ws] ⇄ res ✓ models.list 16996ms bytes=37200 conn=c38cb611…f706 id=20:54c660a2-…55c3
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/skills/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/workspace/.agents/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/agents/main/agent/workshop-skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/workspace/.agents/skills/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/agents/main/agent/workshop-skills/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/workspace/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/.yumi/workspace/skills/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/AppData/Roaming/npm/node_modules/yumi-ai/dist/extensions/browser/skills/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/AppData/Roaming/npm/node_modules/yumi-ai/dist/extensions/canvas/skills/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/AppData/Roaming/npm/node_modules/yumi-ai/dist/extensions/browser/skills) every 30000 ms: fs-safe did not report a reason
+23:54:23 [skills] watcher using fallback polling (C:/Users/WDAGUtilityAccount/AppData/Roaming/npm/node_modules/yumi-ai/dist/extensions/canvas/skills) every 30000 ms: fs-safe did not report a reason
+23:55:32 [ws] ⇄ res ✓ talk.catalog 81ms bytes=3648 conn=c38cb611…f706 id=53:90a21150-…e0ec
+23:55:43 [ws] ⇄ res ✓ chat.send 199ms runId=0ac16a9e-43dc-481a-9956-321cd97104da bytes=215 conn=c38cb611…f706 id=57:2d0e0d74-…7bcd
+23:55:48 [sessions/lifecycle] slow session lifecycle operation pid=10672 threadId=0 isMainThread=true diagnosticEpoch=625a393dba007baa omittedObservations=0 operationId=2 operation=lifecycle sessionScopeHash=971cd97e55c7958866376b9a9f6e3f883e878a4458ef4fc405278752b2e8beb2 identityCount=1 operationTraceId=f125cfcb35dd90f620f0c922056dc1e8 operationSpanId=450d88c63a013277 elapsedMs=4546 completionDelayMs=0 mutationQueueWaitMs=0 lifecycleQueueWaitMs=0 phaseDurationsMs={"prepare":0,"run":4546,"finalize":0} signalAborted=false
+23:55:52 [ws] ⇄ res ✓ session.members.listEvidence 172ms bytes=430 conn=c38cb611…f706 id=62:e8660393-…1b4a
+23:55:52 [ws] ⇄ res ✓ sessions.github.options 198ms bytes=281 conn=c38cb611…f706 id=61:7bd4cf45-…dde1
+23:55:52 [ws] ⇄ res ✓ session.reactions.list 309ms bytes=149 conn=c38cb611…f706 id=60:ce8470fb-…4521
+23:55:52 [ws] ⇄ res ✓ models.list 522ms bytes=37200 conn=c38cb611…f706 id=58:1ba39abf-…3772
+23:55:53 [ws] ⇄ res ✓ chat.history 1013ms bytes=2477 conn=c38cb611…f706 id=63:6a52e011-…8dad
+23:55:54 [ws] ⇄ res ✓ skills.status 410ms bytes=51460 conn=c38cb611…f706 id=65:a2103df4-…ba53
+23:55:54 [ws] ⇄ res ✓ skills.library.list 468ms bytes=305 conn=c38cb611…f706 id=66:75bc43ee-…6a04
+23:55:57 [agent/embedded] tool-search: cataloged 59 tools behind compact prompt surface
+23:56:00 [ws] ⇄ res ✓ chat.history 4446ms bytes=3633 conn=c38cb611…f706 id=67:42c3cbb0-…876e
+23:56:00 [ws] ⇄ res ✓ chat.history 4793ms bytes=3633 conn=c38cb611…f706 id=68:4bebe1ca-…af7a
+23:56:00 [gateway] slow chat send 16545ms stage=startup ack=200ms preparation=7272ms replyContext=0ms authoring=3ms replyInitialization=9264ms dispatch=1ms
+23:56:00 [ws] ⇄ res ✓ chat.history 50ms bytes=2511 conn=c38cb611…f706 id=75:16c08fe8-…8cd2
+23:56:00 [ws] ⇄ res ✓ models.list 294ms bytes=37200 conn=c38cb611…f706 id=74:fbe204ac-…812c
+23:56:01 [ws] ⇄ res ✓ sessions.branches.list 1129ms bytes=237 conn=c38cb611…f706 id=69:af7141d9-…f94f
+23:56:03 [provider-transport-fetch] [model-fetch] response provider=volcengine-plan api=openai-completions model=ark-code-latest status=200 elapsedMs=2506 dispatcher=new contentType=text/event-stream
+23:56:09 [ws] ⇄ res ✓ node.list 50ms bytes=113 conn=c38cb611…f706 id=87:9bf75eaf-…be6d
+23:56:09 [ws] ⇄ res ✓ environments.list 54ms bytes=568 conn=c38cb611…f706 id=86:36e4bf8a-…9437
+23:56:12 [ws] ⇄ res ✓ system.info 3041ms bytes=1280 conn=c38cb611…f706 id=88:16d45062-…9f2d
+23:56:29 [ws] ⇄ res ✓ models.list 146ms bytes=37179 conn=c38cb611…f706 id=100:cff284f7…42df
+23:56:29 [ws] ⇄ res ✓ cron.runs 665ms bytes=162 conn=c38cb611…f706 id=96:b7087643-…c3fc
+23:56:43 [ws] ⇄ res ✓ plugins.catalog.categories 376ms bytes=8233 conn=c38cb611…f706 id=103:2ff47396…4870
+23:56:44 [ws] ⇄ res ✓ plugins.catalog.browse 1055ms bytes=162794 conn=c38cb611…f706 id=104:09ea87aa…eba8
+23:56:53 [fetch-timeout] fetch timeout after 5000ms (elapsed 5001ms) operation=fetchWithSsrFGuard url=https://avatars.githubusercontent.com/u/83839061
+23:56:57 [fetch-timeout] fetch timeout after 5000ms (elapsed 5011ms) operation=media response headers url=https://github.com/mem0ai.png
+23:57:03 [fetch-timeout] fetch timeout after 5000ms (elapsed 5007ms) operation=media response headers url=https://github.com/xiangxinai/openguardrails/blob/main/frontend/public/logo-dark.png
+23:57:04 [ws] ⇄ res ✓ tools.catalog 238ms bytes=20023 conn=c38cb611…f706 id=106:248c0089…13f3
+23:57:04 [ws] ⇄ res ✓ plugins.inspect 240ms bytes=2072 conn=c38cb611…f706 id=107:8026adfd…85ba
+23:57:06 [fetch-timeout] fetch timeout after 5000ms (elapsed 5005ms) operation=fetchWithSsrFGuard url=https://clawhub.ai/api/v1/skill-icons/9ed7c15c58a7702d0c46e4507caadfe9bec0e709c736122e751a1001e389c672
+23:57:07 [ws] ⇄ res ✓ plugins.catalog.get 2280ms bytes=3897 conn=c38cb611…f706 id=108:29ca1386…c917
+23:57:08 [fetch-timeout] fetch timeout after 5000ms (elapsed 5005ms) operation=fetchWithSsrFGuard url=https://avatars.githubusercontent.com/u/17515813
+23:57:16 [fetch-timeout] fetch timeout after 5000ms (elapsed 5015ms) operation=fetchWithSsrFGuard url=https://avatars.githubusercontent.com/u/8470346
+23:57:22 [fetch-timeout] fetch timeout after 5000ms (elapsed 5002ms) operation=fetchWithSsrFGuard url=https://avatars.githubusercontent.com/u/6995990
+23:57:22 [fetch-timeout] fetch timeout after 5000ms (elapsed 5001ms) operation=fetchWithSsrFGuard url=https://avatars.githubusercontent.com/u/58931545
+23:57:39 [provider-transport-fetch] [model-fetch] response provider=volcengine-plan api=openai-completions model=ark-code-latest status=200 elapsedMs=18448 dispatcher=new contentType=text/event-stream
+23:57:41 [ws] ⇄ res ✓ plugins.catalog.browse 350ms bytes=162794 conn=c38cb611…f706 id=117:e6d514ec…1bea
+23:57:41 [ws] ⇄ res ✓ plugins.catalog.browse 412ms bytes=162794 conn=c38cb611…f706 id=118:1218b98d…1f83
+23:57:43 [provider-transport-fetch] [model-fetch] response provider=volcengine-plan api=openai-completions model=ark-code-latest status=200 elapsedMs=2429 dispatcher=reused contentType=text/event-stream
+23:57:48 [ws] ⇄ res ✓ controlUi.linkPreview 5055ms bytes=124931 conn=c38cb611…f706 id=120:41c7dd23…2382
+23:58:00 [ws] ⇄ res ✓ openclaw.chat 40387ms bytes=661 conn=c38cb611…f706 id=114:ea497a57…83c9
+23:58:01 [agent/embedded] embedded run timeout: runId=openclaw-greeting-f5bb29cc-e6c2-4b69-abf6-a5f579e93195 sessionId=openclaw-greeting-f5bb29cc-e6c2-4b69-abf6-a5f579e93195-session timeoutMs=20000
+23:58:13 [fetch-timeout] fetch timeout after 5000ms (elapsed 5003ms) operation=fetchWithSsrFGuard url=https://clawhub.ai/og/profile
+23:58:13 [ws] ⇄ res ✓ controlUi.linkPreview 6592ms bytes=1308 conn=c38cb611…f706 id=123:8ae0bf2c…980d
+23:58:14 [ws] ⇄ res ✓ artifacts.list 61ms bytes=99 conn=c38cb611…f706 id=129:06be3302…c452
+23:58:26 [ws] ⇄ res ✓ system.info 3015ms bytes=1276 conn=c38cb611…f706 id=133:9752326a…eea8
+23:58:36 [ws] ⇄ res ✓ models.list 101ms bytes=37179 conn=c38cb611…f706 id=149:f6a463cb…c95d
+23:59:16 [ws] ⇄ res ✓ system.info 2678ms bytes=1252 conn=c38cb611…f706 id=157:910448dd…34da
+23:59:26 [ws] ⇄ res ✓ wizard.start 886ms bytes=291 conn=c38cb611…f706 id=160:5efeb589…f7c6
+23:59:37 [ws] ⇄ res ✓ wizard.next 1525ms bytes=367 conn=c38cb611…f706 id=163:6a83abd3…aa2b
+00:00:09 [ws] ⇄ res ✓ talk.catalog 73ms bytes=3649 conn=c38cb611…f706 id=177:54e9b626…f064
+00:00:09 [ws] ⇄ res ✓ voicewake.get 77ms bytes=115 conn=c38cb611…f706 id=176:61b4ba5a…ddf7
+00:00:20 [ws] ⇄ res ✓ system.info 2766ms bytes=1245 conn=c38cb611…f706 id=179:51de703d…d496
+00:00:44 [ws] ⇄ res ✓ usage.status 60ms bytes=143 conn=c38cb611…f706 id=185:49b72735…ea1c
+00:00:46 [ws] ⇄ res ✓ sessions.usage 2024ms bytes=1505 conn=c38cb611…f706 id=186:bd8598c6…bd4c
+00:00:53 [ws] ⇄ res ✓ webSearch.status 455ms bytes=9551 conn=c38cb611…f706 id=188:dad12c49…b465
+00:01:15 [ws] ⇄ res ✓ skills.status 521ms bytes=51461 conn=c38cb611…f706 id=197:6ffae1a0…63b7
+00:01:29 [ws] ⇄ res ✓ config.schema.lookup 70ms bytes=1238 conn=c38cb611…f706 id=199:38365844…16e0
+00:01:29 [ws] ⇄ res ✓ plugins.list 95ms bytes=114066 conn=c38cb611…f706 id=200:68d4f157…2dae
+00:01:29 [ws] ⇄ res ✓ doctor.memory.status 231ms bytes=1377 conn=c38cb611…f706 id=201:374d31b6…798b
+00:02:14 [ws] ⇄ res ✓ models.list 167ms bytes=40142 conn=c38cb611…f706 id=209:54b1c317…2dd5
+00:02:14 [ws] ⇄ res ✓ health 176ms cached=true bytes=1762 conn=c38cb611…f706 id=212:789e991c…79f1
+00:02:14 [ws] ⇄ res ✓ status 190ms bytes=3175 conn=c38cb611…f706 id=211:3f890f05…2fa4
+00:02:49 [ws] ⇄ res ✓ mcp.app.discover 53ms bytes=113 conn=c38cb611…f706 id=232:b2edfa9c…dc61
+00:02:49 [ws] ⇄ res ✓ openclaw.chat.history 52ms bytes=95 conn=c38cb611…f706 id=234:84a72413…3870
+00:02:56 [ws] ⇄ res ✓ sessions.branches.list 73ms bytes=311 conn=c38cb611…f706 id=242:12f56012…23b1
+00:02:56 [ws] ⇄ res ✓ models.list 113ms bytes=37201 conn=c38cb611…f706 id=239:faa184ad…8fdd
+00:02:56 [ws] ⇄ res ✓ sessions.patch 132ms bytes=1984 conn=c38cb611…f706 id=241:65789148…e290
+00:03:10 [ws] ⇄ res ✓ chat.send 289ms runId=40e905d7-8650-4a1a-bc5b-2277f95d1415 bytes=231 conn=c38cb611…f706 id=251:1865b445…5fde
+00:03:11 [ws] ⇄ res ✓ chat.history 50ms bytes=9437 conn=c38cb611…f706 id=253:d920dbdb…da46
+00:03:11 [agent/embedded] tool-search: cataloged 59 tools behind compact prompt surface
+00:03:13 [gateway] slow chat send 2257ms stage=startup ack=290ms preparation=1919ms replyContext=0ms authoring=5ms replyInitialization=308ms dispatch=22ms
+00:03:13 [agent/embedded] [prompt-cache] message 0 (user) differs from the previous request; history must be append-only; changed fields: envelope.timestamp, envelope.__openclaw sessionKey=agent:main:main
+00:03:18 [provider-transport-fetch] [model-fetch] response provider=volcengine-plan api=openai-completions model=ark-code-latest status=200 elapsedMs=4454 dispatcher=new contentType=text/event-stream
+00:03:58 [ws] ⇄ res ✓ sessions.patch 51ms bytes=2123 conn=c38cb611…f706 id=265:564550f2…1cde
+00:04:50 [ws] ⇄ res ✓ chat.send 218ms runId=45b8a5d6-e63e-4fc4-8be0-8264c20bc7d0 bytes=229 conn=c38cb611…f706 id=275:7740bddd…a487
+00:04:51 [agent/embedded] tool-search: cataloged 59 tools behind compact prompt surface
+00:04:52 [gateway] slow chat send 1953ms stage=startup ack=219ms preparation=1677ms replyContext=0ms authoring=3ms replyInitialization=253ms dispatch=19ms
+00:05:42 [ws] ⇄ res ✓ talk.catalog 73ms bytes=3649 conn=c38cb611…f706 id=289:8587f8ff…a07b
+00:10:24 [diagnostic] liveness heartbeat delayed: overdue=265541ms elapsed=295541ms; deferring recovery decisions
+00:10:24 [health] host timing gap detected: process was frozen ~259334ms; restarting channels when idle and refreshing health
+00:10:24 [health] host thaw channel restart deferred: gateway still has active work
+00:10:24 [provider-transport-fetch] [model-fetch] error provider=volcengine-plan api=openai-completions model=ark-code-latest elapsedMs=331559 name=Error code=undefined causeName=undefined causeCode=undefined message=LLM idle timeout (120s): no response from model
+00:10:24 [ws] closed before connect conn=928faa9a-b9b6-4d09-b22d-2b02fa5b7cda peer=127.0.0.1:59994->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=4 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=59994 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:59994->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=1261242d-86ca-425b-8f65-0a11dd3f6141 peer=127.0.0.1:54233->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=9 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=54233 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:54233->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=f1e0d0d6-eb69-41ff-974e-9dca77478365 peer=127.0.0.1:50416->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=15 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=50416 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:50416->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=cb860236-4210-4f8e-aac9-3f694fa749fe peer=127.0.0.1:60968->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=18 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=60968 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:60968->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=505e53e2-e4be-4ff1-9ace-b76437ca6bcc peer=127.0.0.1:63755->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=21 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=63755 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:63755->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=467e10e9-2ec9-4b6e-941e-c1e3976849d7 peer=127.0.0.1:61322->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=24 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=61322 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:61322->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=b08c9db4-5371-41ce-b8b6-800bc8d671b3 peer=127.0.0.1:49949->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=26 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=49949 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:49949->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=fec43141-2f12-4697-883c-d3d92a07d751 peer=127.0.0.1:65118->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=31 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=65118 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:65118->127.0.0.1:18790
+00:10:24 [ws] closed before connect conn=84316c2f-dbd4-4a6c-8fed-091984e149fd peer=127.0.0.1:50916->127.0.0.1:18790 remote=127.0.0.1 fwd=n/a origin=http://127.0.0.1:18790 host=127.0.0.1:18790 ua=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0 code=1006 reason=n/a phase=ws_upgrade_started durationMs=39 handshake=pending phase=ws_upgrade_started host=127.0.0.1:18790 origin=http://127.0.0.1:18790 userAgent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" remoteAddr=127.0.0.1 remotePort=50916 localAddr=127.0.0.1 localPort=18790 endpoint=127.0.0.1:50916->127.0.0.1:18790
+00:10:24 [ws] webchat disconnected code=1006 reason=n/a conn=c38cb611-144d-4840-94d8-3a1ba2f7f706
+00:10:24 [agent/embedded] transient same-model retry 1/8 for volcengine-plan/ark-code-latest reason=timeout: delayMs=763
+00:10:24 [ws] webchat connected conn=07a1621a-571c-4173-85df-f4b3e59a2741 remote=127.0.0.1 client=openclaw-control-ui webchat v2026.10.6 build=2026.10.6-b57a89d910cf-2026-11-23T14-34-40.454Z
+00:10:24 [ws] ⇄ res ✓ mcp.app.discover 51ms bytes=112 conn=07a1621a…2741 id=13:846a356b-…1fa3
+00:10:24 [ws] ⇄ res ✓ talk.catalog 108ms bytes=3648 conn=07a1621a…2741 id=18:96555590-…499b
+00:10:24 [ws] ⇄ res ✓ sessions.describe 91ms bytes=2695 conn=07a1621a…2741 id=19:9381aeeb-…1ffc
+00:10:24 [ws] ⇄ res ✓ controlUi.sessionPullRequests.subscribe 93ms bytes=102 conn=07a1621a…2741 id=20:ae86ddb6-…66f0
+00:10:24 [ws] ⇄ res ✓ session.reactions.list 120ms bytes=149 conn=07a1621a…2741 id=16:c0ffc3a6-…f768
+00:10:24 [ws] ⇄ res ✓ board.get 127ms bytes=150 conn=07a1621a…2741 id=17:221b3af5-…dc18
+00:10:24 [ws] ⇄ res ✓ sessions.viewers.set 111ms bytes=117 conn=07a1621a…2741 id=22:686caa73-…c65b
+00:10:24 [ws] ⇄ res ✓ plugin.surface.refresh 84ms bytes=228 conn=07a1621a…2741 id=23:73ef6ba7-…ac28
+00:10:24 [ws] ⇄ res ✓ themes.list 192ms bytes=2860 conn=07a1621a…2741 id=14:bfc6d0a2-…5d20
+00:10:24 [ws] ⇄ res ✓ projects.list 201ms bytes=284 conn=07a1621a…2741 id=12:34bfebd8-…bf8e
+00:10:24 [ws] ⇄ res ✓ session.members.listEvidence 150ms bytes=430 conn=07a1621a…2741 id=25:03e96cd6-…f1d6
+00:10:24 [ws] ⇄ res ✓ sessions.github.options 160ms bytes=281 conn=07a1621a…2741 id=24:b4cd655b-…6e7f
+00:10:24 [ws] ⇄ res ✓ models.list 297ms bytes=37200 conn=07a1621a…2741 id=10:99d7d0f7-…0c84
+00:10:24 [ws] ⇄ res ✓ sessions.messages.subscribe 282ms bytes=253 conn=07a1621a…2741 id=21:c52d4df1-…1cc3
+00:10:25 [ws] ⇄ res ✓ agent.identity.get 375ms bytes=148 conn=07a1621a…2741 id=11:8a497c0b-…1f32
+00:10:25 [ws] ⇄ res ✓ sessions.usage 207ms bytes=5940 conn=07a1621a…2741 id=33:1fe55164-…ec48
+00:10:25 [ws] ⇄ res ✓ chat.startup 144ms bytes=66543 conn=07a1621a…2741 id=39:4edee97e-…7202
+00:10:25 [agent/embedded] tool-search: cataloged 59 tools behind compact prompt surface
+00:10:32 [ws] ⇄ res ✓ talk.catalog 80ms bytes=3648 conn=07a1621a…2741 id=45:254b9077-…ea64
+00:10:32 [ws] ⇄ res ✓ usage.status 82ms bytes=124 conn=07a1621a…2741 id=46:c83fdc4f-…427f
+00:10:32 [ws] ⇄ res ✓ sessions.usage 138ms bytes=7649 conn=07a1621a…2741 id=47:1fdd72ba-…e083
+00:10:32 [ws] ⇄ res ✓ sessions.usage 51ms bytes=7599 conn=07a1621a…2741 id=49:77fe1c1d-…72db
+00:10:40 [ws] ⇄ res ✓ system.info 3024ms bytes=1269 conn=07a1621a…2741 id=56:89b3954c-…4b53
+00:12:27 [provider-transport-fetch] [model-fetch] error provider=volcengine-plan api=openai-completions model=ark-code-latest elapsedMs=119426 name=Error code=undefined causeName=undefined causeCode=undefined message=LLM idle timeout (120s): no response from model
+00:12:27 [agent/embedded] transient retry window elapsed for volcengine-plan/ark-code-latest after 1/8 retries; stopping same-model retries
+00:12:27 [agent/embedded] Profile volcengine:setup-aa3a4951-1e5b-49f0-8d60-1bcd74e9d9e5 idle timeout (model silent). No further authorized account for this provider; create a backup auth profile and add its id to auth.order to enable failover.
+00:12:27 [agent/embedded] auth profile failure state updated: runId=45b8a5d6-e63e-4fc4-8be0-8264c20bc7d0 profile=sha256:bd54b93af972 provider=volcengine reason=timeout window=cooldown reused=false
+00:12:27 [agent/embedded] embedded run failover decision: runId=45b8a5d6-e63e-4fc4-8be0-8264c20bc7d0 stage=assistant decision=surface_error reason=timeout attempt=1 retry=1 rotations=0 from=volcengine-plan/ark-code-latest profile=sha256:bd54b93af972
+00:12:27 [ws] ⇄ res ✓ sessions.patch 56ms bytes=2377 conn=07a1621a…2741 id=74:850faa28-…4ffa
+00:12:27 [diagnostic] message dispatch completed: channel=webchat sessionId=unknown sessionKey=agent:main:main source=replyResolver outcome=error duration=456920ms
+00:12:27 [diagnostic] message processed: channel=webchat chatId=unknown messageId=45b8a5d6-e63e-4fc4-8be0-8264c20bc7d0 sessionId=5d1604b0-50b5-400a-8891-2244d2d9c7be sessionKey=agent:main:main outcome=error duration=457042ms
+00:12:33 [ws] ⇄ res ✓ talk.catalog 86ms bytes=3648 conn=07a1621a…2741 id=82:044e2c72-…c024
+00:12:33 [ws] ⇄ res ✓ models.list 177ms bytes=37265 conn=07a1621a…2741 id=78:51fc69c0-…e29c
+00:12:34 [ws] ⇄ res ✓ chat.meta

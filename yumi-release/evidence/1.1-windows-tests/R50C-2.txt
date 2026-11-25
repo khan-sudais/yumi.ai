@@ -1,0 +1,48 @@
+# YUMI AI Windows test output R50C (pasted by the owner, 2026-11-22 11:10 UTC)
+
+== R50C. updates through the background service + start-up time (no licence key needed) ==
+-- 1. Preflight
+[OK] package found and checked: D:\Downloads\yumi-ai-1.1.0-rc.1.tgz
+[OK] other parts come from https://registry.npmmirror.com
+[OK] run folder D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R50C-SANDBOX-20261122-184929
+-- 2. Starting Windows Sandbox (do NOT start anything inside it; about 20-45 minutes)
+sandbox> == R50C sandbox start 2026-11-22T18:49:51 ==
+sandbox> RESULT PASS 0 test registry ready
+sandbox> RESULT PASS 1 install rc.1 - 56 s
+sandbox> step: gateway login token in the config (what yumi onboard does), then the background service
+sandbox> RESULT PASS 2 gateway login token saved
+sandbox> RESULT PASS 3 service installed, started and answers - first start: answers 111 s after install
+sandbox> step: second start of the same version (shows whether the slow first start is a one-time cost)
+sandbox> RESULT PASS 4 restart answers - second start: answers 138 s after start
+sandbox> RESULT FAIL 5 second start under 30 s - 138 s
+sandbox> INFO key start-up phases of each start (process.bootstrap = loading the program files):
+sandbox>      process.bootstrap 34252.3ms total=34252.3ms
+sandbox>      config.auth 5728.2ms total=46170.2ms
+sandbox>      http.bound 0.0ms total=58454.7ms
+sandbox>      ready 1.4ms total=63559.7ms
+sandbox>      process.bootstrap 37759.9ms total=37759.9ms
+sandbox>      config.auth 6403.0ms total=50481.2ms
+sandbox>      http.bound 0.2ms total=62824.2ms
+sandbox>      ready 1.5ms total=67849.9ms
+sandbox> step: Update now (the dashboard button) through the background service
+sandbox> RESULT PASS 6 update status: runs as service
+sandbox> RESULT PASS 7 Update now accepted - target 1.1.0-rc.2
+sandbox> ERROR The term 'C:\Users\WDAGUtilityAccount\AppData\Roaming\npm\yumi.cmd' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+sandbox> RESULT PASS 14 service removed and npm uninstall
+sandbox> == R50C sandbox end 2026-11-22T19:02:32 ==
+
+=================== R50C REPORT ===================
+RESULT PASS 0 test registry ready
+RESULT PASS 1 install rc.1 - 56 s
+RESULT PASS 2 gateway login token saved
+RESULT PASS 3 service installed, started and answers - first start: answers 111 s after install
+RESULT PASS 4 restart answers - second start: answers 138 s after start
+RESULT FAIL 5 second start under 30 s - 138 s
+RESULT PASS 6 update status: runs as service
+RESULT PASS 7 Update now accepted - target 1.1.0-rc.2
+RESULT PASS 14 service removed and npm uninstall
+=== R50C RESULT: 8/9 PASS === (you can close the Sandbox window now; it deletes itself)
+Evidence: D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R50C-SANDBOX-20261122-184929
+Copy everything from '== R50C' down (including all sandbox> lines) and paste it to Claude.
+PS C:\WINDOWS\system32>
+PS C:\WINDOWS\system32>

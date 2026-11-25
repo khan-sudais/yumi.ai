@@ -1,0 +1,144 @@
+# YUMI AI Windows test output R50 (pasted by the owner, 2026-11-22 08:36 UTC)
+
+== R50. YUMI AI 1.1 test in a clean Windows Sandbox: install, licence, service, add-ons, updates ==
+-- 1. Preflight
+[OK] package found and checked: D:\Downloads\yumi-ai-1.1.0-rc.1.tgz
+-- 2. Download server for everything except YUMI itself (China mirror first)
+[OK] other parts come from https://registry.npmmirror.com
+[OK] run folder D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R50-SANDBOX-20261122-152410
+-- 3. TEST licence key (hidden; used once inside the Sandbox, then deleted; the seat is freed at the end)
+Paste the TEST licence key and press Enter: ****************************
+-- 4. Starting Windows Sandbox (do NOT start anything inside it; the test runs by itself, about 30-90 minutes)
+sandbox> == R50 sandbox start 2026-11-22T15:26:32 ==
+sandbox> step: test registry (rc.1 = your file; rc.2/rc.3 = same with a new version number; rc.4 = broken on purpose)
+sandbox> prepared 1.1.0-rc.1
+sandbox> prepared 1.1.0-rc.2
+sandbox> prepared 1.1.0-rc.3
+sandbox> prepared 1.1.0-rc.4 (broken on purpose)
+sandbox> RESULT PASS 0 test registry ready (rc.1 to rc.4) - other parts from https://registry.npmmirror.com
+sandbox> step: npm install -g yumi-ai (empty cache, like a new customer; progress every minute)
+sandbox>    ... 61 s: downloaded 272 MB
+sandbox> RESULT PASS 1 npm install -g yumi-ai (clean PC, no cache) - version 1.1.0-rc.1, 61 s
+sandbox> RESULT PASS 2 version - YUMI AI 1.1.0-rc.1 (engine 2026.10.6)
+sandbox> RESULT PASS 3 yumi activate (real licence server) - ✔ YUMI AI is active
+sandbox> step: background service (the way customers run YUMI)
+sandbox> RESULT FAIL 4 background service installed and started - dashboard answers -1 s after start
+sandbox> RESULT FAIL 5 start-up time under 30 s - -1 s
+sandbox> INFO start-up phases (30 lines):
+sandbox>      phase: sidecars.main-session-recovery 2331.5ms total=51611.6ms"}
+sandbox>      phase: sidecars.worker-environments starting total=51614.7ms"}
+sandbox>      phase: sidecars.worker-environments 98.0ms total=51712.7ms"}
+sandbox>      phase: sidecars.internal-hooks starting total=51717.1ms"}
+sandbox>      phase: sidecars.internal-hooks 9.9ms total=51726.9ms"}
+sandbox>      phase: sidecars.model-runtime starting total=51727.5ms"}
+sandbox>      phase: sidecars.model-runtime 268.9ms total=51996.4ms"}
+sandbox>      phase: sidecars.reply-runtime starting total=52002.9ms"}
+sandbox>      phase: sidecars.reply-runtime 1133.4ms total=53136.3ms"}
+sandbox>      phase: sidecars.chat-metadata starting total=53137.6ms"}
+sandbox>      phase: sidecars.chat-metadata 2.6ms total=53140.2ms"}
+sandbox>      phase: sidecars.channels starting total=53141.1ms"}
+sandbox>      phase: sidecars.channels 1.3ms total=53142.3ms"}
+sandbox>      phase: sidecars.plugin-services starting total=53143.3ms"}
+sandbox>      phase: sidecars.plugin-services 253.2ms total=53396.5ms"}
+sandbox>      phase: runtime.worker-pool-metrics starting total=53407.7ms"}
+sandbox>      phase: runtime.worker-pool-metrics 8.0ms total=53415.6ms"}
+sandbox>      phase: ready 1.5ms total=53417.1ms"}
+sandbox>      phase: sidecars.subagent-recovery starting total=54120.4ms"}
+sandbox>      phase: post-ready.startup-maintenance starting total=54126.7ms"}
+sandbox>      phase: startup.maintenance.plugin-registry starting total=54146.7ms"}
+sandbox>      phase: startup.maintenance.channels starting total=54150.1ms"}
+sandbox>      phase: startup.maintenance.sessions starting total=54153.7ms"}
+sandbox>      phase: startup.maintenance.pairing starting total=54154.5ms"}
+sandbox>      phase: startup.maintenance.sessions 6.7ms total=54160.4ms"}
+sandbox>      phase: startup.maintenance.channels 13.0ms total=54163.2ms"}
+sandbox>      phase: startup.maintenance.pairing 24.4ms total=54178.9ms"}
+sandbox>      phase: sidecars.subagent-recovery 67.0ms total=54187.3ms"}
+sandbox>      phase: startup.maintenance.plugin-registry 2423.6ms total=56570.4ms"}
+sandbox>      phase: post-ready.startup-maintenance 2444.8ms total=56571.5ms"}
+sandbox> RESULT PASS 6 gateway status is clean - Service: Scheduled Task (registered)
+sandbox> RESULT PASS 7 Feishu and WhatsApp built in
+sandbox> step: add-ons (ClawHub and npm, with yumi commands)
+sandbox> RESULT PASS 8a ClawHub skill search (yumi skills search) - @steipete/weather
+sandbox> RESULT PASS 8b ClawHub skill install (yumi skills install) - ╭─ ClawHub Security Audit ─────────────────────────────────────────────────────────────╮
+sandbox> RESULT PASS 9a QQ add-on (npm) - Installed plugin: openclaw-qqbot
+sandbox>
+sandbox> RESULT PASS 9b WeChat add-on 2.4.10 (npm) - Installed plugin: openclaw-weixin
+sandbox>
+sandbox> RESULT PASS 9c Tavily web search settings accepted
+sandbox> RESULT FAIL 9d add-ons loaded after restart - restart -1 s
+sandbox> INFO yumi plugins doctor:
+sandbox>      Plugin discovery, module loading, compatibility, and configuration checks passed. Run "openclaw health" to check the running Gateway, including runtime quarantines and fallbacks.
+sandbox>
+sandbox> step: update with the dashboard button path (Update now) while YUMI runs as the background service
+sandbox> RESULT FAIL 10a dashboard update status (runs as service)
+sandbox> RESULT FAIL 10b Update now accepted - target
+sandbox> RESULT FAIL 10c Update now: rc.1 to rc.2 and YUMI running again - 1503 s, installed 1.1.0-rc.1
+sandbox> RESULT FAIL 10d update log says RESULT ok
+sandbox> step: yumi update in Command Prompt while the service runs
+sandbox> RESULT FAIL 11 yumi update: rc.2 to rc.3, service running again - 332 s
+sandbox>      npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+sandbox>
+sandbox>      npm warn install-scripts   koffi@3.3.2 (install: node ./cnoke.cjs -P . -D
+sandbox>
+sandbox>      src/koffi --prebuild --release)
+sandbox>
+sandbox>      npm warn install-scripts   protobufjs@7.6.6 (postinstall: node
+sandbox>
+sandbox>      scripts/postinstall)
+sandbox>
+sandbox>      npm warn install-scripts
+sandbox>
+sandbox>      npm warn install-scripts Run `npm install -g
+sandbox>
+sandbox>      --allow-scripts=@google/genai,baileys,esbuild,koffi,protobufjs` to allow these
+sandbox>
+sandbox>      scripts once, or `npm config set
+sandbox>
+sandbox>      allow-scripts=@google/genai,baileys,esbuild,koffi,protobufjs --location=user`
+sandbox>
+sandbox>      to allow them for all global installs.
+sandbox>
+sandbox>      Starting YUMI AI …
+sandbox>
+sandbox>      RESULT ok 1.1.0-rc.3
+sandbox>
+sandbox>      ✔ YUMI AI 1.1.0-rc.3 is installed.
+sandbox>
+sandbox>
+sandbox> step: a broken new version must be put back automatically
+sandbox> RESULT FAIL 12 broken rc.4 put back: still rc.3 and running - ✖ The update did not work. YUMI AI 1.1.0-rc.3 is still installed. Details:
+sandbox>
+sandbox> RESULT PASS 13 the AI cannot run yumi update from a chat
+sandbox> RESULT PASS 14 deactivate frees the seat - ✔ YUMI AI was deactivated on this computer. The device seat is free again.
+sandbox> RESULT PASS 15 service removed and npm uninstall
+sandbox> == R50 sandbox end 2026-11-22T16:31:26 ==
+
+=================== R50 REPORT ===================
+RESULT PASS 0 test registry ready (rc.1 to rc.4) - other parts from https://registry.npmmirror.com
+RESULT PASS 1 npm install -g yumi-ai (clean PC, no cache) - version 1.1.0-rc.1, 61 s
+RESULT PASS 2 version - YUMI AI 1.1.0-rc.1 (engine 2026.10.6)
+RESULT PASS 3 yumi activate (real licence server) - ✔ YUMI AI is active
+RESULT FAIL 4 background service installed and started - dashboard answers -1 s after start
+RESULT FAIL 5 start-up time under 30 s - -1 s
+RESULT PASS 6 gateway status is clean - Service: Scheduled Task (registered)
+RESULT PASS 7 Feishu and WhatsApp built in
+RESULT PASS 8a ClawHub skill search (yumi skills search) - @steipete/weather
+RESULT PASS 8b ClawHub skill install (yumi skills install) - ╭─ ClawHub Security Audit ─────────────────────────────────────────────────────────────╮
+RESULT PASS 9a QQ add-on (npm) - Installed plugin: openclaw-qqbot
+RESULT PASS 9b WeChat add-on 2.4.10 (npm) - Installed plugin: openclaw-weixin
+RESULT PASS 9c Tavily web search settings accepted
+RESULT FAIL 9d add-ons loaded after restart - restart -1 s
+RESULT FAIL 10a dashboard update status (runs as service)
+RESULT FAIL 10b Update now accepted - target
+RESULT FAIL 10c Update now: rc.1 to rc.2 and YUMI running again - 1503 s, installed 1.1.0-rc.1
+RESULT FAIL 10d update log says RESULT ok
+RESULT FAIL 11 yumi update: rc.2 to rc.3, service running again - 332 s
+RESULT FAIL 12 broken rc.4 put back: still rc.3 and running - ✖ The update did not work. YUMI AI 1.1.0-rc.3 is still installed. Details:
+RESULT PASS 13 the AI cannot run yumi update from a chat
+RESULT PASS 14 deactivate frees the seat - ✔ YUMI AI was deactivated on this computer. The device seat is free again.
+RESULT PASS 15 service removed and npm uninstall
+=== R50 RESULT: 14/23 PASS === (you can close the Sandbox window now; it deletes itself)
+Evidence: D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R50-SANDBOX-20261122-152410
+Copy everything from '== R50' down (including the sandbox> lines) and paste it to Claude.
+PS C:\WINDOWS\System32>
+PS C:\WINDOWS\System32>

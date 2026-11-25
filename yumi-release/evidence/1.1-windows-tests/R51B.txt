@@ -1,0 +1,68 @@
+# YUMI AI Windows test output R51B (pasted by the owner, 2026-11-23 09:17 UTC)
+
+== R51B. Why did the QQ and WeChat add-ons not install in R51? (no licence key needed) ==
+-- 1. Preflight
+[OK] package found and checked: D:\Downloads\yumi-ai-1.1.0.tgz
+[OK] run folder D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R51B-SANDBOX-20261123-165921
+-- 2. Starting Windows Sandbox (do NOT start anything inside it; about 15-25 minutes)
+sandbox> == R51B sandbox start 2026-11-23T16:59:35 ==
+sandbox> step: how fast this Sandbox reaches the two npm registries
+sandbox> INFO npmjs.org  QQ add-on info: 200 in 3.4 s
+sandbox> INFO npmmirror  QQ add-on info: 200 in 0.6 s
+sandbox> INFO npmjs.org  WeChat add-on info: 200 in 0.5 s
+sandbox> INFO npmmirror  WeChat add-on info: 200 in 0.3 s
+sandbox> INFO npm registry setting in this Sandbox: https://registry.npmjs.org/
+sandbox> step: same start as R51: YUMI 1.0.0 from the China mirror, background service, then 1.1.0 over it
+sandbox> RESULT PASS 1 YUMI AI 1.0.0 installed
+sandbox> RESULT PASS 2 upgraded to 1.1.0, service started
+sandbox> INFO ClawHub skill install exit 1
+sandbox> step: the add-ons exactly as in R51 (npm default registry)
+sandbox> RESULT PASS 3 QQ add-on (default registry) - exit 0, 278 s
+sandbox> INFO 3 QQ add-on (default registry) - full output:
+sandbox>      Installed plugin: openclaw-qqbot
+sandbox>      Applied in Gateway generation 3.
+sandbox> RESULT PASS 4 WeChat add-on 2.4.10 (default registry) - exit 0, 108 s
+sandbox> INFO 4 WeChat add-on 2.4.10 (default registry) - full output:
+sandbox>      Installed plugin: openclaw-weixin
+sandbox>      Applied in Gateway generation 4.
+sandbox> INFO yumi plugins list --enabled:
+sandbox>      |                             |                       |          |          | js                           |           |
+sandbox>      |                             |                       |          |          | Extract readable article     |           |
+sandbox>      |                             |                       |          |          | content from local HTML web  |           |
+sandbox>      |                             |                       |          |          | fetch responses.             |           |
+sandbox>      | xAI (Grok)                  | xai                   | openclaw | enabled  | stock:xai/index.js           | 2026.10.6 |
+sandbox>      |                             |                       |          |          | xAI provider for Grok        |           |
+sandbox>      |                             |                       |          |          | models, Grok web and X       |           |
+sandbox>      |                             |                       |          |          | search, code execution,      |           |
+sandbox>      |                             |                       |          |          | speech, and media            |           |
+sandbox>      |                             |                       |          |          | generation.                  |           |
+sandbox>      | @openclaw/xiaomi-provider   | xiaomi                | openclaw | enabled  | stock:xiaomi/index.js        | 2026.10.6 |
+sandbox>      |                             |                       |          |          | OpenClaw Xiaomi provider     |           |
+sandbox>      |                             |                       |          |          | plugin.                      |           |
+sandbox>      | @openclaw/zai-provider      | zai                   | openclaw | enabled  | stock:zai/index.js           | 2026.10.6 |
+sandbox>      |                             |                       |          |          | OpenClaw Z.AI provider       |           |
+sandbox>      |                             |                       |          |          | plugin                       |           |
+sandbox>      | OpenClaw QQ Bot             | openclaw-qqbot        | openclaw | enabled  | ~\.yumi\npm\projects\t...    | 2.0.3     |
+sandbox>      |                             |                       |          |          | claw-qqbot\preload.cjs       |           |
+sandbox>      |                             |                       |          |          | QQ Bot channel plugin with   |           |
+sandbox>      |                             |                       |          |          | message support, cron jobs,  |           |
+sandbox>      |                             |                       |          |          | and proactive messaging      |           |
+sandbox>      | @tencent-weixin/openclaw-   | openclaw-weixin       | openclaw | enabled  | ~\.yumi\npm\projects\t...w-  | 2.4.10    |
+sandbox>      | weixin                      |                       |          |          | weixin\dist\index.js         |           |
+sandbox>      |                             |                       |          |          | OpenClaw Weixin channel      |           |
+sandbox>      +-----------------------------+-----------------------+----------+----------+------------------------------+-----------+
+sandbox> INFO npm debug log 2026-11-23T09_13_30_002Z-debug-0.log (errors):
+sandbox> INFO npm debug log 2026-11-23T09_13_30_567Z-debug-0.log (errors):
+sandbox>      8 verbose argv "install" "--package-lock-only" "--force" "--omit" "dev" "--omit" "peer" "--loglevel" "error" "--ignore-scripts" "--workspaces" "false" "--no-audit" "--no-fund"
+sandbox> RESULT PASS 7 cleanup
+sandbox> == R51B sandbox end 2026-11-23T17:15:23 ==
+
+=================== R51B REPORT ===================
+RESULT PASS 1 YUMI AI 1.0.0 installed
+RESULT PASS 2 upgraded to 1.1.0, service started
+RESULT PASS 3 QQ add-on (default registry) - exit 0, 278 s
+RESULT PASS 4 WeChat add-on 2.4.10 (default registry) - exit 0, 108 s
+RESULT PASS 7 cleanup
+Evidence: D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R51B-SANDBOX-20261123-165921
+Copy everything from '== R51B' down (including all sandbox> lines) and paste it to Claude.
+PS C:\WINDOWS\System32>

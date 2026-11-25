@@ -1,0 +1,141 @@
+# YUMI AI Windows test output R52B (pasted by the owner, 2026-11-23 11:52 UTC)
+
+== R52B. What does YUMI wait for after it was stopped hard? (no licence key needed) ==
+-- 1. Preflight
+[OK] package found and checked: D:\Downloads\yumi-ai-1.1.0-build2.tgz
+[OK] run folder D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R52B-SANDBOX-20261123-193609
+-- 2. Starting Windows Sandbox (do NOT start anything inside it; about 15-25 minutes)
+sandbox> == R52B sandbox start 2026-11-23T19:36:19 ==
+sandbox> RESULT PASS 1 YUMI AI 1.1.0 installed
+sandbox> step: first start (nothing left behind yet), then a hard stop
+sandbox> TIME run1: YUMI answers +40 s
+sandbox> INFO run1: steps of 2 s or more, and lock/wait/warning lines (24):
+sandbox>      2026-11-23T19:39:08.204+08:00 [gateway] startup trace: process.bootstrap.cli.main.gateway-run-select-environment 4018.8ms total=5031.5ms eventLoopMax=0.0ms start=1012.7ms calls=1.0
+sandbox>      2026-11-23T19:39:08.207+08:00 [gateway] startup trace: process.bootstrap.cli.main.gateway-run-bootstrap 6234.1ms total=12760.9ms eventLoopMax=0.0ms start=6526.8ms calls=1.0
+sandbox>      2026-11-23T19:39:08.208+08:00 [gateway] startup trace: process.bootstrap.cli.command.config-ready 6228.7ms total=12758.5ms eventLoopMax=0.0ms start=6529.7ms calls=1.0
+sandbox>      2026-11-23T19:39:08.210+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.admission.state-snapshot 2196.2ms total=8776.0ms eventLoopMax=0.0ms start=6579.8ms calls=1.0
+sandbox>      2026-11-23T19:39:08.222+08:00 [gateway] startup trace: process.bootstrap.cli.command.config.snapshot.read.validate 3629.5ms total=12661.7ms eventLoopMax=0.0ms start=8021.3ms calls=2.0
+sandbox>      2026-11-23T19:39:08.233+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.gateway-lock 6597.6ms total=20308.8ms eventLoopMax=0.0ms start=13711.1ms calls=1.0
+sandbox>      2026-11-23T19:39:08.236+08:00 [gateway] startup trace: process.bootstrap 21697.6ms total=21697.6ms eventLoopMax=0.0ms bootstrapSteps=entry.imports:176.0ms/1,entry.bootstrap:8.8ms/1,entry.argv:3.0ms/1,entry.run-main-import:61.2ms/1,cli.main.argv:2.4ms/1,cli.main.gateway-run-select-environment:4018.8m
+sandbox>      2026-11-23T19:39:11.995+08:00 [gateway] startup trace: state.ownership 3756.0ms total=25494.5ms eventLoopMax=71.2ms
+sandbox>      2026-11-23T19:39:16.515+08:00 [gateway] startup trace: config.auth.secrets-activate 3901.4ms total=30013.6ms eventLoopMax=68.7ms
+sandbox>      2026-11-23T19:39:16.516+08:00 [gateway] startup trace: config.auth 3914.3ms total=30016.0ms eventLoopMax=0.0ms
+sandbox>      2026-11-23T19:39:19.924+08:00 [gateway] startup trace: worker-environments.store-import 3394.1ms total=33423.4ms eventLoopMax=86.4ms
+sandbox>      2026-11-23T19:39:25.771+08:00 [gateway] startup trace: sessions.projection 4403.6ms total=39270.8ms eventLoopMax=80.8ms
+sandbox>      2026-11-23T19:39:25.809+08:00 [gateway] startup trace: gateway.request-runtime 4468.2ms total=39308.3ms eventLoopMax=0.0ms
+sandbox>      2026-11-23T19:39:27.750+08:00 [gateway] worker startup state: {"workerCount":7,"workerLifecycle":[{"script":"other","started":1,"retired":[{"reason":"exit","count":1}]},{"script":"worker-native-lifecycle.worker.js","started":1,"retired":[]},{"script":"openclaw-state-read.worker.js","started":2,"reti
+sandbox>      2026-11-23T19:39:29.149+08:00 [gateway] startup trace: runtime.post-attach 3274.6ms total=42648.6ms eventLoopMax=0.0ms
+sandbox>      2026-11-23T19:39:29.162+08:00 [gateway] startup trace: ready 5.8ms total=42660.4ms eventLoopMax=0.0ms bootstrapSteps=entry.imports:176.0ms/1,entry.bootstrap:8.8ms/1,entry.argv:3.0ms/1,entry.run-main-import:61.2ms/1,cli.main.argv:2.4ms/1,cli.main.gateway-run-select-environment:4018.8ms/1,cli.main.unh
+sandbox>      2026-11-23T19:39:30.114+08:00 [gateway] startup trace: sidecars.control-ui-assets 4213.6ms total=43613.5ms eventLoopMax=0.0ms
+sandbox>      [gateway] startup trace: cli.main.gateway-run-select-environment 4018.8ms total=5031.5ms start=1012.7ms
+sandbox>      [gateway] startup trace: cli.bootstrap.admission.state-snapshot 2196.2ms total=8776.0ms start=6579.8ms
+sandbox>      [gateway] startup trace: cli.command.config.snapshot.read.validate 2933.1ms total=12661.7ms start=9728.6ms
+sandbox>      [gateway] startup trace: cli.command.config-ready 6228.7ms total=12758.5ms start=6529.7ms
+sandbox>      [gateway] startup trace: cli.main.gateway-run-bootstrap 6234.1ms total=12760.9ms start=6526.8ms
+sandbox>      [gateway] startup phase: cli.bootstrap.gateway-lock starting total=13711.1ms
+sandbox>      [gateway] startup trace: cli.bootstrap.gateway-lock 6597.6ms total=20308.8ms start=13711.1ms
+sandbox> INFO run1: YUMI log file lines about locks, owners and waits (3):
+sandbox>      {"0":"{\"subsystem\":\"gateway\"}","1":"worker startup state: {\"workerCount\":7,\"workerLifecycle\":[{\"script\":\"other\",\"started\":1,\"retired\":[{\"reason\":\"exit\",\"count\":1}]},{\"script\":\"worker-native-lifecycle.worker.js\",\"started\":1,\"retired\":[]},{\"script\":\"openclaw-state-read
+sandbox>      {"0":"{\"subsystem\":\"gateway/heartbeat\"}","1":{"intervalMs":1800000},"2":"heartbeat: started","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"a0c605a7-8dcc-4a13-aa06-1174bd052d69","date":"2026-11-23T11:39:29.214Z","logLevelId":3,"logLevelName":"INFO","name":"{\"subsystem\":\"gate
+sandbox>      {"0":"{\"module\":\"cron\",\"storeKey\":\"C:\\\\Users\\\\WDAGUtilityAccount\\\\.yumi\\\\cron\\\\jobs.json\"}","1":{"jobId":"5917d671-6cc4-4e20-b0cc-51bcb643c4ce","jobName":"heartbeat-main","nextRunAtMs":1795434730845,"schedulerNextWakeAtMs":1795434730845,"timerArmed":true,"cronEnabled":true},"2":"cr
+sandbox> INFO lock files and folders after the hard stop (2):
+sandbox>      ~\.yumi\state\openclaw.sqlite.cron-authority.lock (file, 8 s old)
+sandbox>      ~\.yumi\tmp\openclaw\gateway.state.lock (file, 19 s old)
+sandbox> step: second start (after the hard stop)
+sandbox> TIME run2: YUMI answers +222 s
+sandbox> INFO run2: steps of 2 s or more, and lock/wait/warning lines (36):
+sandbox>      2026-11-23T19:42:53.734+08:00 [gateway] startup trace: cli.config-snapshot 3125.2ms total=195757.9ms start=192632.7ms
+sandbox>      2026-11-23T19:43:04.455+08:00 [gateway] startup trace: process.bootstrap.cli.main.gateway-run-select-environment 40524.8ms total=41555.5ms eventLoopMax=0.0ms start=1030.7ms calls=1.0
+sandbox>      2026-11-23T19:43:04.457+08:00 [gateway] startup trace: process.bootstrap.cli.main.gateway-run-pre-bootstrap 31133.2ms total=72738.6ms eventLoopMax=0.0ms start=41605.4ms calls=1.0
+sandbox>      2026-11-23T19:43:04.458+08:00 [gateway] startup trace: process.bootstrap.cli.main.gateway-run-bootstrap 119095.5ms total=191835.0ms eventLoopMax=0.0ms start=72739.5ms calls=1.0
+sandbox>      2026-11-23T19:43:04.459+08:00 [gateway] startup trace: process.bootstrap.cli.command.config-ready 119089.0ms total=191832.2ms eventLoopMax=0.0ms start=72743.2ms calls=1.0
+sandbox>      2026-11-23T19:43:04.463+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.admission.state-snapshot 53815.4ms total=126605.5ms eventLoopMax=0.0ms start=72790.1ms calls=1.0
+sandbox>      2026-11-23T19:43:04.464+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.admission.core-recovery 11986.2ms total=90702.2ms eventLoopMax=0.0ms start=78716.0ms calls=1.0
+sandbox>      2026-11-23T19:43:04.467+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.admission.agent-inventory 2570.4ms total=94297.6ms eventLoopMax=0.0ms start=91727.2ms calls=1.0
+sandbox>      2026-11-23T19:43:04.471+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.admission.plugin-config 17978.8ms total=112294.9ms eventLoopMax=0.0ms start=94316.1ms calls=1.0
+sandbox>      2026-11-23T19:43:04.475+08:00 [gateway] startup trace: process.bootstrap.cli.command.config.snapshot.read.validate 17785.0ms total=112106.0ms eventLoopMax=0.0ms start=94321.0ms calls=1.0
+sandbox>      2026-11-23T19:43:04.478+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.admission.config-recovery 11801.1ms total=124099.0ms eventLoopMax=0.0ms start=112297.9ms calls=1.0
+sandbox>      2026-11-23T19:43:04.478+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.admission.device-identity 2489.6ms total=126589.6ms eventLoopMax=0.0ms start=124100.1ms calls=1.0
+sandbox>      2026-11-23T19:43:04.480+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.webhook-readiness 57576.9ms total=191802.4ms eventLoopMax=0.0ms start=134225.5ms calls=1.0
+sandbox>      2026-11-23T19:43:04.484+08:00 [gateway] startup trace: process.bootstrap.cli.config-snapshot 3125.2ms total=195757.9ms eventLoopMax=0.0ms start=192632.7ms calls=1.0
+sandbox>      2026-11-23T19:43:04.487+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.gateway-lock 9083.4ms total=204993.3ms eventLoopMax=0.0ms start=195909.9ms calls=1.0
+sandbox>      2026-11-23T19:43:04.490+08:00 [gateway] startup trace: process.bootstrap 206477.4ms total=206477.4ms eventLoopMax=0.0ms bootstrapSteps=entry.imports:136.4ms/1,entry.bootstrap:9.6ms/1,entry.argv:3.7ms/1,entry.run-main-import:65.6ms/1,cli.main.argv:2.7ms/1,cli.main.gateway-run-select-environment:40524
+sandbox>      2026-11-23T19:43:07.936+08:00 [gateway] startup trace: state.ownership 3441.1ms total=209966.6ms eventLoopMax=33.7ms
+sandbox>      2026-11-23T19:43:12.853+08:00 [gateway] startup trace: config.auth.secrets-activate 4318.9ms total=214882.5ms eventLoopMax=61.4ms
+sandbox>      2026-11-23T19:43:12.855+08:00 [gateway] startup trace: config.auth 4333.3ms total=214885.5ms eventLoopMax=0.0ms
+sandbox>      2026-11-23T19:43:18.542+08:00 [gateway] startup trace: sessions.projection 4069.7ms total=220572.6ms eventLoopMax=24.2ms
+sandbox>      2026-11-23T19:43:18.570+08:00 [gateway] startup trace: gateway.request-runtime 4138.1ms total=220601.4ms eventLoopMax=0.0ms
+sandbox>      2026-11-23T19:43:20.605+08:00 [gateway] worker startup state: {"workerCount":7,"workerLifecycle":[{"script":"other","started":1,"retired":[{"reason":"exit","count":1}]},{"script":"worker-native-lifecycle.worker.js","started":1,"retired":[]},{"script":"openclaw-state-read.worker.js","started":2,"reti
+sandbox>      [gateway] startup trace: cli.main.gateway-run-select-environment 40524.8ms total=41555.5ms start=1030.7ms
+sandbox>      [gateway] startup trace: cli.main.gateway-run-pre-bootstrap 31133.2ms total=72738.6ms start=41605.4ms
+sandbox>      [gateway] startup trace: cli.bootstrap.admission.core-recovery 11986.2ms total=90702.2ms start=78716.0ms
+sandbox>      [gateway] startup trace: cli.bootstrap.admission.agent-inventory 2570.4ms total=94297.6ms start=91727.2ms
+sandbox>      [gateway] startup trace: cli.command.config.snapshot.read.validate 17785.0ms total=112106.0ms start=94321.0ms
+sandbox>      [gateway] startup trace: cli.bootstrap.admission.plugin-config 17978.8ms total=112294.9ms start=94316.1ms
+sandbox>      [gateway] startup trace: cli.bootstrap.admission.config-recovery 11801.1ms total=124099.0ms start=112297.9ms
+sandbox>      [gateway] startup trace: cli.bootstrap.admission.device-identity 2489.6ms total=126589.6ms start=124100.1ms
+sandbox>      [gateway] startup trace: cli.bootstrap.admission.state-snapshot 53815.4ms total=126605.5ms start=72790.1ms
+sandbox>      [gateway] startup trace: cli.bootstrap.webhook-readiness 57576.9ms total=191802.4ms start=134225.5ms
+sandbox>      [gateway] startup trace: cli.command.config-ready 119089.0ms total=191832.2ms start=72743.2ms
+sandbox>      [gateway] startup trace: cli.main.gateway-run-bootstrap 119095.5ms total=191835.0ms start=72739.5ms
+sandbox>      [gateway] startup phase: cli.bootstrap.gateway-lock starting total=195909.9ms
+sandbox>      [gateway] startup trace: cli.bootstrap.gateway-lock 9083.4ms total=204993.3ms start=195909.9ms
+sandbox> INFO run2: YUMI log file lines about locks, owners and waits (1):
+sandbox>      {"0":"{\"subsystem\":\"gateway\"}","1":"worker startup state: {\"workerCount\":7,\"workerLifecycle\":[{\"script\":\"other\",\"started\":1,\"retired\":[{\"reason\":\"exit\",\"count\":1}]},{\"script\":\"worker-native-lifecycle.worker.js\",\"started\":1,\"retired\":[]},{\"script\":\"openclaw-state-read
+sandbox> INFO lock files and folders after the second hard stop (2):
+sandbox>      ~\.yumi\state\openclaw.sqlite.cron-authority.lock (file, 241 s old)
+sandbox>      ~\.yumi\tmp\openclaw\gateway.state.lock (file, 16 s old)
+sandbox> step: remove what the hard stop left behind, then start again
+sandbox> INFO removed 2 lock files or folders
+sandbox> TIME run3: YUMI answers +212 s
+sandbox> INFO run3: steps of 2 s or more, and lock/wait/warning lines (40):
+sandbox>      2026-11-23T19:46:36.132+08:00 [gateway] startup trace: cli.config-snapshot 3013.1ms total=185948.5ms start=182935.4ms
+sandbox>      2026-11-23T19:46:46.616+08:00 [gateway] startup trace: process.bootstrap.cli.main.gateway-run-select-environment 38797.3ms total=39769.2ms eventLoopMax=0.0ms start=971.8ms calls=1.0
+sandbox>      2026-11-23T19:46:46.619+08:00 [gateway] startup trace: process.bootstrap.cli.main.gateway-run-pre-bootstrap 28228.0ms total=68048.2ms eventLoopMax=0.0ms start=39820.2ms calls=1.0
+sandbox>      2026-11-23T19:46:46.619+08:00 [gateway] startup trace: process.bootstrap.cli.main.gateway-run-bootstrap 114092.1ms total=182141.2ms eventLoopMax=0.0ms start=68049.1ms calls=1.0
+sandbox>      2026-11-23T19:46:46.620+08:00 [gateway] startup trace: process.bootstrap.cli.command.config-ready 114086.8ms total=182138.7ms eventLoopMax=0.0ms start=68051.9ms calls=1.0
+sandbox>      2026-11-23T19:46:46.623+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.admission.state-snapshot 53008.1ms total=121099.7ms eventLoopMax=0.0ms start=68091.6ms calls=1.0
+sandbox>      2026-11-23T19:46:46.624+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.admission.core-recovery 12067.3ms total=85222.8ms eventLoopMax=0.0ms start=73155.5ms calls=1.0
+sandbox>      2026-11-23T19:46:46.628+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.admission.agent-inventory 2534.3ms total=88806.0ms eventLoopMax=0.0ms start=86271.8ms calls=1.0
+sandbox>      2026-11-23T19:46:46.634+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.admission.plugin-config 17432.3ms total=106253.3ms eventLoopMax=0.0ms start=88821.0ms calls=1.0
+sandbox>      2026-11-23T19:46:46.638+08:00 [gateway] startup trace: process.bootstrap.cli.command.config.snapshot.read.validate 17229.5ms total=106054.6ms eventLoopMax=0.0ms start=88825.1ms calls=1.0
+sandbox>      2026-11-23T19:46:46.640+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.admission.config-recovery 12256.7ms total=118512.3ms eventLoopMax=0.0ms start=106255.6ms calls=1.0
+sandbox>      2026-11-23T19:46:46.641+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.admission.device-identity 2572.9ms total=121086.2ms eventLoopMax=0.0ms start=118513.4ms calls=1.0
+sandbox>      2026-11-23T19:46:46.642+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.webhook-readiness 53410.8ms total=182110.5ms eventLoopMax=0.0ms start=128699.7ms calls=1.0
+sandbox>      2026-11-23T19:46:46.646+08:00 [gateway] startup trace: process.bootstrap.cli.config-snapshot 3013.1ms total=185948.5ms eventLoopMax=0.0ms start=182935.4ms calls=1.0
+sandbox>      2026-11-23T19:46:46.649+08:00 [gateway] startup trace: process.bootstrap.cli.bootstrap.gateway-lock 8872.1ms total=194985.8ms eventLoopMax=0.0ms start=186113.6ms calls=1.0
+sandbox>      2026-11-23T19:46:46.652+08:00 [gateway] startup trace: process.bootstrap 196440.4ms total=196440.4ms eventLoopMax=0.0ms bootstrapSteps=entry.imports:159.5ms/1,entry.bootstrap:5.7ms/1,entry.argv:1.9ms/1,entry.run-main-import:47.6ms/1,cli.main.argv:1.5ms/1,cli.main.gateway-run-select-environment:38797
+sandbox>      2026-11-23T19:46:49.893+08:00 [gateway] startup trace: state.ownership 3237.5ms total=199722.5ms eventLoopMax=24.8ms
+sandbox>      2026-11-23T19:46:55.214+08:00 [gateway] startup trace: config.auth.secrets-activate 4652.5ms total=205043.6ms eventLoopMax=72.5ms
+sandbox>      2026-11-23T19:46:55.216+08:00 [gateway] startup trace: config.auth 4666.0ms total=205045.5ms eventLoopMax=0.0ms
+sandbox>      2026-11-23T19:47:00.815+08:00 [gateway] startup trace: sessions.projection 4018.1ms total=210644.0ms eventLoopMax=30.1ms
+sandbox>      2026-11-23T19:47:00.846+08:00 [gateway] startup trace: gateway.request-runtime 4080.5ms total=210676.2ms eventLoopMax=0.0ms
+sandbox>      2026-11-23T19:47:03.113+08:00 [gateway] startup trace: sidecars.main-session-recovery-scan 2144.4ms total=212942.6ms eventLoopMax=16.3ms
+sandbox>      2026-11-23T19:47:03.114+08:00 [gateway] startup trace: sidecars.main-session-recovery 2157.5ms total=212944.2ms eventLoopMax=0.0ms
+sandbox>      2026-11-23T19:47:03.130+08:00 [gateway] worker startup state: {"workerCount":7,"workerLifecycle":[{"script":"other","started":1,"retired":[{"reason":"exit","count":1}]},{"script":"worker-native-lifecycle.worker.js","started":1,"retired":[]},{"script":"openclaw-state-read.worker.js","started":2,"reti
+sandbox>      2026-11-23T19:47:04.704+08:00 [gateway] startup trace: runtime.post-attach 3767.3ms total=214534.2ms eventLoopMax=0.0ms
+sandbox>      2026-11-23T19:47:04.717+08:00 [gateway] startup trace: ready 6.1ms total=214546.3ms eventLoopMax=0.0ms bootstrapSteps=entry.imports:159.5ms/1,entry.bootstrap:5.7ms/1,entry.argv:1.9ms/1,entry.run-main-import:47.6ms/1,cli.main.argv:1.5ms/1,cli.main.gateway-run-select-environment:38797.3ms/1,cli.main.u
+sandbox>      [gateway] startup trace: cli.main.gateway-run-select-environment 38797.3ms total=39769.2ms start=971.8ms
+sandbox>      [gateway] startup trace: cli.main.gateway-run-pre-bootstrap 28228.0ms total=68048.2ms start=39820.2ms
+sandbox>      [gateway] startup trace: cli.bootstrap.admission.core-recovery 12067.3ms total=85222.8ms start=73155.5ms
+sandbox>      [gateway] startup trace: cli.bootstrap.admission.agent-inventory 2534.3ms total=88806.0ms start=86271.8ms
+sandbox>      [gateway] startup trace: cli.command.config.snapshot.read.validate 17229.5ms total=106054.6ms start=88825.1ms
+sandbox>      [gateway] startup trace: cli.bootstrap.admission.plugin-config 17432.3ms total=106253.3ms start=88821.0ms
+sandbox>      [gateway] startup trace: cli.bootstrap.admission.config-recovery 12256.7ms total=118512.3ms start=106255.6ms
+sandbox>      [gateway] startup trace: cli.bootstrap.admission.device-identity 2572.9ms total=121086.2ms start=118513.4ms
+sandbox>      [gateway] startup trace: cli.bootstrap.admission.state-snapshot 53008.1ms total=121099.7ms start=68091.6ms
+sandbox>      [gateway] startup trace: cli.bootstrap.webhook-readiness 53410.8ms total=182110.5ms start=128699.7ms
+sandbox>      [gateway] startup trace: cli.command.config-ready 114086.8ms total=182138.7ms start=68051.9ms
+sandbox>      [gateway] startup trace: cli.main.gateway-run-bootstrap 114092.1ms total=182141.2ms start=68049.1ms
+sandbox>      [gateway] startup phase: cli.bootstrap.gateway-lock starting total=186113.6ms
+sandbox>      [gateway] startup trace: cli.bootstrap.gateway-lock 8872.1ms total=194985.8ms start=186113.6ms
+sandbox> INFO run3: YUMI log file lines about locks, owners and waits (2):
+sandbox>      {"0":"{\"subsystem\":\"gateway\"}","1":"worker startup state: {\"workerCount\":7,\"workerLifecycle\":[{\"script\":\"other\",\"started\":1,\"retired\":[{\"reason\":\"exit\",\"count\":1}]},{\"script\":\"worker-native-lifecycle.worker.js\",\"started\":1,\"retired\":[]},{\"script\":\"openclaw-state-read
+sandbox>      {"0":"{\"subsystem\":\"gateway/heartbeat\"}","1":{"intervalMs":1800000},"2":"heartbeat: started","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"a0c605a7-8dcc-4a13-aa06-1174bd052d69","date":"2026-11-23T11:47:04.763Z","logLevelId":3,"logLevelName":"INFO","name":"{\"subsystem\":\"gate
+sandbox> RESULT PASS 2 all runs done
+sandbox> RESULT PASS 3 cleanup
+sandbox> == R52B sandbox end 2026-11-23T19:47:30 ==
+
+Evidence: D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R52B-SANDBOX-20261123-193609
+Copy everything from '== R52B' down (including all sandbox> lines) and paste it to Claude.
+PS C:\WINDOWS\System32>

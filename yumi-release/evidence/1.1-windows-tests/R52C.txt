@@ -1,0 +1,34 @@
+# YUMI AI Windows test output R52C (pasted by the owner, 2026-11-23 13:24 UTC)
+
+== R52C. What keeps the computer busy after YUMI was stopped hard? (no licence key needed) ==
+-- 1. Preflight
+[OK] package found and checked: D:\Downloads\yumi-ai-1.1.0-build2.tgz
+[OK] run folder D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R52C-SANDBOX-20261123-195901
+-- 2. Starting Windows Sandbox (do NOT start anything inside it; about 15-25 minutes)
+sandbox> == R52C sandbox start 2026-11-23T19:59:11 ==
+sandbox> RESULT PASS 1 YUMI AI 1.1.0 installed
+sandbox> step: first start, then a hard stop (like the updater), then watch the computer for 3 minutes
+sandbox> TIME run1: YUMI answers +39 s
+sandbox> INFO run1: first startup step: cli.main.gateway-run-select-environment 3596.2ms total=4526.0ms start=929.7ms
+sandbox> BUSY +30 s, CPU seconds in the last 30 s: System(4)=0.4, WUDFHost(3872)=0.2, svchost(1456)=0.1, winlogon(3984)=0, taskhostw(7744)=0, ShellHost(5972)=0
+sandbox> BUSY +60 s, CPU seconds in the last 30 s: WUDFHost(3872)=0.2, System(4)=0.2, explorer(5928)=0.1, svchost(1436)=0, SearchHost(6160)=0, taskhostw(7744)=0
+sandbox> BUSY +90 s, CPU seconds in the last 30 s: svchost(1436)=0.7, System(4)=0.2, svchost(1456)=0.1, WUDFHost(3872)=0.1, msedgewebview2(7504)=0.1, taskhostw(7744)=0
+sandbox> BUSY +120 s, CPU seconds in the last 30 s: System(4)=0.4, msedgewebview2(7504)=0.3, explorer(5928)=0.2, svchost(1252)=0.1, WUDFHost(3872)=0.1, svchost(2428)=0.1
+sandbox> BUSY +150 s, CPU seconds in the last 30 s: WUDFHost(3872)=0.2, System(4)=0.1, svchost(4532)=0.1, svchost(5192)=0, svchost(2428)=0, taskhostw(7744)=0
+sandbox> BUSY +180 s, CPU seconds in the last 30 s: svchost(1456)=0.4, msedgewebview2(7504)=0.2, WUDFHost(3872)=0.2, System(4)=0.2, svchost(1428)=0.1, taskhostw(7744)=0
+sandbox> step: start again after waiting those 3 minutes
+sandbox> TIME run2: YUMI answers +214 s
+sandbox> INFO run2: first startup step: cli.main.gateway-run-select-environment 39700.2ms total=40783.7ms start=1083.6ms
+sandbox> step: hard stop again, also ending every leftover node.exe, then start at once
+sandbox> TIME run3: YUMI answers +208 s
+sandbox> INFO run3: first startup step: cli.main.gateway-run-select-environment 38135.9ms total=39116.7ms start=980.8ms
+sandbox> step: hard stop without ending leftovers, start at once (the slow case from R52B)
+sandbox> TIME run4: YUMI answers +210 s
+sandbox> INFO run4: first startup step: cli.main.gateway-run-select-environment 37659.0ms total=38618.2ms start=959.2ms
+sandbox> RESULT PASS 2 all runs done
+sandbox> RESULT PASS 3 cleanup
+sandbox> == R52C sandbox end 2026-11-23T20:16:35 ==
+
+Evidence: D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R52C-SANDBOX-20261123-195901
+Copy everything from '== R52C' down (including all sandbox> lines) and paste it to Claude.
+PS C:\WINDOWS\System32>

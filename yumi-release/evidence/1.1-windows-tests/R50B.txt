@@ -1,0 +1,333 @@
+# YUMI AI Windows test output R50B (pasted by the owner, 2026-11-22 09:57 UTC)
+
+== R50B. Why the background service did not answer + updates through the service (no licence key needed) ==
+-- 1. Preflight
+[OK] package found and checked: D:\Downloads\yumi-ai-1.1.0-rc.1.tgz
+[OK] other parts come from https://registry.npmmirror.com
+[OK] run folder D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R50B-SANDBOX-20261122-165335
+-- 2. Starting Windows Sandbox (do NOT start anything inside it; about 15-40 minutes)
+sandbox> == R50B sandbox start 2026-11-22T16:53:45 ==
+sandbox> RESULT PASS 0 test registry ready
+sandbox> RESULT PASS 1 install rc.1 - 50 s
+sandbox> INFO yumi gateway install:
+sandbox>      No gateway.mode found. Set gateway.mode=local for managed gateway install.
+sandbox>      Installed Scheduled Task: YUMI AI Gateway
+sandbox>      Startup mode: Unattended (S4U; boot and logon; no stored password)
+sandbox>      Task script: C:\Users\WDAGUtilityAccount\.yumi\gateway.cmd
+sandbox>      Gateway service installed. Runtime readiness has not been checked; startup may still be in progress. Check with yumi gateway status and yumi health.
+sandbox> RESULT PASS 2 service install - exit 0
+sandbox> INFO yumi gateway start:
+sandbox>      Gateway service already running (pid 5972).
+sandbox> INFO gateway start returned after 68 s, exit 0
+sandbox> INFO ---- snapshot service + 20 s ----
+sandbox> INFO port 18790 (netstat):
+sandbox>        TCP    127.0.0.1:18790        0.0.0.0:0              LISTENING       5972
+sandbox>        TCP    127.0.0.1:18790        127.0.0.1:58979        TIME_WAIT       0
+sandbox>        TCP    127.0.0.1:18790        127.0.0.1:58980        TIME_WAIT       0
+sandbox>        TCP    127.0.0.1:18790        127.0.0.1:58981        TIME_WAIT       0
+sandbox>        TCP    127.0.0.1:58978        127.0.0.1:18790        TIME_WAIT       0
+sandbox> INFO node processes:
+sandbox>      8836 "C:\yumi\node\node.exe" C:\yumi\input\registry.mjs serve C:\yumi-reg https://registry.npmmirror.com 4873
+sandbox>      4580 C:\yumi\node\node.exe  --max-old-space-size=2048 C:\Users\WDAGUtilityAccount\AppData\Roaming\npm\node_modules\yumi-ai\dist\index.js gateway --port 18790 --allow-unconfigured --task-supervisor
+sandbox>      6540 C:\yumi\node\node.exe C:\Users\WDAGUtilityAccount\AppData\Roaming\npm\node_modules\yumi-ai\dist\process\spawn-broker\worker.js
+sandbox>      8500 C:\yumi\node\node.exe C:\Users\WDAGUtilityAccount\AppData\Roaming\npm\node_modules\yumi-ai\dist\process\supervisor\service-child-windows-job-anchor.js
+sandbox>      5972 C:\yumi\node\node.exe  --max-old-space-size=2048 C:\Users\WDAGUtilityAccount\AppData\Roaming\npm\node_modules\yumi-ai\dist\index.js gateway --port 18790 --allow-unconfigured --task-supervisor-child=26391536
+sandbox>      8832 C:\yumi\node\node.exe C:\Users\WDAGUtilityAccount\AppData\Roaming\npm\node_modules\yumi-ai\dist\infra\sqlite-readonly-location.worker.js --openclaw-sqlite-readonly-child session
+sandbox> INFO scheduled task YUMI AI Gateway:
+sandbox>      TaskName:                             \YUMI AI Gateway
+sandbox>      Status:                               Running
+sandbox>      Logon Mode:                           Interactive/Background
+sandbox>      Last Run Time:                        11/22/2026 4:55:52 PM
+sandbox>      Last Result:                          267009
+sandbox>      Task To Run:                          C:\Windows\System32\cmd.exe /d /s /c ""C:\Users\WDAGUtilityAccount\.yumi\gateway.cmd""
+sandbox>      Run As User:                          WDAGUtilityAccount
+sandbox>      TaskName:                             \YUMI AI Gateway
+sandbox>      Status:                               Running
+sandbox>      Logon Mode:                           Interactive/Background
+sandbox>      Last Run Time:                        11/22/2026 4:55:52 PM
+sandbox>      Last Result:                          267009
+sandbox>      Task To Run:                          C:\Windows\System32\cmd.exe /d /s /c ""C:\Users\WDAGUtilityAccount\.yumi\gateway.cmd""
+sandbox>      Run As User:                          WDAGUtilityAccount
+sandbox> INFO first answer of gateway call (ip):
+sandbox>      yumi.cmd : gateway connect failed: GatewayClientRequestError: unauthorized:
+sandbox>      gateway token mismatch (use this gateway's gateway.auth.token or pair the
+sandbox>      device)
+sandbox>      At C:\yumi\input\sandbox-test.ps1:27 char:22
+sandbox>      + function Yumi { $o = & "$env:APPDATA\npm\yumi.cmd" @args 2>&1 | Out-S ...
+sandbox>      +                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+sandbox>          + CategoryInfo          : NotSpecified: (gateway connect...air the device)
+sandbox>         :String) [], RemoteException
+sandbox> INFO first answer of gateway call (config):
+sandbox>      yumi.cmd : gateway connect failed: GatewayClientRequestError: unauthorized:
+sandbox>      gateway token mismatch (use this gateway's gateway.auth.token or pair the
+sandbox>      device)
+sandbox>      At C:\yumi\input\sandbox-test.ps1:27 char:22
+sandbox>      + function Yumi { $o = & "$env:APPDATA\npm\yumi.cmd" @args 2>&1 | Out-S ...
+sandbox>      +                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+sandbox>          + CategoryInfo          : NotSpecified: (gateway connect...air the device)
+sandbox>         :String) [], RemoteException
+sandbox> INFO first answer of gateway call (name):
+sandbox>      yumi.cmd : gateway connect failed: GatewayClientRequestError: unauthorized:
+sandbox>      gateway token mismatch (use this gateway's gateway.auth.token or pair the
+sandbox>      device)
+sandbox>      At C:\yumi\input\sandbox-test.ps1:27 char:22
+sandbox>      + function Yumi { $o = & "$env:APPDATA\npm\yumi.cmd" @args 2>&1 | Out-S ...
+sandbox>      +                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+sandbox>          + CategoryInfo          : NotSpecified: (gateway connect...air the device)
+sandbox>         :String) [], RemoteException
+sandbox> RESULT FAIL 3 service answers - call style , 353 s after start
+sandbox> INFO ---- snapshot after 4 minutes of trying ----
+sandbox> INFO port 18790 (netstat):
+sandbox>        TCP    127.0.0.1:18790        0.0.0.0:0              LISTENING       5972
+sandbox>        TCP    127.0.0.1:18790        127.0.0.1:59015        TIME_WAIT       0
+sandbox>        TCP    127.0.0.1:18790        127.0.0.1:59017        TIME_WAIT       0
+sandbox>        TCP    127.0.0.1:18790        127.0.0.1:59018        TIME_WAIT       0
+sandbox>        TCP    127.0.0.1:18790        127.0.0.1:59019        TIME_WAIT       0
+sandbox>        TCP    127.0.0.1:18790        127.0.0.1:59021        TIME_WAIT       0
+sandbox>        TCP    127.0.0.1:18790        127.0.0.1:59022        TIME_WAIT       0
+sandbox>        TCP    127.0.0.1:18790        127.0.0.1:59023        TIME_WAIT       0
+sandbox>        TCP    127.0.0.1:18790        127.0.0.1:59025        TIME_WAIT       0
+sandbox>        TCP    127.0.0.1:18790        127.0.0.1:59026        TIME_WAIT       0
+sandbox> INFO node processes:
+sandbox>      8836 "C:\yumi\node\node.exe" C:\yumi\input\registry.mjs serve C:\yumi-reg https://registry.npmmirror.com 4873
+sandbox>      4580 C:\yumi\node\node.exe  --max-old-space-size=2048 C:\Users\WDAGUtilityAccount\AppData\Roaming\npm\node_modules\yumi-ai\dist\index.js gateway --port 18790 --allow-unconfigured --task-supervisor
+sandbox>      6540 C:\yumi\node\node.exe C:\Users\WDAGUtilityAccount\AppData\Roaming\npm\node_modules\yumi-ai\dist\process\spawn-broker\worker.js
+sandbox>      8500 C:\yumi\node\node.exe C:\Users\WDAGUtilityAccount\AppData\Roaming\npm\node_modules\yumi-ai\dist\process\supervisor\service-child-windows-job-anchor.js
+sandbox>      5972 C:\yumi\node\node.exe  --max-old-space-size=2048 C:\Users\WDAGUtilityAccount\AppData\Roaming\npm\node_modules\yumi-ai\dist\index.js gateway --port 18790 --allow-unconfigured --task-supervisor-child=26391536
+sandbox>      8832 C:\yumi\node\node.exe C:\Users\WDAGUtilityAccount\AppData\Roaming\npm\node_modules\yumi-ai\dist\infra\sqlite-readonly-location.worker.js --openclaw-sqlite-readonly-child session
+sandbox> INFO scheduled task YUMI AI Gateway:
+sandbox>      TaskName:                             \YUMI AI Gateway
+sandbox>      Status:                               Running
+sandbox>      Logon Mode:                           Interactive/Background
+sandbox>      Last Run Time:                        11/22/2026 4:55:52 PM
+sandbox>      Last Result:                          267009
+sandbox>      Task To Run:                          C:\Windows\System32\cmd.exe /d /s /c ""C:\Users\WDAGUtilityAccount\.yumi\gateway.cmd""
+sandbox>      Run As User:                          WDAGUtilityAccount
+sandbox>      TaskName:                             \YUMI AI Gateway
+sandbox>      Status:                               Running
+sandbox>      Logon Mode:                           Interactive/Background
+sandbox>      Last Run Time:                        11/22/2026 4:55:52 PM
+sandbox>      Last Result:                          267009
+sandbox>      Task To Run:                          C:\Windows\System32\cmd.exe /d /s /c ""C:\Users\WDAGUtilityAccount\.yumi\gateway.cmd""
+sandbox>      Run As User:                          WDAGUtilityAccount
+sandbox> INFO yumi gateway status:
+sandbox>      Service: Scheduled Task (registered)
+sandbox>      File logs: ~\AppData\Local\Temp\openclaw\openclaw-yumi-2026-11-22.log
+sandbox>      Command: C:\yumi\node\node.exe --max-old-space-size=2048 C:\Users\WDAGUtilityAccount\AppData\Roaming\npm\node_modules\yumi-ai\dist\index.js gateway --port 18790 --allow-unconfigured
+sandbox>      Service file: ~\.yumi\gateway.cmd
+sandbox>      Working dir: ~\.yumi
+sandbox>      Service env: OPENCLAW_PROFILE=yumi OPENCLAW_STATE_DIR=C:\Users\WDAGUtilityAccount\.yumi OPENCLAW_CONFIG_PATH=C:\Users\WDAGUtilityAccount\.yumi\openclaw.json OPENCLAW_GATEWAY_PORT=18790
+sandbox>      Gateway heap: service argv: --max-old-space-size=2048; installer recommendation: 2048 MiB old space (4094 MiB physical capacity; adaptive cap 8192 MiB; native headroom cap 3070 MiB); runtime V8 ceiling: not measured
+sandbox>      Host desktop: disabled
+sandbox>      Config (cli): ~\.yumi\openclaw.json
+sandbox>      Config (service): ~\.yumi\openclaw.json
+sandbox>      Gateway: bind=loopback (127.0.0.1), port=18790 (service args)
+sandbox>      Check target: ws://127.0.0.1:18790
+sandbox>      Dashboard: http://127.0.0.1:18790/
+sandbox>      Check note: Loopback-only gateway; only local clients can connect.
+sandbox>      CLI version: 2026.10.6 (~\AppData\Roaming\npm\node_modules\yumi-ai\yumi.mjs)
+sandbox>      Gateway version: 2026.10.6
+sandbox>      Runtime: running (pid 5972, last run 267009, last run time 2026-11-22T08:55:52.0000000Z, Matching installed process detected for gateway port 18790.)
+sandbox>      Connectivity check: ok
+sandbox>      Capability: read-only
+sandbox>      Listening: 127.0.0.1:18790
+sandbox>      Troubles: run yumi status
+sandbox>      Troubleshooting: https://docs.openclaw.ai/troubleshooting
+sandbox> INFO files in C:\Users\WDAGUtilityAccount\.yumi:
+sandbox>      cache
+sandbox>      media
+sandbox>      plugin-skills
+sandbox>      state
+sandbox>      tmp
+sandbox>      config-journal-fingerprint.key
+sandbox>      gateway.cmd
+sandbox>      openclaw.json
+sandbox> INFO launcher gateway.cmd:
+sandbox>      @echo off
+sandbox>      rem OpenClaw Gateway (profile: yumi)
+sandbox>      set "TMPDIR=C:\Users\WDAGUtilityAccount\AppData\Local\Temp"
+sandbox>      set "OPENCLAW_STATE_DIR=C:\Users\WDAGUtilityAccount\.yumi"
+sandbox>      set "OPENCLAW_CONFIG_PATH=C:\Users\WDAGUtilityAccount\.yumi\openclaw.json"
+sandbox>      set "NODE_OPTIONS="
+sandbox>      set "OPENCLAW_PROFILE=yumi"
+sandbox>      set "YUMI_CLI=1"
+sandbox>      set "OPENCLAW_NO_AUTO_UPDATE=1"
+sandbox>      set "YUMI_UPDATE_REGISTRIES=http://127.0.0.1:4873"
+sandbox>      set "OPENCLAW_GATEWAY_PORT=18790"
+sandbox>      set "OPENCLAW_SYSTEMD_UNIT=openclaw-gateway-yumi.service"
+sandbox>      set "OPENCLAW_WINDOWS_TASK_NAME=YUMI AI Gateway"
+sandbox>      set "OPENCLAW_SERVICE_MARKER=openclaw"
+sandbox>      set "OPENCLAW_SERVICE_KIND=gateway"
+sandbox>      if not defined OPENCLAW_WINDOWS_TASK_HIDDEN_LAUNCHER set "OPENCLAW_WINDOWS_TASK_HIDDEN_LAUNCHER=cmd"
+sandbox>      C:\yumi\node\node.exe --max-old-space-size=2048 C:\Users\WDAGUtilityAccount\AppData\Roaming\npm\node_modules\yumi-ai\dist\index.js gateway --port 18790 --allow-unconfigured --task-supervisor < NUL
+sandbox> INFO config gateway section:
+sandbox>      {
+sandbox>          "mode":  "local"
+sandbox>      }
+sandbox> INFO log files: C:\Users\WDAGUtilityAccount\AppData\Local\Temp\openclaw\openclaw-yumi-2026-11-22.log | C:\Users\WDAGUtilityAccount\AppData\Local\Temp\openclaw\openclaw-yumi-2026-11-22.log
+sandbox> INFO all start-up phase lines (110):
+sandbox>       process.bootstrap 29543.0ms total=29543.0ms
+sandbox>       state.schema-preflight starting total=34624.1ms
+sandbox>       state.schema-preflight 785.4ms total=35409.5ms
+sandbox>       config.auth starting total=35524.5ms
+sandbox>       config.auth 6217.7ms total=41742.2ms
+sandbox>       state.desktop-approval-admission starting total=46214.1ms
+sandbox>       state.desktop-approval-admission 6.4ms total=46220.5ms
+sandbox>       sessions.admission starting total=46221.1ms
+sandbox>       sessions.admission 27.0ms total=46248.2ms
+sandbox>       http.bound 0.0ms total=53938.3ms
+sandbox>       runtime.early starting total=53943.5ms
+sandbox>       runtime.early.discovery starting total=53951.4ms
+sandbox>       runtime.early.discovery 11.5ms total=53962.9ms
+sandbox>       runtime.early.lazy-runtime-imports starting total=53964.1ms
+sandbox>       runtime.early.lazy-runtime-imports 3.4ms total=53967.5ms
+sandbox>       runtime.early.skills-listener starting total=53968.8ms
+sandbox>       runtime.early.skills-listener 3.0ms total=53971.8ms
+sandbox>       runtime.early 29.2ms total=53972.7ms
+sandbox>       post-attach.system-ca starting total=54019.9ms
+sandbox>       post-attach.system-ca 0.7ms total=54020.7ms
+sandbox>       sidecars.main-session-recovery starting total=54025.8ms
+sandbox>       plugins.runtime-post-bind starting total=54037.7ms
+sandbox>       plugins.runtime-post-bind 1529.5ms total=55567.2ms
+sandbox>       plugins.runtime-attach starting total=55568.3ms
+sandbox>       plugins.runtime-attach 10.1ms total=55578.4ms
+sandbox>       sidecars.main-session-recovery 2688.9ms total=56714.7ms
+sandbox>       sidecars.worker-environments starting total=56717.4ms
+sandbox>       sidecars.worker-environments 82.5ms total=56800.0ms
+sandbox>       sidecars.internal-hooks starting total=56804.6ms
+sandbox>       sidecars.internal-hooks 9.2ms total=56813.8ms
+sandbox>       sidecars.model-runtime starting total=56814.8ms
+sandbox>       sidecars.model-runtime 280.3ms total=57095.1ms
+sandbox>       sidecars.reply-runtime starting total=57100.1ms
+sandbox>       sidecars.reply-runtime 922.5ms total=58022.7ms
+sandbox>       sidecars.chat-metadata starting total=58023.8ms
+sandbox>       sidecars.chat-metadata 2.5ms total=58026.3ms
+sandbox>       sidecars.channels starting total=58027.2ms
+sandbox>       sidecars.channels 1.3ms total=58028.5ms
+sandbox>       sidecars.plugin-services starting total=58030.5ms
+sandbox>       sidecars.plugin-services 409.7ms total=58440.2ms
+sandbox>       runtime.worker-pool-metrics starting total=58462.9ms
+sandbox>       runtime.worker-pool-metrics 9.7ms total=58472.6ms
+sandbox>       ready 1.9ms total=58474.5ms
+sandbox>       sidecars.subagent-recovery starting total=59192.5ms
+sandbox>       post-ready.startup-maintenance starting total=59195.6ms
+sandbox>       startup.maintenance.plugin-registry starting total=59217.2ms
+sandbox>       startup.maintenance.channels starting total=59223.1ms
+sandbox>       startup.maintenance.sessions starting total=59225.6ms
+sandbox>       startup.maintenance.pairing starting total=59226.7ms
+sandbox>       startup.maintenance.sessions 8.6ms total=59234.2ms
+sandbox>       startup.maintenance.channels 13.5ms total=59236.6ms
+sandbox>       startup.maintenance.pairing 28.2ms total=59254.9ms
+sandbox>       sidecars.subagent-recovery 69.5ms total=59262.0ms
+sandbox>       startup.maintenance.plugin-registry 1935.7ms total=61152.9ms
+sandbox>       post-ready.startup-maintenance 1958.2ms total=61153.7ms
+sandbox>       process.bootstrap 29543.0ms total=29543.0ms
+sandbox>       state.schema-preflight starting total=34624.1ms
+sandbox>       state.schema-preflight 785.4ms total=35409.5ms
+sandbox>       config.auth starting total=35524.5ms
+sandbox>       config.auth 6217.7ms total=41742.2ms
+sandbox>       state.desktop-approval-admission starting total=46214.1ms
+sandbox>       state.desktop-approval-admission 6.4ms total=46220.5ms
+sandbox>       sessions.admission starting total=46221.1ms
+sandbox>       sessions.admission 27.0ms total=46248.2ms
+sandbox>       http.bound 0.0ms total=53938.3ms
+sandbox>       runtime.early starting total=53943.5ms
+sandbox>       runtime.early.discovery starting total=53951.4ms
+sandbox>       runtime.early.discovery 11.5ms total=53962.9ms
+sandbox>       runtime.early.lazy-runtime-imports starting total=53964.1ms
+sandbox>       runtime.early.lazy-runtime-imports 3.4ms total=53967.5ms
+sandbox>       runtime.early.skills-listener starting total=53968.8ms
+sandbox>       runtime.early.skills-listener 3.0ms total=53971.8ms
+sandbox>       runtime.early 29.2ms total=53972.7ms
+sandbox>       post-attach.system-ca starting total=54019.9ms
+sandbox>       post-attach.system-ca 0.7ms total=54020.7ms
+sandbox>       sidecars.main-session-recovery starting total=54025.8ms
+sandbox>       plugins.runtime-post-bind starting total=54037.7ms
+sandbox>       plugins.runtime-post-bind 1529.5ms total=55567.2ms
+sandbox>       plugins.runtime-attach starting total=55568.3ms
+sandbox>       plugins.runtime-attach 10.1ms total=55578.4ms
+sandbox>       sidecars.main-session-recovery 2688.9ms total=56714.7ms
+sandbox>       sidecars.worker-environments starting total=56717.4ms
+sandbox>       sidecars.worker-environments 82.5ms total=56800.0ms
+sandbox>       sidecars.internal-hooks starting total=56804.6ms
+sandbox>       sidecars.internal-hooks 9.2ms total=56813.8ms
+sandbox>       sidecars.model-runtime starting total=56814.8ms
+sandbox>       sidecars.model-runtime 280.3ms total=57095.1ms
+sandbox>       sidecars.reply-runtime starting total=57100.1ms
+sandbox>       sidecars.reply-runtime 922.5ms total=58022.7ms
+sandbox>       sidecars.chat-metadata starting total=58023.8ms
+sandbox>       sidecars.chat-metadata 2.5ms total=58026.3ms
+sandbox>       sidecars.channels starting total=58027.2ms
+sandbox>       sidecars.channels 1.3ms total=58028.5ms
+sandbox>       sidecars.plugin-services starting total=58030.5ms
+sandbox>       sidecars.plugin-services 409.7ms total=58440.2ms
+sandbox>       runtime.worker-pool-metrics starting total=58462.9ms
+sandbox>       runtime.worker-pool-metrics 9.7ms total=58472.6ms
+sandbox>       ready 1.9ms total=58474.5ms
+sandbox>       sidecars.subagent-recovery starting total=59192.5ms
+sandbox>       post-ready.startup-maintenance starting total=59195.6ms
+sandbox>       startup.maintenance.plugin-registry starting total=59217.2ms
+sandbox>       startup.maintenance.channels starting total=59223.1ms
+sandbox>       startup.maintenance.sessions starting total=59225.6ms
+sandbox>       startup.maintenance.pairing starting total=59226.7ms
+sandbox>       startup.maintenance.sessions 8.6ms total=59234.2ms
+sandbox>       startup.maintenance.channels 13.5ms total=59236.6ms
+sandbox>       startup.maintenance.pairing 28.2ms total=59254.9ms
+sandbox>       sidecars.subagent-recovery 69.5ms total=59262.0ms
+sandbox>       startup.maintenance.plugin-registry 1935.7ms total=61152.9ms
+sandbox>       post-ready.startup-maintenance 1958.2ms total=61153.7ms
+sandbox> INFO warning/error lines in the logs (40):
+sandbox>      {"0":"gateway connect failed: GatewayClientRequestError: unauthorized: gateway token mismatch (use this gateway's gateway.auth.token or pair the device)","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"20403322-2032-4874-931b-923fa5fa91f7","date":"2026-11-22T09:00:14.622Z","logLevel
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":"unauthorized conn=1e556e00-9a70-4719-b9e0-ca4c410f7545 peer=127.0.0.1:59017->127.0.0.1:18790 remote=127.0.0.1 client=cli cli v2026.10.6 role=operator scopes=0 auth=token device=no platform=windows instance=443129f4-9477-432c-9815-6b137647425e host=localhost
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":{"cause":"unauthorized","durationMs":5059,"handshake":"failed","phase":"auth_credentials_received","lastFrameType":"req","lastFrameMethod":"connect","lastFrameId":"1:9d6c0111-ecda-4db7-8bfc-aa69a5474f93","host":"localhost:18790","remoteAddr":"127.0.0.1","rem
+sandbox>      {"0":"gateway connect failed: GatewayClientRequestError: unauthorized: gateway token mismatch (use this gateway's gateway.auth.token or pair the device)","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"20403322-2032-4874-931b-923fa5fa91f7","date":"2026-11-22T09:00:21.443Z","logLevel
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":"unauthorized conn=d0fa0821-7e8a-4110-94ed-eef78f46b99a peer=127.0.0.1:59018->127.0.0.1:18790 remote=127.0.0.1 client=cli cli v2026.10.6 role=operator scopes=0 auth=token device=no platform=windows instance=b31e65f9-3bef-48a0-b024-ee430940c4d1 host=127.0.0.1
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":{"cause":"unauthorized","durationMs":5067,"handshake":"failed","phase":"auth_credentials_received","lastFrameType":"req","lastFrameMethod":"connect","lastFrameId":"1:bb07d4b8-dec0-42be-80f2-6ee824646e77","host":"127.0.0.1:18790","remoteAddr":"127.0.0.1","rem
+sandbox>      {"0":"gateway connect failed: GatewayClientRequestError: unauthorized: gateway token mismatch (use this gateway's gateway.auth.token or pair the device)","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"20403322-2032-4874-931b-923fa5fa91f7","date":"2026-11-22T09:00:33.399Z","logLevel
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":"unauthorized conn=afde5c2b-1a15-4f2b-87bb-f37e8a4deb29 peer=127.0.0.1:59019->127.0.0.1:18790 remote=127.0.0.1 client=cli cli v2026.10.6 role=operator scopes=0 auth=token device=no platform=windows instance=1c94c9ca-437d-4849-9484-5294edd74d61 host=127.0.0.1
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":{"cause":"unauthorized","durationMs":5062,"handshake":"failed","phase":"auth_credentials_received","lastFrameType":"req","lastFrameMethod":"connect","lastFrameId":"1:22991436-baeb-463b-94cd-8153c31c6555","host":"127.0.0.1:18790","remoteAddr":"127.0.0.1","rem
+sandbox>      {"0":"gateway connect failed: GatewayClientRequestError: unauthorized: gateway token mismatch (use this gateway's gateway.auth.token or pair the device)","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"20403322-2032-4874-931b-923fa5fa91f7","date":"2026-11-22T09:00:40.286Z","logLevel
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":"unauthorized conn=4b2bff59-9487-4b5e-b618-cad9adeede17 peer=127.0.0.1:59021->127.0.0.1:18790 remote=127.0.0.1 client=cli cli v2026.10.6 role=operator scopes=0 auth=token device=no platform=windows instance=f2108655-446d-4a74-9193-97a71d0de879 host=localhost
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":{"cause":"unauthorized","durationMs":5065,"handshake":"failed","phase":"auth_credentials_received","lastFrameType":"req","lastFrameMethod":"connect","lastFrameId":"1:293819a9-6422-4603-9491-b59aec750018","host":"localhost:18790","remoteAddr":"127.0.0.1","rem
+sandbox>      {"0":"gateway connect failed: GatewayClientRequestError: unauthorized: gateway token mismatch (use this gateway's gateway.auth.token or pair the device)","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"20403322-2032-4874-931b-923fa5fa91f7","date":"2026-11-22T09:00:47.242Z","logLevel
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":"unauthorized conn=8c6f9b09-f7f2-4720-8d30-114ea28a3e16 peer=127.0.0.1:59022->127.0.0.1:18790 remote=127.0.0.1 client=cli cli v2026.10.6 role=operator scopes=0 auth=token device=no platform=windows instance=ff56bb4c-a35a-4913-bbdd-ffe664804a55 host=127.0.0.1
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":{"cause":"unauthorized","durationMs":5074,"handshake":"failed","phase":"auth_credentials_received","lastFrameType":"req","lastFrameMethod":"connect","lastFrameId":"1:c7d53f10-4e06-4408-88f4-7e03feaed49f","host":"127.0.0.1:18790","remoteAddr":"127.0.0.1","rem
+sandbox>      {"0":"gateway connect failed: GatewayClientRequestError: unauthorized: gateway token mismatch (use this gateway's gateway.auth.token or pair the device)","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"20403322-2032-4874-931b-923fa5fa91f7","date":"2026-11-22T09:00:59.238Z","logLevel
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":"unauthorized conn=ac193ffc-6fff-418f-82a8-d5ac3fd2b41b peer=127.0.0.1:59023->127.0.0.1:18790 remote=127.0.0.1 client=cli cli v2026.10.6 role=operator scopes=0 auth=token device=no platform=windows instance=b0e01f61-96bb-484c-94ac-fd00f0bbb1bf host=127.0.0.1
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":{"cause":"unauthorized","durationMs":5066,"handshake":"failed","phase":"auth_credentials_received","lastFrameType":"req","lastFrameMethod":"connect","lastFrameId":"1:c5170a37-f2fa-47cc-87c2-86130e2fb180","host":"127.0.0.1:18790","remoteAddr":"127.0.0.1","rem
+sandbox>      {"0":"gateway connect failed: GatewayClientRequestError: unauthorized: gateway token mismatch (use this gateway's gateway.auth.token or pair the device)","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"20403322-2032-4874-931b-923fa5fa91f7","date":"2026-11-22T09:01:06.166Z","logLevel
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":"unauthorized conn=47cf228b-ac02-41f0-97ac-c119cec8d904 peer=127.0.0.1:59025->127.0.0.1:18790 remote=127.0.0.1 client=cli cli v2026.10.6 role=operator scopes=0 auth=token device=no platform=windows instance=ae0a242b-8b17-4ba3-998d-0e1389faaba1 host=localhost
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":{"cause":"unauthorized","durationMs":5049,"handshake":"failed","phase":"auth_credentials_received","lastFrameType":"req","lastFrameMethod":"connect","lastFrameId":"1:2fb67fdb-960d-4d7e-8013-f62f7611868b","host":"localhost:18790","remoteAddr":"127.0.0.1","rem
+sandbox>      {"0":"gateway connect failed: GatewayClientRequestError: unauthorized: gateway token mismatch (use this gateway's gateway.auth.token or pair the device)","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"20403322-2032-4874-931b-923fa5fa91f7","date":"2026-11-22T09:01:13.076Z","logLevel
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":"unauthorized conn=c2178d03-fc4e-41f1-8e41-2fb8c9bbfcf2 peer=127.0.0.1:59026->127.0.0.1:18790 remote=127.0.0.1 client=cli cli v2026.10.6 role=operator scopes=0 auth=token device=no platform=windows instance=83833650-4a6d-496d-bc04-4109f02afd88 host=127.0.0.1
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":{"cause":"unauthorized","durationMs":5058,"handshake":"failed","phase":"auth_credentials_received","lastFrameType":"req","lastFrameMethod":"connect","lastFrameId":"1:50f66f11-6b4a-4176-8ac1-7034b4200e25","host":"127.0.0.1:18790","remoteAddr":"127.0.0.1","rem
+sandbox>      {"0":"gateway connect failed: GatewayClientRequestError: unauthorized: gateway token mismatch (use this gateway's gateway.auth.token or pair the device)","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"20403322-2032-4874-931b-923fa5fa91f7","date":"2026-11-22T09:01:25.032Z","logLevel
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":"unauthorized conn=0d3b184d-e76a-4d13-b91d-071801b7fac5 peer=127.0.0.1:59027->127.0.0.1:18790 remote=127.0.0.1 client=cli cli v2026.10.6 role=operator scopes=0 auth=token device=no platform=windows instance=93a3a0d2-a7a0-4979-8b52-bd1fa1b41139 host=127.0.0.1
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":{"cause":"unauthorized","durationMs":5063,"handshake":"failed","phase":"auth_credentials_received","lastFrameType":"req","lastFrameMethod":"connect","lastFrameId":"1:6120e618-06ff-476c-901c-d0832555feb2","host":"127.0.0.1:18790","remoteAddr":"127.0.0.1","rem
+sandbox>      {"0":"gateway connect failed: GatewayClientRequestError: unauthorized: gateway token mismatch (use this gateway's gateway.auth.token or pair the device)","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"20403322-2032-4874-931b-923fa5fa91f7","date":"2026-11-22T09:01:31.899Z","logLevel
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":"unauthorized conn=b3765c34-c98e-4e7f-94f7-98b3074c66ee peer=127.0.0.1:59029->127.0.0.1:18790 remote=127.0.0.1 client=cli cli v2026.10.6 role=operator scopes=0 auth=token device=no platform=windows instance=926bbacb-52d2-4a0c-ba55-41dae5dfdbe8 host=localhost
+sandbox>      {"0":"gateway connect failed: GatewayClientRequestError: unauthorized: gateway token mismatch (use this gateway's gateway.auth.token or pair the device)","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"20403322-2032-4874-931b-923fa5fa91f7","date":"2026-11-22T09:01:38.826Z","logLevel
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":{"cause":"unauthorized","durationMs":5072,"handshake":"failed","phase":"auth_credentials_received","lastFrameType":"req","lastFrameMethod":"connect","lastFrameId":"1:20ee7c1a-8db4-471d-b729-0b439fd121e1","host":"localhost:18790","remoteAddr":"127.0.0.1","rem
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":"unauthorized conn=65417e1f-9feb-44c9-92ae-0d05fd3d1fab peer=127.0.0.1:59032->127.0.0.1:18790 remote=127.0.0.1 client=cli cli v2026.10.6 role=operator scopes=0 auth=token device=no platform=windows instance=c4278f74-e477-4ade-a293-d36fe3812c9d host=127.0.0.1
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":{"cause":"unauthorized","durationMs":5066,"handshake":"failed","phase":"auth_credentials_received","lastFrameType":"req","lastFrameMethod":"connect","lastFrameId":"1:05f5f4bf-8077-4d84-87f9-ffb538360169","host":"127.0.0.1:18790","remoteAddr":"127.0.0.1","rem
+sandbox>      {"0":"gateway connect failed: GatewayClientRequestError: unauthorized: gateway token mismatch (use this gateway's gateway.auth.token or pair the device)","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"20403322-2032-4874-931b-923fa5fa91f7","date":"2026-11-22T09:01:50.551Z","logLevel
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":"unauthorized conn=31b0d23e-84ae-4568-84d7-b115fdb5e739 peer=127.0.0.1:59033->127.0.0.1:18790 remote=127.0.0.1 client=cli cli v2026.10.6 role=operator scopes=0 auth=token device=no platform=windows instance=8e232c52-6a20-46d5-971c-22b24be46ba7 host=127.0.0.1
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":{"cause":"unauthorized","durationMs":5060,"handshake":"failed","phase":"auth_credentials_received","lastFrameType":"req","lastFrameMethod":"connect","lastFrameId":"1:d03a511c-5e03-4217-8a00-0a4273c09000","host":"127.0.0.1:18790","remoteAddr":"127.0.0.1","rem
+sandbox>      {"0":"gateway connect failed: GatewayClientRequestError: unauthorized: gateway token mismatch (use this gateway's gateway.auth.token or pair the device)","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"20403322-2032-4874-931b-923fa5fa91f7","date":"2026-11-22T09:01:57.421Z","logLevel
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":"unauthorized conn=f68dac26-91a6-4f57-a0a6-b6e31f328b67 peer=127.0.0.1:59035->127.0.0.1:18790 remote=127.0.0.1 client=cli cli v2026.10.6 role=operator scopes=0 auth=token device=no platform=windows instance=d7d70c51-a7a1-46af-ba4f-d7e3ab177e22 host=localhost
+sandbox>      {"0":"{\"subsystem\":\"gateway/ws\"}","1":{"cause":"unauthorized","durationMs":5067,"handshake":"failed","phase":"auth_credentials_received","lastFrameType":"req","lastFrameMethod":"connect","lastFrameId":"1:356b027a-b0c5-406c-9b39-91f0ac43fbbd","host":"localhost:18790","remoteAddr":"127.0.0.1","rem
+sandbox>      {"0":"gateway connect failed: GatewayClientRequestError: unauthorized: gateway token mismatch (use this gateway's gateway.auth.token or pair the device)","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"20403322-2032-4874-931b-923fa5fa91f7","date":"2026-11-22T09:02:04.220Z","logLevel
+sandbox> RESULT PASS 8 service removed and npm uninstall
+sandbox> == R50B sandbox end 2026-11-22T17:04:00 ==
+
+=================== R50B REPORT ===================
+RESULT PASS 0 test registry ready
+RESULT PASS 1 install rc.1 - 50 s
+RESULT PASS 2 service install - exit 0
+RESULT FAIL 3 service answers - call style , 353 s after start
+RESULT PASS 8 service removed and npm uninstall
+=== R50B RESULT: 4/5 PASS === (you can close the Sandbox window now; it deletes itself)
+Evidence: D:\Downloads\YUMI-AI-Release\release-candidates\YUMI-AI-1.1.0-R50B-SANDBOX-20261122-165335
+Copy everything from '== R50B' down (including all sandbox> lines) and paste it to Claude.
+PS C:\WINDOWS\System32>
+PS C:\WINDOWS\System32>
