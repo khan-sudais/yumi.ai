@@ -232,7 +232,31 @@
   10. **Update now** from 1.1.0 to a renumbered test copy (a local test registry, as in R51E), with the update log, version and licence afterwards.
   11. Start times: direct start, LaunchAgent restart, after a hard stop.
   12. Deactivate and clean up.
-- **Report:** the owner pastes the output in the chat. It is saved as `evidence/mac/MAC1.txt`.
+- **Report:** the owner pastes the output in the chat. It is saved in `evidence/mac/`.
+
+### 7.4b MAC1 result (2 December 2026): 31/31 PASS
+
+- **Mac:** the owner's MacBook Pro, Intel (x64). Evidence: `evidence/mac/MAC1-2026-12-02-summary.txt`; the full report with the INFO lines is requested.
+- **The published 1.1.0 works on Mac without any change:**
+  - install, licence, LaunchAgent, dashboard and terminal branding;
+  - Feishu/WhatsApp, ClawHub, QQ and WeChat from the China mirror, Tavily;
+  - **Update now** to a test version, with the licence kept;
+  - macOS restarts YUMI after a crash;
+  - deactivate and clean removal.
+- **Mac is much faster than Windows:**
+
+  | Step | Mac | Windows (R51E) |
+  |---|---|---|
+  | YUMI install | 37 s | 54 s |
+  | QQ add-on | 38 s | 108 s |
+  | WeChat add-on | 49 s | 132 s |
+  | Update now | 161 s | 120 s plus a 56 s restart |
+  | Back after a crash | 23 s | — |
+
+- **Still open:**
+  - "running again (0 s)" after Update now: `yumi gateway start` on Mac seems to wait until YUMI is ready. To confirm from the update log in the full report that the old YUMI really stopped before npm installed.
+  - **Apple Silicon (M1–M4) is not tested.** The owner's Mac is Intel. The arm64 Node and the native parts exist for arm64, but there is no proof yet.
+- **Consequence:** the Mac work for 1.1.1 is the M-items plus the website Mac steps, not engine fixes. MAC2 then proves the customer path (website steps, `yumi onboard` Quick start with the background service).
 
 ### 7.5 After MAC1
 

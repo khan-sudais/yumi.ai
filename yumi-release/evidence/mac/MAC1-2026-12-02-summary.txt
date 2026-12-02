@@ -1,0 +1,36 @@
+# YUMI AI MAC1 (owner's MacBook Pro, Intel x64, 2 Dec 2026): yumi-ai 1.1.0 from npm, run with
+# yumi-release/test-scripts/YUMI-MAC1-Mac-Test.sh. RESULT lines as pasted by the owner.
+# The full report.log (INFO lines: macOS version, LaunchAgent, update log, start times, log warnings) is requested.
+=================== MAC1 REPORT ===================
+RESULT PASS 1 Node.js 24 ready (official fingerprint checked) - 7 s from cdn.npmmirror.com, v24.22.1 x64
+RESULT PASS 2 YUMI AI 1.1.0 installed - npm exit 0, 37 s from https://registry.npmmirror.com
+RESULT PASS 3 version is 1.1.0 - YUMI AI 1.1.0 (engine 2026.10.6)
+RESULT PASS 4 login token saved and licence activated - ✔ YUMI AI is active
+RESULT PASS 5 background service installed and YUMI answers - install exit 0, answers 2 s after start
+RESULT PASS 6 licence active (asked through the running YUMI) - code ok
+RESULT PASS 7 gateway status is clean - Service: LaunchAgent (loaded)
+RESULT PASS 8 dashboard page is YUMI AI (no OpenClaw text) - title: YUMI AI - Workspace
+RESULT PASS 9 dashboard app file loads - assets/index-BUBMrxNa.js
+RESULT PASS 10 terminal shows YUMI AI (no OpenClaw) in 5 commands - 0 lines with OpenClaw
+RESULT PASS 11 Feishu and WhatsApp built in
+RESULT PASS 12a ClawHub skill search - @steipete/weather
+RESULT PASS 12b ClawHub skill install - ╭─ ClawHub Security Audit ─────────────────────────────────────────────────────────────╮
+RESULT PASS 13a QQ add-on - exit 0, 38 s
+RESULT PASS 13b WeChat add-on 2.4.10 - exit 0, 49 s
+RESULT PASS 13c add-ons came from the China mirror (YUMI log) - add-ons download from registry.npmmirror.com (registry.npmmirror.com 170 ms, registry.npmjs.org 470 ms)
+RESULT PASS 13d Tavily web search settings accepted
+RESULT PASS 13e add-ons loaded after a restart - restart 2 s
+RESULT PASS 14 yumi update --check never offers an older version - YUMI AI 1.1.0 is already installed.
+RESULT PASS 15 the AI cannot run yumi update from a chat
+RESULT PASS 16a the npm file is the tested 1.1.0 file (R51E build 4) - SHA256 48da9dc13827c74f...
+RESULT PASS 16 test registry ready - prepared 1.1.0 (unchanged) and 1.1.1-mac1.1 (same content, new version number)
+RESULT PASS 17 service set to the test registry (test step only) and answers - 2 s
+RESULT PASS 18 Update now accepted - target 1.1.1-mac1.1
+RESULT PASS 19 Update now: YUMI updated and answers again - update finished after 161 s, answers after 163 s, installed 1.1.1-mac1.1
+RESULT PASS 19b YUMI back within 3 minutes after the update restart - running again (0 s)
+RESULT PASS 20 update log: RESULT ok and YUMI seen running again
+RESULT PASS 21 licence still active after the update - code ok
+RESULT PASS 22 macOS starts YUMI again after a crash (LaunchAgent KeepAlive) - answers again after 23 s
+RESULT PASS 23 deactivate frees the seat - ✔ YUMI AI was deactivated on this computer. The device seat is free again.
+RESULT PASS 24 background service removed and YUMI uninstalled
+=== MAC1 RESULT: 31/31 PASS ===
