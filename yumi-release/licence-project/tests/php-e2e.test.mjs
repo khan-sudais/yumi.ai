@@ -236,7 +236,12 @@ describe("2. admin login security", () => {
     let r = await admin.post("/login", { email: ADMIN_EMAIL, password: "not the password!!" });
     assert.match(r.text, /wrong/);
     await admin.get("/login");
-    assert.doesNotMatch((await admin.get("/login")).text, /name="code"/, "no code box at login");
+    const loginPage = (await admin.get("/login")).text;
+    assert.doesNotMatch(loginPage, /name="code"/, "no code box at login");
+    // B4: style and script links carry a content fingerprint, so a new upload is never served from an old CDN copy.
+    for (const asset of ["admin.css", "admin.js", "qrcode.js"]) {
+      assert.match(loginPage, new RegExp(`/assets/${asset.replace(".", "\\.")}\\?v=[0-9a-f]{10}"`), asset);
+    }
     r = await admin.post("/login", { email: ADMIN_EMAIL, password: ADMIN_PASS });
     assert.equal(r.status, 303, "logged in");
     assert.equal(r.location, "/");

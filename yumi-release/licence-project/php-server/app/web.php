@@ -13,6 +13,18 @@ function url(string $path): string
     return Yumi::$base . $path;
 }
 
+/** Link to a file in assets/ with a fingerprint of its content, so a new upload is never served from an old
+ *  browser or hosting (CDN) copy. */
+function asset_url(string $name): string
+{
+    static $fingerprints = [];
+    if (!array_key_exists($name, $fingerprints)) {
+        $hash = @md5_file(__DIR__ . '/../assets/' . basename($name));
+        $fingerprints[$name] = $hash ? substr($hash, 0, 10) : '';
+    }
+    return url('/assets/' . $name) . ($fingerprints[$name] !== '' ? '?v=' . $fingerprints[$name] : '');
+}
+
 function web_headers(): void
 {
     header('Content-Type: text/html; charset=utf-8');
@@ -99,9 +111,9 @@ function page(string $title, string $body, ?array $nav = null): void
     }
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<meta name="robots" content="noindex,nofollow"><title>' . e($title) . ' · YUMI AI Admin</title>'
-        . '<link rel="stylesheet" href="' . e(url('/assets/admin.css')) . '"></head><body>'
+        . '<link rel="stylesheet" href="' . e(asset_url('admin.css')) . '"></head><body>'
         . $navHtml . '<main>' . take_flashes() . $body . '</main>'
-        . '<script src="' . e(url('/assets/qrcode.js')) . '"></script><script src="' . e(url('/assets/admin.js')) . '"></script>'
+        . '<script src="' . e(asset_url('qrcode.js')) . '"></script><script src="' . e(asset_url('admin.js')) . '"></script>'
         . '</body></html>';
 }
 
