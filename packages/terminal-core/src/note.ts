@@ -3,6 +3,7 @@ import { note as clackNote } from "@clack/prompts";
 import { normalizeLowercaseStringOrEmpty } from "@openclaw/normalization-core/string-coerce";
 import { iterateGraphemes, visibleWidth } from "./ansi.js";
 import { resolveNoteOutput } from "./note-output.js";
+import { transformNoteText } from "./note-transform.js";
 import { stylePromptTitle } from "./prompt-style.js";
 
 const MIN_NOTE_COLUMNS = 80;
@@ -156,9 +157,15 @@ export function noteToStream(
   ) {
     return;
   }
+  const original = coerceNoteMessage(message);
+  const text = transformNoteText(original);
+  if (!text.trim() && original.trim()) {
+    // The product transform removed everything (for example a note that only listed upstream links).
+    return;
+  }
   const columns = resolveNoteColumns(output.columns);
-  const wrappedMessage = wrapNoteMessage(message, { columns });
-  clackNote(wrappedMessage, stylePromptTitle(title), {
+  const wrappedMessage = wrapNoteMessage(text, { columns });
+  clackNote(wrappedMessage, stylePromptTitle(title === undefined ? title : transformNoteText(title)), {
     output: createNoteOutput(output, resolveNoteOutputColumns(wrappedMessage, columns)),
   });
 }
