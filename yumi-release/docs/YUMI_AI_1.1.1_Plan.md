@@ -1,6 +1,6 @@
 # YUMI AI — plan for the next version (1.1.1, then 1.2)
 
-**As of:** 25 November 2026. **Branch for the work:** `yumi-1.1-next`, a new branch from `yumi-1.1`. `yumi-1.1` keeps the released 1.1.0; `main` and `release/1.0.0` stay at 1.0.0.
+**As of:** 2 December 2026 (decisions taken; Mac added). First written 25 November 2026. **Branch for the work:** `yumi-1.1-next`, a new branch from `yumi-1.1`. `yumi-1.1` keeps the released 1.1.0; `main` and `release/1.0.0` stay at 1.0.0.
 
 ## 0. Where we are
 
@@ -103,7 +103,7 @@
   - The engine may use these names to find its own processes, so change them with care and test.
 - **C4. npm warnings during install:** ERESOLVE for audio-decode (baileys wants ^2.1.3, YUMI ships 3.12.0) and deprecated node-domexception (`console-log.txt:10-31`). They look scary but are harmless; fix with a package override if it is safe.
 - **C5. Brand guard in the build:** a check that fails the build when customer-visible text (terminal, wizard, dashboard) contains "OpenClaw" or `openclaw.ai`. It would have caught A3 and A4. It can go into 1.1.1 already because it is a test only.
-- **C6. Mac:** not tested yet.
+- **C6. Mac:** moved into 1.1.1. See section 7 (the owner now has a Mac).
 - **C7. Licence server:**
   - The licence API also answers on admin.yumiservices.com (`/v1/health`). Decide whether to block `/v1` there.
   - The Node licence edition lacks the S2 features (the live server is PHP). Either freeze it or bring it level.
@@ -116,25 +116,28 @@
 - **"Process was frozen ~259 s" is Windows Sandbox being paused,** not YUMI.
 - **This cloud session cannot create GitHub releases or tags (403).** The owner does them on the GitHub web page.
 
-## 3. Proposed versions
+## 3. Versions
 
-**1.1.1: small and safe, delivered as the first real "Update now"**
-- **In:** A1 to A7, C5 (brand guard), B4, plus any of B1–B3 that is small.
+**1.1.1: Windows fixes and Mac support, delivered as the first real "Update now"**
+- **In:**
+  - A1 to A7, C5 (brand guard), B4, plus any of B1–B3 that is small.
+  - **Mac support (section 7):** the Mac fixes MAC1 finds, Mac steps on the website, and the MAC2 test.
 - **Out:** anything that changes customer data or the settings layout.
+- **Mac rule:** if MAC1 finds a problem that needs bigger work, 1.1.1 ships for Windows first and Mac follows in 1.1.2. Mac is never blocked by Windows, and Windows is never held back by Mac.
 - **Delivery:**
   1. Publish to npm.
   2. China mirror check (M1B).
   3. GitHub release by the owner.
-  4. Website (only if commands change).
-  5. Admin panel → YUMI AI updates → **Latest 1.1.1**, voluntary, no minimum.
+  4. Website: Windows steps (if commands change) and the new Mac steps.
+  5. Admin panel → YUMI AI updates → **Latest 1.1.1**, voluntary, no minimum (decision Q2).
   6. Customers see the banner and press Update now, or run `yumi update`.
 
-**1.2: speed and platforms.** C1 Windows start-up, C2 add-on time, C3 names, C4, C6 Mac, C7, C8.
+**1.2: speed.** C1 Windows start-up, C2 add-on time, C3 names, C4, C7, C8.
 
 ## 4. Test plan for 1.1.1
 
 1. **Here (Linux):**
-   - Unit tests for each fix: the onboard task install with the Windows path mocked, the timeout message EN/中文, the brand filter on boxes, the recommended list, China picture skip, the brand guard.
+   - Unit tests for each fix: the onboard task install (Windows and Mac paths mocked), the timeout message EN/中文, the brand filter on boxes, the recommended list, China picture skip, the brand guard, "Terminal" wording on Mac.
    - Full build and package with `yumi-release/build/yumi-package.sh`.
    - PHP e2e if the server changes.
 2. **R53, the owner's Windows Sandbox, fresh.** It follows the **website exactly**, not a test shortcut:
@@ -144,21 +147,93 @@
    - Chat checks: "install Tavily" from the chat, and the AI-timeout message with an unreachable test provider.
    - The terminal has no empty "Security guide", aligned boxes, and the YUMI recommended list.
    - The npm 12 variant: install with npm 12 and check that the bundled plugins are present.
-3. **Only after R53 passes:** the owner's go-ahead → publish (a P2-style block for 1.1.1).
+3. **MAC2, the owner's Mac** (section 7): the same checks with the 1.1.1 candidate, following the new Mac website steps.
+4. **Only after R53 (and MAC2 for Mac) pass:** the owner's go-ahead → publish (a P2-style block for 1.1.1).
 
-## 5. Order of work (we can start now)
+## 5. Order of work
 
-1. Owner decides Q1 (below).
-2. Create `yumi-1.1-next` from `yumi-1.1` and set the version to 1.1.1.
-3. A1 background task in Quick start, plus the offer for 1.1.0 customers who have no task.
+1. ✅ Decisions Q1–Q4 taken (section 6).
+2. **Now, the owner:** run **MAC1** on the Mac (section 7). It needs no YUMI files, only the TEST licence key.
+3. **Now, here:**
+   - Create `yumi-1.1-next` from `yumi-1.1`.
+   - A1: background task in Quick start (Windows task and Mac LaunchAgent), plus the offer for 1.1.0 customers who have no task.
 4. A3 + C5: brand filter before layout, plus the build guard.
-5. A2 timeout message, A4 recommended list, A6 China pictures.
-6. A5 measure and fix `gateway start`; A7 npm 12 check (needs the owner's Sandbox once).
-7. Build → R53 → fixes → publish with the owner's go-ahead.
+5. A2 timeout message, A4 recommended list, A6 China pictures, "Terminal" wording on Mac.
+6. Mac fixes from the MAC1 report (section 7, M-items).
+7. A5 measure and fix `gateway start`; A7 npm 12 check (in R53).
+8. Build the 1.1.1 candidate → R53 (Windows) + MAC2 (Mac) → fixes → publish with the owner's go-ahead.
 
-## 6. Decisions for the owner
+## 6. Decisions (owner, 2 December 2026)
 
-- **Q1.** Quick start installs the background task automatically, so YUMI keeps running and starts with Windows (**recommended**). The alternative is a separate website step `yumi gateway install`.
-- **Q2.** 1.1.1 as a voluntary update through admin "Latest", with no minimum version (**recommended**).
-- **Q3.** Is Mac needed for 1.2, or is it Windows only for now?
-- **Q4.** Until 1.1.1: tell current customers in the message to keep the setup window open, or run `yumi gateway install` once? This has to be tested in the Sandbox first, so the recommendation is not to send it untested.
+- **Q1 → yes.** Quick start installs the background task automatically, so YUMI keeps running and starts with the computer. On Windows this is the Scheduled Task; on Mac it is the LaunchAgent.
+- **Q2 → yes.** 1.1.1 is a voluntary update through admin "Latest", with no minimum version.
+- **Q3 → Mac now.** The owner has a Mac, so Mac support is part of 1.1.1 (section 7).
+- **Q4 → no untested advice.** Current customers get no workaround message before it is tested. The 1.1.1 update fixes it for them.
+
+## 7. Mac track (new, 2 December 2026)
+
+### 7.1 Starting point
+
+- **The package can run on Mac.** The npm package `yumi-ai` is the same for every system, and the engine (upstream OpenClaw) supports macOS:
+  - background service = LaunchAgent;
+  - native parts = koffi and sqlite-vec, which have Mac builds.
+- **YUMI's own parts were never run on a Mac:**
+  - licence: a device key pair, the same on every system, so it should work;
+  - updater: on Mac it uses `yumi gateway stop/start`; on Linux this path is proven by the end-to-end test;
+  - China registry choice;
+  - YUMI wording.
+- **The owner's Mac has no YUMI files.** MAC1 downloads everything itself: Node from the China mirror or nodejs.org (checked against the official fingerprints), and YUMI 1.1.0 from npm.
+
+### 7.2 What we already know from the code (fix in 1.1.1)
+
+| # | Item | Why |
+|---|---|---|
+| M1 | **How customers install Node on Mac** | The official Node installer (.pkg) needs the admin password and puts npm's global folder in `/usr/local`, owned by the system. `npm install -g yumi-ai` then fails without `sudo`. **With `sudo`, YUMI's files belong to root, so "Update now" can never write them.** Node from Homebrew may be a version YUMI does not accept (YUMI needs 24.22.1 or newer 24.x, or 26.12.1+). **Proposal:** YUMI's own Node 24 in the customer's home folder (no admin password, no sudo, updates work), set up by copy-paste commands on the website. MAC1 uses exactly this. |
+| M2 | **"Command Prompt" wording on Mac** | 9 places, in 5 files: the updater, the dashboard update message and terminal hints. On Mac they must say "Terminal". |
+| M3 | **The updater checks that it can write before it starts** | If YUMI was installed with sudo anyway, say so clearly ("YUMI was installed with administrator rights; run …") instead of failing halfway. |
+| M4 | **The admin panel shows "darwin 24.x"** | Show "macOS 15" instead (a server display change only). |
+| M5 | **Brand: the LaunchAgent is called `ai.openclaw.yumi`** | Users can see it in System Settings → General → Login Items. Renaming it touches the engine's service code, as the Windows task name did, so it is 1.1.1 only if it is small, otherwise 1.2. |
+| M6 | **Website Mac tab** | Steps: Terminal → Node commands → `npm install -g yumi-ai` (China or global) → `yumi activate` → `yumi onboard` → `yumi dashboard`, plus Mac commands and uninstall. |
+
+### 7.3 What MAC1 will tell us (unknowns)
+
+- **Does the update helper survive when launchd stops YUMI?** On Windows the first version did not (R50E). On Mac the helper runs in its own session, so it should, but this is the most important Mac check.
+- Start-up time on Mac. It is expected to be fast like Linux (12–16 s), which makes it a useful comparison for C1.
+- Whether add-ons come from the China mirror, and how long they take.
+- Licence activation, check-in and deactivation from a Mac.
+- Dashboard branding, and terminal branding (MAC1 runs commands in a real terminal so the YUMI wording filter is active).
+- Process names and the LaunchAgent settings (starts at login, restarts after a crash).
+- Anything else that breaks.
+
+### 7.4 MAC1: first Mac test (the owner runs it now)
+
+- **Files:** `yumi-release/test-scripts/YUMI-MAC1-Mac-Test.sh`.
+- **To start:** download it from the chat, then in Terminal run `bash ~/Downloads/YUMI-MAC1-Mac-Test.sh`.
+- **Duration:** about 20–40 minutes.
+- **Best place to run it:** a separate standard Mac user account "YUMI Test" (System Settings → Users & Groups → Add User). This is the Mac version of Windows Sandbox: a clean customer-like account, and nothing touches the owner's own account. It can be deleted afterwards. The script also works in the owner's account.
+- **Safety rules in the script:**
+  - It never uses sudo and never changes system settings or shell files.
+  - Everything goes into `~/YUMI-Test/MAC1-<time>/`.
+  - It **refuses to run** if YUMI data (`~/.yumi`) or a YUMI LaunchAgent already exists, or if port 18790 or 4873 is busy.
+  - The TEST licence key is typed into a hidden prompt, used once, and the seat is freed at the end.
+  - At the end it removes the background service, YUMI, its Node and `~/.yumi`. It keeps only the report.
+- **Steps (same numbers as R51E where they match):**
+  1. Preflight: Mac model, macOS version, time zone, registries.
+  2. Private Node 24.22.1, fingerprint checked.
+  3. YUMI 1.1.0 from npm (China mirror first in China), version.
+  4. Licence activation.
+  5. LaunchAgent install, start and answer time.
+  6. Licence status, gateway status, dashboard page and app file.
+  7. Terminal branding scan.
+  8. Feishu/WhatsApp, ClawHub search and install, QQ and WeChat add-ons (time and source), Tavily settings, restart.
+  9. `update --check` and the AI guard.
+  10. **Update now** from 1.1.0 to a renumbered test copy (a local test registry, as in R51E), with the update log, version and licence afterwards.
+  11. Start times: direct start, LaunchAgent restart, after a hard stop.
+  12. Deactivate and clean up.
+- **Report:** the owner pastes the output in the chat. It is saved as `evidence/mac/MAC1.txt`.
+
+### 7.5 After MAC1
+
+- Fix the M-items and whatever MAC1 finds, on the same branch as the Windows fixes.
+- **MAC2** = MAC1 with the 1.1.1 candidate, following the new Mac website steps exactly, including `yumi onboard` Quick start with the background task (A1).
+- Mac is "supported" only when MAC2 passes. Until then the website does not offer Mac.
