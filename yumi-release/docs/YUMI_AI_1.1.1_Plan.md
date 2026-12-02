@@ -159,11 +159,17 @@
    - ✅ **A1 done in code** (3f4777ad): with YUMI, Quick start installs the background service (Windows task, Mac LaunchAgent) and opens the dashboard against it. A failed install falls back to the setup window with a plain note. Tests: Quick start 9/9, onboarding 59/59, type check clean. Windows proof follows in R53, Mac proof in MAC2.
    - **Customers already on 1.1.0:** nothing extra is needed. When YUMI is not running, `yumi dashboard` (the website's "next time" step) already offers "install and start the background service". The update is offered in the dashboard; in window mode the 1.1.0 dashboard says to close the window and run `yumi update`.
    - ✅ **M2 done** (3f4777ad): customer hints say "Terminal" on Mac and "Command Prompt" on Windows.
-4. A3 + C5: brand filter before layout, plus the build guard.
-5. A2 timeout message, A4 recommended list, A6 China pictures, "Terminal" wording on Mac.
-6. Mac fixes from the MAC1 report (section 7, M-items).
-7. A5 measure and fix `gateway start`; A7 npm 12 check (in R53).
-8. Build the 1.1.1 candidate → R53 (Windows) + MAC2 (Mac) → fixes → publish with the owner's go-ahead.
+4. ✅ **A3 + C5** (34f88efe):
+   - Setup boxes are reworded before they are laid out. The terminal package gained a small text hook, which YUMI uses in an interactive terminal.
+   - A link's label ("Security guide:", "Docs:", 文档：, a dash) now goes with the link.
+   - Notes that held only links disappear.
+   - A guard test checks every English and Chinese setup text: 18 problem strings before, 0 now.
+5. ✅ **A4** (935c0709): when no AI access is found, setup lists China-friendly providers (More… → Volcano Engine, DeepSeek, Qwen Cloud, Moonshot AI (Kimi), Z.AI) instead of Ollama, LM Studio, Claude Code and Codex (EN, 简体, 繁體).
+6. ✅ **B4** (ae616d19): admin.css, admin.js and qrcode.js links carry `?v=<content hash>`. PHP e2e 42/42 with the built-in server and with Apache. **This needs a server upload with the 1.1.1 release (web.php only).**
+7. ✅ **A2** (code done, commit pending): an AI timeout in YUMI says, in English and Chinese, that the AI provider did not answer in time and what to check (internet connection, provider balance and API key). No config key names; the technical text stays in the log.
+8. ✅ **M3** (code done, commit pending): before updating, the updater checks that this user can write YUMI's files. A sudo install (Mac) or an administrator install (Windows) gets the exact command to run instead of a failure halfway.
+9. ✅ **A7 checked here** (2 Dec): **npm 12.2.3 blocks all install scripts** ("6 packages had install scripts blocked"; npm 11.19 only warned). YUMI 1.1.0 installed with npm 12 on Linux still works: `yumi --version`, koffi and esbuild load, fs-safe is "ready", the gateway starts in 11 s. What is lost is YUMI's clean-up of old files after an update. Fix (commit pending): the updater passes `--allow-scripts=yumi-ai,koffi,esbuild,protobufjs,baileys,@google/genai`, which npm 11.19 and 12 both accept, so updates run the same scripts as with npm 11 today. Windows and Mac with npm 12 are checked in R53 and MAC2. The website install command can get the same option with 1.1.1.
+10. Next: A6 China pictures, A5 `gateway start` on Windows, M1/M6 Mac website steps, M4 admin "macOS" name, then the 1.1.1 candidate build → R53 (Windows) + MAC2 (Mac) → fixes → publish with the owner's go-ahead.
 
 ## 6. Decisions (owner, 2 December 2026)
 
