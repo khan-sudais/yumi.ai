@@ -55,7 +55,7 @@ logblock() {
 firstline() { printf '%s\n' "$1" | hide | grep -v -E '^[[:space:]]*$|- Your AI, your way|^[|o][[:space:]]*$' | head -n 1; }
 since() { echo $(( $(date +%s) - $1 )); }
 ok() { if "$@"; then echo 1; else echo 0; fi; }
-has() { printf '%s' "$1" | grep -q -E "$2"; }
+has() { printf '%s' "$1" 2>/dev/null | grep -q -E "$2"; }
 cnt() { local n; n=$(grep -c -- "$1" "$2" 2>/dev/null); echo "${n:-0}"; }
 
 # Run a command with a time limit (macOS has no "timeout" command).
@@ -337,11 +337,11 @@ ls=$(callraw yumi.licence.status)
 res '6 licence active (asked through the running YUMI)' "$(ok test "$(printf '%s' "$ls" | jget allowed)" = true)" "code $(printf '%s' "$ls" | jget code)"
 logblock 'yumi licence status' "$(ycmd licence status)" 8
 gst=$(ycmd gateway status)
-res '7 gateway status is clean' "$(ok sh -c '! printf "%s" "$1" | grep -q -E "\(invalid\)|ownership|out of date"' _ "$gst")" "$(firstline "$gst")"
+res '7 gateway status is clean' "$(ok sh -c '! printf "%s" "$1" 2>/dev/null | grep -q -E "\(invalid\)|ownership|out of date"' _ "$gst")" "$(firstline "$gst")"
 logblock 'yumi gateway status' "$gst" 18
 page=$(curl -s --max-time 30 "http://127.0.0.1:$PORT/")
 title=$(printf '%s' "$page" | sed -n 's:.*<title>\([^<]*\)</title>.*:\1:p' | head -n 1)
-res '8 dashboard page is YUMI AI (no OpenClaw text)' "$(ok sh -c 'printf "%s" "$1" | grep -q "YUMI AI" && ! printf "%s" "$2" | grep -q OpenClaw' _ "$title" "$page")" "title: $title"
+res '8 dashboard page is YUMI AI (no OpenClaw text)' "$(ok sh -c 'printf "%s" "$1" 2>/dev/null | grep -q "YUMI AI" && ! printf "%s" "$2" 2>/dev/null | grep -q OpenClaw' _ "$title" "$page")" "title: $title"
 js=$(printf '%s' "$page" | grep -o 'src="\.\{0,1\}/assets/index-[^"]*\.js"' | head -n 1 | sed -E 's/src="\.?\///; s/"$//')
 res '9 dashboard app file loads' "$(ok test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "http://127.0.0.1:$PORT/$js")" = 200)" "$js"
 
@@ -367,7 +367,7 @@ else res '10 terminal shows YUMI AI (no OpenClaw) in 5 commands' 0 'could not ca
 
 log "-- 8. Channels and add-ons with yumi commands"
 ch=$(ycmd channels list --all)
-res '11 Feishu and WhatsApp built in' "$(ok sh -c 'printf "%s" "$1" | grep -qi feishu && printf "%s" "$1" | grep -qi whatsapp' _ "$ch")"
+res '11 Feishu and WhatsApp built in' "$(ok sh -c 'printf "%s" "$1" 2>/dev/null | grep -qi feishu && printf "%s" "$1" 2>/dev/null | grep -qi whatsapp' _ "$ch")"
 sr=$(ycmd skills search weather --json --limit 5)
 ref=$(printf '%s' "$sr" | "$BIN/node" -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s.slice(s.indexOf("{")));for(const e of j.results||[]){const r=e.installRef||e.slug;if(r){console.log(r);return}}}catch{}})')
 res '12a ClawHub skill search' "$(ok test -n "$ref")" "$ref"
@@ -380,18 +380,18 @@ else res '12b ClawHub skill install' 0 'no search result'; fi
 t=$(date +%s)
 q=$(ycmd plugins install '@tencent-connect/openclaw-qqbot' --force)
 qc=$?
-res '13a QQ add-on' "$(ok sh -c '[ "$1" = 0 ] && printf "%s" "$2" | grep -q "Installed plugin"' _ "$qc" "$q")" "exit $qc, $(since "$t") s"
+res '13a QQ add-on' "$(ok sh -c '[ "$1" = 0 ] && printf "%s" "$2" 2>/dev/null | grep -q "Installed plugin"' _ "$qc" "$q")" "exit $qc, $(since "$t") s"
 logblock 'QQ add-on output' "$q" 10
 t=$(date +%s)
 wx=$(ycmd plugins install '@tencent-weixin/openclaw-weixin@2.4.10' --force)
 wxc=$?
 we=$(ycmd plugins enable openclaw-weixin)
 wec=$?
-res '13b WeChat add-on 2.4.10' "$(ok sh -c '[ "$1" = 0 ] && [ "$3" = 0 ] && printf "%s" "$2" | grep -q "Installed plugin"' _ "$wxc" "$wx" "$wec")" "exit $wxc, $(since "$t") s"
+res '13b WeChat add-on 2.4.10' "$(ok sh -c '[ "$1" = 0 ] && [ "$3" = 0 ] && printf "%s" "$2" 2>/dev/null | grep -q "Installed plugin"' _ "$wxc" "$wx" "$wec")" "exit $wxc, $(since "$t") s"
 logblock 'WeChat add-on output' "$wx" 10
 dec=$(logfiles | while IFS= read -r f; do grep -h -o 'add-ons[^"]*download from[^"]*' "$f"; done 2>/dev/null | tail -n 1)
 if [ "$CHINA" = 1 ]; then
-  res '13c add-ons came from the China mirror (YUMI log)' "$(ok sh -c 'printf "%s" "$1" | grep -q "download from registry.npmmirror.com"' _ "$dec")" "$dec"
+  res '13c add-ons came from the China mirror (YUMI log)' "$(ok sh -c 'printf "%s" "$1" 2>/dev/null | grep -q "download from registry.npmmirror.com"' _ "$dec")" "$dec"
 else log "INFO add-on download source (YUMI log): ${dec:-not found}"; fi
 ycmd config set plugins.entries.tavily.enabled true >/dev/null
 tc1=$?
@@ -403,15 +403,15 @@ wait_port_free
 ycmd gateway start >/dev/null
 w=$(waitup 600)
 pl=$(ycmd plugins list --enabled)
-res '13e add-ons loaded after a restart' "$(ok sh -c '[ "$1" -ge 0 ] && printf "%s" "$2" | grep -q qqbot && printf "%s" "$2" | grep -q weixin && printf "%s" "$2" | grep -qi tavily' _ "$w" "$pl")" "restart ${w} s"
+res '13e add-ons loaded after a restart' "$(ok sh -c '[ "$1" -ge 0 ] && printf "%s" "$2" 2>/dev/null | grep -q qqbot && printf "%s" "$2" 2>/dev/null | grep -q weixin && printf "%s" "$2" 2>/dev/null | grep -qi tavily' _ "$w" "$pl")" "restart ${w} s"
 
 log "-- 9. Update checks"
 uc=$(ycmd update --check)
-res '14 yumi update --check never offers an older version' "$(ok sh -c 'printf "%s" "$1" | grep -q -E "nothing to do|already installed|newer than"' _ "$uc")" "$(firstline "$uc")"
+res '14 yumi update --check never offers an older version' "$(ok sh -c 'printf "%s" "$1" 2>/dev/null | grep -q -E "nothing to do|already installed|newer than"' _ "$uc")" "$(firstline "$uc")"
 export YUMI_AGENT_EXEC=1
 ag=$(ycmd update --check)
 unset YUMI_AGENT_EXEC
-res '15 the AI cannot run yumi update from a chat' "$(ok sh -c 'printf "%s" "$1" | grep -q "cannot update itself from a chat"' _ "$ag")"
+res '15 the AI cannot run yumi update from a chat' "$(ok sh -c 'printf "%s" "$1" 2>/dev/null | grep -q "cannot update itself from a chat"' _ "$ag")"
 
 log "-- 10. Update now on a Mac: ${YUMI_VER} to a renumbered test copy (${NEXT}) from a local test registry"
 pk=$(cd "$RUN/input" && npmc pack "yumi-ai@${YUMI_VER}" --registry "$UP")
@@ -450,7 +450,7 @@ $ur" 12
   back=$(printf '%s\n' "$ul" | grep -o 'running again ([0-9]* s)' | tail -n 1)
   bs=$(printf '%s' "$back" | grep -o '[0-9][0-9]*' | head -n 1)
   res '19b YUMI back within 3 minutes after the update restart' "$(ok test -n "$bs" -a "${bs:-999}" -le 180)" "$back"
-  res '20 update log: RESULT ok and YUMI seen running again' "$(ok sh -c 'printf "%s" "$1" | grep -q "RESULT ok $2" && printf "%s" "$1" | grep -q "running again"' _ "$ul" "$NEXT")"
+  res '20 update log: RESULT ok and YUMI seen running again' "$(ok sh -c 'printf "%s" "$1" 2>/dev/null | grep -q "RESULT ok $2" && printf "%s" "$1" 2>/dev/null | grep -q "running again"' _ "$ul" "$NEXT")"
   logblock 'update log (npm warnings left out)' "$ul" 25
   ls2=$(callraw yumi.licence.status)
   res '21 licence still active after the update' "$(ok test "$(printf '%s' "$ls2" | jget allowed)" = true)" "code $(printf '%s' "$ls2" | jget code)"

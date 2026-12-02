@@ -256,12 +256,26 @@
   | YUMI install | 37 s | 54 s |
   | QQ add-on | 38 s | 108 s |
   | WeChat add-on | 49 s | 132 s |
-  | Update now | 161 s | 120 s plus a 56 s restart |
+  | Update now | 161 s (old YUMI kept running, F1) | 120 s plus a 56 s restart |
   | Back after a crash | 23 s | — |
 
-- **Still open:**
-  - "running again (0 s)" after Update now: `yumi gateway start` on Mac seems to wait until YUMI is ready. To confirm from the update log in the full report that the old YUMI really stopped before npm installed.
-  - **Apple Silicon (M1–M4) is not tested.** The owner's Mac is Intel. The arm64 Node and the native parts exist for arm64, but there is no proof yet.
+- **What the full report showed** (`evidence/mac/MAC1-2026-12-02-full.txt`; Mac: MacBookPro11,4, Intel i7-4770HQ, macOS 12.7.6, time zone Asia/Shanghai):
+  - **F1, a real Mac bug: Update now did not stop YUMI.**
+    - The update log says: "Refusing to stop LaunchAgent ai.openclaw.yumi from inside the same launchd service". The helper waited 2 minutes and installed anyway, then "Gateway service already running (pid 4925)": the old 1.1.0 process kept running with new files under it.
+    - Test 19 passed only because it checks the installed version, not the running process.
+    - Cause: the helper YUMI starts stays in YUMI's launchd coalition. This is the Mac form of the Windows job problem (R50E).
+    - **Fixed in ebadbdb1 (M7):** on Mac the helper runs as its own one-time launchd job.
+    - It takes effect from 1.1.1 on, because an update always runs the installed version's helper. That is fine: there are no Mac customers on 1.1.0.
+    - MAC2 must check that the YUMI process really changed after Update now: a different process id, and the new version reported by the running YUMI.
+  - **F2: the ClawHub plugin catalog was blocked** ("blocked URL fetch (official-external-plugin-catalog-feed) targetOrigin=https://clawhub.ai reason=… private/internal/special-use IP address").
+    - On this Mac clawhub.ai resolves to a special-use address. Likely cause: a proxy tool in "fake IP" mode, which is common in China.
+    - ClawHub search and install from the command line still worked.
+    - **New item A8:** find which catalog view this empties for customers with such proxies, and whether the "fake IP" range (198.18.0.0/15) can be allowed for public host names without weakening the safety filter.
+  - **F3: "gateway restart-loop breaker tripped: 3 unclean boots in 5 minutes"** suppressed channel auto-start. This was caused by the test's deliberate hard stops (crash test, kickstart, direct start), not a customer flow. Noted because after real repeated crashes QQ/WeChat would not start by themselves.
+  - **F4: start-up on this 2015 Intel Mac: 20–24 s every start** (14 starts; direct start 24 s; "yumi gateway start" 34 s; restart after a crash 23 s; login-like restart 25 s). Windows takes 51–92 s.
+  - **F5:** the AI guard said "Command Prompt" on Mac. Already fixed (M2).
+  - **F6:** the update helper's npm installed 498 packages in 28 s from the test registry and the China mirror.
+- **Apple Silicon (M1–M4) is not tested.** The owner's Mac is Intel.
 - **Consequence:** the Mac work for 1.1.1 is the M-items plus the website Mac steps, not engine fixes. MAC2 then proves the customer path (website steps, `yumi onboard` Quick start with the background service).
 
 ### 7.5 After MAC1

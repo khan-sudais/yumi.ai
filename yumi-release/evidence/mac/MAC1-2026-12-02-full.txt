@@ -1,0 +1,324 @@
+# YUMI AI MAC1 full terminal output (owner's MacBook Pro 11,4, Intel i7-4770HQ, macOS 12.7.6, 2 Dec 2026).
+# Pasted by the owner; e-mail addresses hidden, licence key was never shown.
+
+Last login: Wed Dec  2 19:37:33 on console
+a0000@MacBook-Pro ~ % node -v
+v24.23.0
+a0000@MacBook-Pro ~ % bash ~/Downloads/YUMI-MAC1-Mac-Test.sh
+== MAC1. YUMI AI 1.1.0 on a Mac: install, licence, background service, dashboard, add-ons, Update now ==
+-- 1. Preflight
+== MAC1 start 2026-12-02 22:34:11 ==
+INFO Mac: MacBookPro11,4, Intel(R) Core(TM) i7-4770HQ CPU @ 2.20GHz, 16 GB memory, 201 GB free disk
+INFO macOS 12.7.6 (21H1320), x86_64, Rosetta: 0, shell /bin/zsh, admin user: yes
+INFO time zone: Asia/Shanghai (mainland China: 1)
+INFO registries: npmmirror 200 0.226767 s, npmjs 200 0.910402 s -> using https://registry.npmmirror.com
+INFO other Node already on this Mac (not used): /usr/local/bin/node v24.23.0; ~/.npmrc has a registry line: 0; ~/.openclaw exists: no
+
+Next: the TEST licence key. It is hidden while you type or paste, used once, and the seat is freed at the end.
+Paste the TEST licence key and press Enter: 
+Thank you. The test now runs by itself (20-40 minutes). If macOS shows a message about "node" (network, files,
+background items), note what it says - a screenshot helps - and choose Allow.
+-- 2. Node.js 24.22.1 in the test folder (no admin password; YUMI's proposed way for Mac customers)
+RESULT PASS 1 Node.js 24 ready (official fingerprint checked) - 7 s from cdn.npmmirror.com, v24.22.1 x64
+-- 3. Install YUMI AI 1.1.0 (npm install -g, as a customer would)
+RESULT PASS 2 YUMI AI 1.1.0 installed - npm exit 0, 37 s from https://registry.npmmirror.com
+INFO npm: added 488 packages in 37s; install-scripts warnings: 9; ERESOLVE: 1; npm 11.19.1
+RESULT PASS 3 version is 1.1.0 - YUMI AI 1.1.0 (engine 2026.10.6)
+-- 4. Licence (login token as yumi onboard saves it, then activation on the real licence server)
+RESULT PASS 4 login token saved and licence activated - ✔ YUMI AI is active
+INFO activation:
+     ✔ YUMI AI is active
+       Plan: Standard  ·  Computers allowed: 1
+       Paid until: 12/18/2026, 1:49:50 PM
+       Last licence check: 12/2/2026, 10:37:10 PM
+       Support: Email: <email hidden>
+       YUMI AI is ready. If the gateway is running it picks this up within a minute.
+-- 5. Background service (LaunchAgent), as the website will set it up
+RESULT PASS 5 background service installed and YUMI answers - install exit 0, answers 2 s after start
+INFO LaunchAgent /Users/a0000/Library/LaunchAgents/ai.openclaw.yumi.plist: Label=ai.openclaw.yumi RunAtLoad=true KeepAlive=true ProcessType=Interactive
+INFO LaunchAgent program: /bin/sh ~/.yumi/service-env/ai.openclaw.yumi-env-wrapper.sh ~/.yumi/service-env/ai.openclaw.yumi.env ~/YUMI-Test/MAC1-20261202-223410/node/bin/node --max-old-space-size=8192 ~/YUMI-Test/MAC1-20261202-223410/node/lib/node_modules/yumi-ai/dist/index.js gateway --port 18790 --allow-unconfigured env names:  
+INFO launchd:  state = running; pid = 2636; last exit code = (never exited);
+INFO YUMI process (as Activity Monitor lists it): ~/YUMI-Test/MAC1-20261202-223410/node/bin/node | ~/YUMI-Test/MAC1-20261202-223410/node/bin/node --max-old-space-size=8192 ~/YUMI-Test/MAC1-20261202-223410/node/lib/node_modules/yumi-ai/dist/index.js gateway --port 18790 --allow
+-- 6. Licence, status and dashboard
+RESULT PASS 6 licence active (asked through the running YUMI) - code ok
+INFO yumi licence status:
+     ✔ YUMI AI is active
+       Plan: Standard  ·  Computers allowed: 1
+       Paid until: 12/18/2026, 1:49:50 PM
+       Last licence check: 12/2/2026, 10:37:32 PM
+       Support: Email: <email hidden>
+RESULT PASS 7 gateway status is clean - Service: LaunchAgent (loaded)
+INFO yumi gateway status:
+     Service: LaunchAgent (loaded)
+     File logs: /tmp/openclaw/openclaw-yumi-2026-12-02.log
+     Command: /Users/a0000/YUMI-Test/MAC1-20261202-223410/node/bin/node --max-old-space-size=8192 /Users/a0000/YUMI-Test/MAC1-20261202-223410/node/lib/node_modules/yumi-ai/dist/index.js gateway --port 18790 --allow-unconfigured
+     Service file: ~/Library/LaunchAgents/ai.openclaw.yumi.plist
+     Working dir: ~/.yumi
+     Service env: OPENCLAW_PROFILE=yumi OPENCLAW_STATE_DIR=/Users/a0000/.yumi OPENCLAW_CONFIG_PATH=/Users/a0000/.yumi/openclaw.json OPENCLAW_GATEWAY_PORT=18790
+     Gateway heap: service argv: --max-old-space-size=8192; installer recommendation: 8192 MiB old space (16384 MiB physical capacity; adaptive cap 8192 MiB; native headroom cap 12288 MiB); runtime V8 ceiling: not measured
+     Host desktop: disabled
+     Config (cli): ~/.yumi/openclaw.json
+     Config (service): ~/.yumi/openclaw.json
+     Gateway: bind=loopback (127.0.0.1), port=18790 (service args)
+     Check target: ws://127.0.0.1:18790
+     Dashboard: http://127.0.0.1:18790/
+     Check note: Loopback-only gateway; only local clients can connect.
+     CLI version: 2026.10.6 (~/YUMI-Test/MAC1-20261202-223410/node/bin/yumi)
+     Gateway version: 2026.10.6
+     Runtime: running (pid 2636)
+     Connectivity check: ok
+RESULT PASS 8 dashboard page is YUMI AI (no OpenClaw text) - title: YUMI AI - Workspace
+RESULT PASS 9 dashboard app file loads - assets/index-BUBMrxNa.js
+-- 7. Terminal text in a real terminal (customers see this)
+/Users/a0000/Downloads/YUMI-MAC1-Mac-Test.sh: line 58: printf: write error: Broken pipe
+RESULT PASS 10 terminal shows YUMI AI (no OpenClaw) in 5 commands - 0 lines with OpenClaw
+-- 8. Channels and add-ons with yumi commands
+RESULT PASS 11 Feishu and WhatsApp built in
+RESULT PASS 12a ClawHub skill search - @steipete/weather
+RESULT PASS 12b ClawHub skill install - ╭─ ClawHub Security Audit ─────────────────────────────────────────────────────────────╮
+RESULT PASS 13a QQ add-on - exit 0, 38 s
+INFO QQ add-on output:
+     Installed plugin: openclaw-qqbot
+     Applied in Gateway generation 3.
+RESULT PASS 13b WeChat add-on 2.4.10 - exit 0, 49 s
+INFO WeChat add-on output:
+     Installed plugin: openclaw-weixin
+     Applied in Gateway generation 4.
+RESULT PASS 13c add-ons came from the China mirror (YUMI log) - add-ons download from registry.npmmirror.com (registry.npmmirror.com 170 ms, registry.npmjs.org 470 ms)
+RESULT PASS 13d Tavily web search settings accepted
+RESULT PASS 13e add-ons loaded after a restart - restart 2 s
+-- 9. Update checks
+RESULT PASS 14 yumi update --check never offers an older version - YUMI AI 1.1.0 is already installed.
+RESULT PASS 15 the AI cannot run yumi update from a chat
+-- 10. Update now on a Mac: 1.1.0 to a renumbered test copy (1.1.1-mac1.1) from a local test registry
+RESULT PASS 16a the npm file is the tested 1.1.0 file (R51E build 4) - SHA256 48da9dc13827c74f...
+RESULT PASS 16 test registry ready - prepared 1.1.0 (unchanged) and 1.1.1-mac1.1 (same content, new version number)
+RESULT PASS 17 service set to the test registry (test step only) and answers - 2 s
+RESULT PASS 18 Update now accepted - target 1.1.1-mac1.1
+RESULT PASS 19 Update now: YUMI updated and answers again - update finished after 161 s, answers after 163 s, installed 1.1.1-mac1.1
+RESULT PASS 19b YUMI back within 3 minutes after the update restart - running again (0 s)
+RESULT PASS 20 update log: RESULT ok and YUMI seen running again
+INFO update log (npm warnings left out):
+     2026-12-02T14:41:58.651Z YUMI AI update: 1.1.0 -> 1.1.1-mac1.1
+     2026-12-02T14:41:58.653Z Stopping YUMI AI ...
+     Gateway stop failed: Error: Refusing to stop LaunchAgent ai.openclaw.yumi from inside the same launchd service. Run `launchctl bootout gui/501/ai.openclaw.yumi` from an external terminal in the service owner's logged-in macOS GUI session.
+     2026-12-02T14:42:02.627Z   the stop command reported a problem; continuing
+     2026-12-02T14:44:03.186Z   process 4925 (YUMI AI) is still running after 2 minutes; trying anyway
+     2026-12-02T14:44:03.187Z Installing YUMI AI 1.1.1-mac1.1 from http://127.0.0.1:4873 ...
+     changed 498 packages in 28s
+     2026-12-02T14:44:31.873Z Starting YUMI AI ...
+     Gateway service already running (pid 4925).
+     2026-12-02T14:44:38.899Z   YUMI AI is running again (0 s)
+     2026-12-02T14:44:38.899Z RESULT ok 1.1.1-mac1.1
+RESULT PASS 21 licence still active after the update - code ok
+-- 11. Start times and macOS restarting YUMI
+INFO YUMI started directly answers after 24 s
+INFO "yumi gateway start" until YUMI answers: 34 s
+RESULT PASS 22 macOS starts YUMI again after a crash (LaunchAgent KeepAlive) - answers again after 23 s
+INFO restart like at login (launchctl kickstart): answers after 25 s
+RESULT PASS 23 deactivate frees the seat - ✔ YUMI AI was deactivated on this computer. The device seat is free again.
+-- 12. Clean up
+/Users/a0000/Downloads/YUMI-MAC1-Mac-Test.sh: line 116:  4666 Terminated: 15          "$BIN/node" "$RUN/tools/registry.mjs" serve "$RUN/reg" "$UP" "$REGPORT" > "$R/registry.out" 2>&1
+INFO start to ready for every start (seconds): 20, 20, 23, 23, 22, 22, 24, 24, 24, 24, 23, 23, 23, 23
+INFO YUMI log warnings and errors (first 25 different ones; all in results/log-warnings.txt):
+     {"0":"{\"subsystem\":\"gateway\"}","1":"Older local CLI/SDK versions can bypass Gateway state mutation routing. Use matching CLI/SDK and Gateway versions; direct state writes from another process while this Gateway owns state are unsupported.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","ho
+     {"0":"{\"subsystem\":\"security\"}","1":"blocked URL fetch (official-external-plugin-catalog-feed) targetOrigin=https://clawhub.ai reason=Blocked: resolves to private/internal/special-use IP address","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"2026-12-
+     {"0":"{\"subsystem\":\"skills\"}","1":{"winnerSource":"openclaw-workspace","loserSource":"openclaw-bundled","winnerRoot":"/Users/a0000/.yumi/workspace/skills","loserRoot":"/Users/a0000/YUMI-Test/MAC1-20261202-223410/node/lib/node_modules/yumi-ai/skills","skillCount":1,"skills":["weather"]},"2":"Skil
+     {"0":"{\"subsystem\":\"session-sqlite\"}","1":{"operation":"direct","outcome":"ok","pid":2636,"threadId":0,"isMainThread":true,"reentrant":false,"elapsedMs":1061,"queueWaitMs":0,"writerExecutionMs":1061,"completionDelayMs":0},"2":"slow agent database reservation","_meta":{"runtime":"node","runtimeVe
+     {"0":"{\"subsystem\":\"state/lease\"}","1":"Waiting for plugin lifecycle lease core:plugin-lifecycle/global held by 000ef636-a592-420a-bee2-dc47495dd93d; current lease expires at 2026-12-02T14:43:27.323Z.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"20
+     {"0":"{\"subsystem\":\"sqlite/transaction\"}","1":{"async":false,"database":"/Users/a0000/.yumi/state/openclaw.sqlite","operation":"plugins.lifecycle.lease","elapsedMs":1625,"phases":{"prepareMs":1,"beginMs":0,"sqlMs":1,"hostAdmissionWaitMs":1624,"commitMs":0},"isMainThread":false,"mode":"immediate"
+     {"0":"{\"subsystem\":\"gateway/mentions\"}","1":"Unable to refresh the mention Inbox; current reads will retry.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"2026-12-02T14:38:59.076Z","logLevelId":4,"logLevelName":"WARN","name":"{\"subsystem\":\"gateway
+     {"0":"{\"subsystem\":\"diagnostic\"}","1":"liveness heartbeat delayed: overdue=1044ms elapsed=31044ms; deferring recovery decisions","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"2026-12-02T14:39:31.147Z","logLevelId":4,"logLevelName":"WARN","name":"{\"s
+     {"0":"{\"subsystem\":\"state/lease\"}","1":"Waiting for plugin lifecycle lease core:plugin-lifecycle/global held by adf5202b-50dc-4c69-9100-47a2d66df34b; current lease expires at 2026-12-02T14:44:04.747Z.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"20
+     {"0":"{\"subsystem\":\"state/lease\"}","1":"Waiting for plugin lifecycle lease core:plugin-lifecycle/global held by 6f748b0b-d630-4115-bc8e-20e513962112; current lease expires at 2026-12-02T14:44:41.595Z.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"20
+     {"0":"YUMI AI cannot update itself from a chat. Ask the user to click “Update now” in the dashboard, or to run “yumi update” in Command Prompt.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"2026-12-02T14:40:49.379Z","logLevelId":5,"logLevelName":"ERROR"
+     {"0":"[openclaw] The CLI command failed.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"2026-12-02T14:41:23.814Z","logLevelId":5,"logLevelName":"ERROR","name":"openclaw","path":{"fullFilePath":"file:///Users/a0000/YUMI-Test/MAC1-20261202-223410/node/lib/
+     {"0":"[openclaw] For help, run `yumi doctor`.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"2026-12-02T14:41:23.846Z","logLevelId":5,"logLevelName":"ERROR","name":"openclaw","path":{"fullFilePath":"file:///Users/a0000/YUMI-Test/MAC1-20261202-223410/node
+     {"0":"Gateway stop failed: Error: Refusing to stop LaunchAgent ai.openclaw.yumi from inside the same launchd service. Run `launchctl bootout gui/501/ai.openclaw.yumi` from an external terminal in the service owner's logged-in macOS GUI session.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","
+     {"0":"{\"subsystem\":\"session-sqlite\"}","1":{"operation":"worker","outcome":"ok","pid":4925,"threadId":0,"isMainThread":true,"reentrant":false,"elapsedMs":1229,"queueWaitMs":0,"writerExecutionMs":1228,"completionDelayMs":0},"2":"slow agent database reservation","_meta":{"runtime":"node","runtimeVe
+     {"0":"{\"subsystem\":\"gateway/skills\"}","1":"skills watcher error (/Users/a0000/YUMI-Test/MAC1-20261202-223410/node/lib/node_modules/yumi-ai/dist/extensions/tavily/skills): FsSafeError: root path changed during operation","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro
+     {"0":"{\"subsystem\":\"gateway/skills\"}","1":"skills watcher error (/Users/a0000/YUMI-Test/MAC1-20261202-223410/node/lib/node_modules/yumi-ai/dist/extensions/canvas/skills): FsSafeError: root path changed during operation","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro
+     {"0":"{\"subsystem\":\"gateway/skills\"}","1":"skills watcher error (/Users/a0000/YUMI-Test/MAC1-20261202-223410/node/lib/node_modules/yumi-ai/dist/extensions/browser/skills): FsSafeError: root path changed during operation","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pr
+     {"0":"{\"subsystem\":\"session-sqlite\"}","1":{"operation":"worker","outcome":"ok","pid":6200,"threadId":0,"isMainThread":true,"reentrant":false,"elapsedMs":1197,"queueWaitMs":0,"writerExecutionMs":1197,"completionDelayMs":0},"2":"slow agent database reservation","_meta":{"runtime":"node","runtimeVe
+     {"0":"{\"subsystem\":\"session-sqlite\"}","1":{"operation":"worker","outcome":"ok","pid":6416,"threadId":0,"isMainThread":true,"reentrant":false,"elapsedMs":1100,"queueWaitMs":0,"writerExecutionMs":1100,"completionDelayMs":0},"2":"slow agent database reservation","_meta":{"runtime":"node","runtimeVe
+     {"0":"{\"subsystem\":\"gateway\"}","1":"gateway restart-loop breaker tripped: 3 unclean boot(s) within 300000ms; suppressing channel/provider account auto-start. Inspect the stability bundle and fix the startup crash before restarting the service. Start a channel manually with: yumi gateway call cha
+     {"0":"{\"subsystem\":\"gateway\"}","1":"wrote stability bundle: /Users/a0000/.yumi/logs/stability/openclaw-stability-2026-12-02T14-46-00-155Z-6884-gateway.crash_loop_breaker.json","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"2026-12-02T14:46:00.160Z","l
+     {"0":"{\"subsystem\":\"session-sqlite\"}","1":{"operation":"worker","outcome":"ok","pid":6884,"threadId":0,"isMainThread":true,"reentrant":false,"elapsedMs":1187,"queueWaitMs":0,"writerExecutionMs":1187,"completionDelayMs":0},"2":"slow agent database reservation","_meta":{"runtime":"node","runtimeVe
+     {"0":"{\"subsystem\":\"gateway\"}","1":"gateway restart-loop breaker tripped: 4 unclean boot(s) within 300000ms; suppressing channel/provider account auto-start. Inspect the stability bundle and fix the startup crash before restarting the service. Start a channel manually with: yumi gateway call cha
+     {"0":"{\"subsystem\":\"session-sqlite\"}","1":{"operation":"worker","outcome":"ok","pid":7111,"threadId":0,"isMainThread":true,"reentrant":false,"elapsedMs":1140,"queueWaitMs":0,"writerExecutionMs":1139,"completionDelayMs":0},"2":"slow agent database reservation","_meta":{"runtime":"node","runtimeVe
+RESULT PASS 24 background service removed and YUMI uninstalled
+== MAC1 end 2026-12-02 22:46:59 (12 minutes) ==
+
+=================== MAC1 REPORT ===================
+RESULT PASS 1 Node.js 24 ready (official fingerprint checked) - 7 s from cdn.npmmirror.com, v24.22.1 x64
+RESULT PASS 2 YUMI AI 1.1.0 installed - npm exit 0, 37 s from https://registry.npmmirror.com
+RESULT PASS 3 version is 1.1.0 - YUMI AI 1.1.0 (engine 2026.10.6)
+RESULT PASS 4 login token saved and licence activated - ✔ YUMI AI is active
+RESULT PASS 5 background service installed and YUMI answers - install exit 0, answers 2 s after start
+RESULT PASS 6 licence active (asked through the running YUMI) - code ok
+RESULT PASS 7 gateway status is clean - Service: LaunchAgent (loaded)
+RESULT PASS 8 dashboard page is YUMI AI (no OpenClaw text) - title: YUMI AI - Workspace
+RESULT PASS 9 dashboard app file loads - assets/index-BUBMrxNa.js
+RESULT PASS 10 terminal shows YUMI AI (no OpenClaw) in 5 commands - 0 lines with OpenClaw
+RESULT PASS 11 Feishu and WhatsApp built in
+RESULT PASS 12a ClawHub skill search - @steipete/weather
+RESULT PASS 12b ClawHub skill install - ╭─ ClawHub Security Audit ─────────────────────────────────────────────────────────────╮
+RESULT PASS 13a QQ add-on - exit 0, 38 s
+RESULT PASS 13b WeChat add-on 2.4.10 - exit 0, 49 s
+RESULT PASS 13c add-ons came from the China mirror (YUMI log) - add-ons download from registry.npmmirror.com (registry.npmmirror.com 170 ms, registry.npmjs.org 470 ms)
+RESULT PASS 13d Tavily web search settings accepted
+RESULT PASS 13e add-ons loaded after a restart - restart 2 s
+RESULT PASS 14 yumi update --check never offers an older version - YUMI AI 1.1.0 is already installed.
+RESULT PASS 15 the AI cannot run yumi update from a chat
+RESULT PASS 16a the npm file is the tested 1.1.0 file (R51E build 4) - SHA256 48da9dc13827c74f...
+RESULT PASS 16 test registry ready - prepared 1.1.0 (unchanged) and 1.1.1-mac1.1 (same content, new version number)
+RESULT PASS 17 service set to the test registry (test step only) and answers - 2 s
+RESULT PASS 18 Update now accepted - target 1.1.1-mac1.1
+RESULT PASS 19 Update now: YUMI updated and answers again - update finished after 161 s, answers after 163 s, installed 1.1.1-mac1.1
+RESULT PASS 19b YUMI back within 3 minutes after the update restart - running again (0 s)
+RESULT PASS 20 update log: RESULT ok and YUMI seen running again
+RESULT PASS 21 licence still active after the update - code ok
+RESULT PASS 22 macOS starts YUMI again after a crash (LaunchAgent KeepAlive) - answers again after 23 s
+RESULT PASS 23 deactivate frees the seat - ✔ YUMI AI was deactivated on this computer. The device seat is free again.
+RESULT PASS 24 background service removed and YUMI uninstalled
+=== MAC1 RESULT: 31/31 PASS ===
+Report folder: /Users/a0000/YUMI-Test/MAC1-20261202-223410/results
+Copy everything from '== MAC1' down and paste it to Claude (or send the file /Users/a0000/YUMI-Test/MAC1-20261202-223410/results/report.log).
+a0000@MacBook-Pro ~ % clear
+
+a0000@MacBook-Pro ~ % cat ~/YUMI-Test/MAC1-20261202-223410/results/report.log
+== MAC1 start 2026-12-02 22:34:11 ==
+INFO Mac: MacBookPro11,4, Intel(R) Core(TM) i7-4770HQ CPU @ 2.20GHz, 16 GB memory, 201 GB free disk
+INFO macOS 12.7.6 (21H1320), x86_64, Rosetta: 0, shell /bin/zsh, admin user: yes
+INFO time zone: Asia/Shanghai (mainland China: 1)
+INFO registries: npmmirror 200 0.226767 s, npmjs 200 0.910402 s -> using https://registry.npmmirror.com
+INFO other Node already on this Mac (not used): /usr/local/bin/node v24.23.0; ~/.npmrc has a registry line: 0; ~/.openclaw exists: no
+-- 2. Node.js 24.22.1 in the test folder (no admin password; YUMI's proposed way for Mac customers)
+RESULT PASS 1 Node.js 24 ready (official fingerprint checked) - 7 s from cdn.npmmirror.com, v24.22.1 x64
+-- 3. Install YUMI AI 1.1.0 (npm install -g, as a customer would)
+RESULT PASS 2 YUMI AI 1.1.0 installed - npm exit 0, 37 s from https://registry.npmmirror.com
+INFO npm: added 488 packages in 37s; install-scripts warnings: 9; ERESOLVE: 1; npm 11.19.1
+RESULT PASS 3 version is 1.1.0 - YUMI AI 1.1.0 (engine 2026.10.6)
+-- 4. Licence (login token as yumi onboard saves it, then activation on the real licence server)
+RESULT PASS 4 login token saved and licence activated - ✔ YUMI AI is active
+INFO activation:
+     ✔ YUMI AI is active
+       Plan: Standard  ·  Computers allowed: 1
+       Paid until: 12/18/2026, 1:49:50 PM
+       Last licence check: 12/2/2026, 10:37:10 PM
+       Support: Email: <email hidden>
+       YUMI AI is ready. If the gateway is running it picks this up within a minute.
+-- 5. Background service (LaunchAgent), as the website will set it up
+RESULT PASS 5 background service installed and YUMI answers - install exit 0, answers 2 s after start
+INFO LaunchAgent /Users/a0000/Library/LaunchAgents/ai.openclaw.yumi.plist: Label=ai.openclaw.yumi RunAtLoad=true KeepAlive=true ProcessType=Interactive
+INFO LaunchAgent program: /bin/sh ~/.yumi/service-env/ai.openclaw.yumi-env-wrapper.sh ~/.yumi/service-env/ai.openclaw.yumi.env ~/YUMI-Test/MAC1-20261202-223410/node/bin/node --max-old-space-size=8192 ~/YUMI-Test/MAC1-20261202-223410/node/lib/node_modules/yumi-ai/dist/index.js gateway --port 18790 --allow-unconfigured env names:  
+INFO launchd:  state = running; pid = 2636; last exit code = (never exited);
+INFO YUMI process (as Activity Monitor lists it): ~/YUMI-Test/MAC1-20261202-223410/node/bin/node | ~/YUMI-Test/MAC1-20261202-223410/node/bin/node --max-old-space-size=8192 ~/YUMI-Test/MAC1-20261202-223410/node/lib/node_modules/yumi-ai/dist/index.js gateway --port 18790 --allow
+-- 6. Licence, status and dashboard
+RESULT PASS 6 licence active (asked through the running YUMI) - code ok
+INFO yumi licence status:
+     ✔ YUMI AI is active
+       Plan: Standard  ·  Computers allowed: 1
+       Paid until: 12/18/2026, 1:49:50 PM
+       Last licence check: 12/2/2026, 10:37:32 PM
+       Support: Email: <email hidden>
+RESULT PASS 7 gateway status is clean - Service: LaunchAgent (loaded)
+INFO yumi gateway status:
+     Service: LaunchAgent (loaded)
+     File logs: /tmp/openclaw/openclaw-yumi-2026-12-02.log
+     Command: /Users/a0000/YUMI-Test/MAC1-20261202-223410/node/bin/node --max-old-space-size=8192 /Users/a0000/YUMI-Test/MAC1-20261202-223410/node/lib/node_modules/yumi-ai/dist/index.js gateway --port 18790 --allow-unconfigured
+     Service file: ~/Library/LaunchAgents/ai.openclaw.yumi.plist
+     Working dir: ~/.yumi
+     Service env: OPENCLAW_PROFILE=yumi OPENCLAW_STATE_DIR=/Users/a0000/.yumi OPENCLAW_CONFIG_PATH=/Users/a0000/.yumi/openclaw.json OPENCLAW_GATEWAY_PORT=18790
+     Gateway heap: service argv: --max-old-space-size=8192; installer recommendation: 8192 MiB old space (16384 MiB physical capacity; adaptive cap 8192 MiB; native headroom cap 12288 MiB); runtime V8 ceiling: not measured
+     Host desktop: disabled
+     Config (cli): ~/.yumi/openclaw.json
+     Config (service): ~/.yumi/openclaw.json
+     Gateway: bind=loopback (127.0.0.1), port=18790 (service args)
+     Check target: ws://127.0.0.1:18790
+     Dashboard: http://127.0.0.1:18790/
+     Check note: Loopback-only gateway; only local clients can connect.
+     CLI version: 2026.10.6 (~/YUMI-Test/MAC1-20261202-223410/node/bin/yumi)
+     Gateway version: 2026.10.6
+     Runtime: running (pid 2636)
+     Connectivity check: ok
+RESULT PASS 8 dashboard page is YUMI AI (no OpenClaw text) - title: YUMI AI - Workspace
+RESULT PASS 9 dashboard app file loads - assets/index-BUBMrxNa.js
+-- 7. Terminal text in a real terminal (customers see this)
+RESULT PASS 10 terminal shows YUMI AI (no OpenClaw) in 5 commands - 0 lines with OpenClaw
+-- 8. Channels and add-ons with yumi commands
+RESULT PASS 11 Feishu and WhatsApp built in
+RESULT PASS 12a ClawHub skill search - @steipete/weather
+RESULT PASS 12b ClawHub skill install - ╭─ ClawHub Security Audit ─────────────────────────────────────────────────────────────╮
+RESULT PASS 13a QQ add-on - exit 0, 38 s
+INFO QQ add-on output:
+     Installed plugin: openclaw-qqbot
+     Applied in Gateway generation 3.
+RESULT PASS 13b WeChat add-on 2.4.10 - exit 0, 49 s
+INFO WeChat add-on output:
+     Installed plugin: openclaw-weixin
+     Applied in Gateway generation 4.
+RESULT PASS 13c add-ons came from the China mirror (YUMI log) - add-ons download from registry.npmmirror.com (registry.npmmirror.com 170 ms, registry.npmjs.org 470 ms)
+RESULT PASS 13d Tavily web search settings accepted
+RESULT PASS 13e add-ons loaded after a restart - restart 2 s
+-- 9. Update checks
+RESULT PASS 14 yumi update --check never offers an older version - YUMI AI 1.1.0 is already installed.
+RESULT PASS 15 the AI cannot run yumi update from a chat
+-- 10. Update now on a Mac: 1.1.0 to a renumbered test copy (1.1.1-mac1.1) from a local test registry
+RESULT PASS 16a the npm file is the tested 1.1.0 file (R51E build 4) - SHA256 48da9dc13827c74f...
+RESULT PASS 16 test registry ready - prepared 1.1.0 (unchanged) and 1.1.1-mac1.1 (same content, new version number)
+RESULT PASS 17 service set to the test registry (test step only) and answers - 2 s
+RESULT PASS 18 Update now accepted - target 1.1.1-mac1.1
+RESULT PASS 19 Update now: YUMI updated and answers again - update finished after 161 s, answers after 163 s, installed 1.1.1-mac1.1
+RESULT PASS 19b YUMI back within 3 minutes after the update restart - running again (0 s)
+RESULT PASS 20 update log: RESULT ok and YUMI seen running again
+INFO update log (npm warnings left out):
+     2026-12-02T14:41:58.651Z YUMI AI update: 1.1.0 -> 1.1.1-mac1.1
+     2026-12-02T14:41:58.653Z Stopping YUMI AI ...
+     Gateway stop failed: Error: Refusing to stop LaunchAgent ai.openclaw.yumi from inside the same launchd service. Run `launchctl bootout gui/501/ai.openclaw.yumi` from an external terminal in the service owner's logged-in macOS GUI session.
+     2026-12-02T14:42:02.627Z   the stop command reported a problem; continuing
+     2026-12-02T14:44:03.186Z   process 4925 (YUMI AI) is still running after 2 minutes; trying anyway
+     2026-12-02T14:44:03.187Z Installing YUMI AI 1.1.1-mac1.1 from http://127.0.0.1:4873 ...
+     changed 498 packages in 28s
+     2026-12-02T14:44:31.873Z Starting YUMI AI ...
+     Gateway service already running (pid 4925).
+     2026-12-02T14:44:38.899Z   YUMI AI is running again (0 s)
+     2026-12-02T14:44:38.899Z RESULT ok 1.1.1-mac1.1
+RESULT PASS 21 licence still active after the update - code ok
+-- 11. Start times and macOS restarting YUMI
+INFO YUMI started directly answers after 24 s
+INFO "yumi gateway start" until YUMI answers: 34 s
+RESULT PASS 22 macOS starts YUMI again after a crash (LaunchAgent KeepAlive) - answers again after 23 s
+INFO restart like at login (launchctl kickstart): answers after 25 s
+RESULT PASS 23 deactivate frees the seat - ✔ YUMI AI was deactivated on this computer. The device seat is free again.
+-- 12. Clean up
+INFO start to ready for every start (seconds): 20, 20, 23, 23, 22, 22, 24, 24, 24, 24, 23, 23, 23, 23
+INFO YUMI log warnings and errors (first 25 different ones; all in results/log-warnings.txt):
+     {"0":"{\"subsystem\":\"gateway\"}","1":"Older local CLI/SDK versions can bypass Gateway state mutation routing. Use matching CLI/SDK and Gateway versions; direct state writes from another process while this Gateway owns state are unsupported.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","ho
+     {"0":"{\"subsystem\":\"security\"}","1":"blocked URL fetch (official-external-plugin-catalog-feed) targetOrigin=https://clawhub.ai reason=Blocked: resolves to private/internal/special-use IP address","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"2026-12-
+     {"0":"{\"subsystem\":\"skills\"}","1":{"winnerSource":"openclaw-workspace","loserSource":"openclaw-bundled","winnerRoot":"/Users/a0000/.yumi/workspace/skills","loserRoot":"/Users/a0000/YUMI-Test/MAC1-20261202-223410/node/lib/node_modules/yumi-ai/skills","skillCount":1,"skills":["weather"]},"2":"Skil
+     {"0":"{\"subsystem\":\"session-sqlite\"}","1":{"operation":"direct","outcome":"ok","pid":2636,"threadId":0,"isMainThread":true,"reentrant":false,"elapsedMs":1061,"queueWaitMs":0,"writerExecutionMs":1061,"completionDelayMs":0},"2":"slow agent database reservation","_meta":{"runtime":"node","runtimeVe
+     {"0":"{\"subsystem\":\"state/lease\"}","1":"Waiting for plugin lifecycle lease core:plugin-lifecycle/global held by 000ef636-a592-420a-bee2-dc47495dd93d; current lease expires at 2026-12-02T14:43:27.323Z.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"20
+     {"0":"{\"subsystem\":\"sqlite/transaction\"}","1":{"async":false,"database":"/Users/a0000/.yumi/state/openclaw.sqlite","operation":"plugins.lifecycle.lease","elapsedMs":1625,"phases":{"prepareMs":1,"beginMs":0,"sqlMs":1,"hostAdmissionWaitMs":1624,"commitMs":0},"isMainThread":false,"mode":"immediate"
+     {"0":"{\"subsystem\":\"gateway/mentions\"}","1":"Unable to refresh the mention Inbox; current reads will retry.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"2026-12-02T14:38:59.076Z","logLevelId":4,"logLevelName":"WARN","name":"{\"subsystem\":\"gateway
+     {"0":"{\"subsystem\":\"diagnostic\"}","1":"liveness heartbeat delayed: overdue=1044ms elapsed=31044ms; deferring recovery decisions","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"2026-12-02T14:39:31.147Z","logLevelId":4,"logLevelName":"WARN","name":"{\"s
+     {"0":"{\"subsystem\":\"state/lease\"}","1":"Waiting for plugin lifecycle lease core:plugin-lifecycle/global held by adf5202b-50dc-4c69-9100-47a2d66df34b; current lease expires at 2026-12-02T14:44:04.747Z.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"20
+     {"0":"{\"subsystem\":\"state/lease\"}","1":"Waiting for plugin lifecycle lease core:plugin-lifecycle/global held by 6f748b0b-d630-4115-bc8e-20e513962112; current lease expires at 2026-12-02T14:44:41.595Z.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"20
+     {"0":"YUMI AI cannot update itself from a chat. Ask the user to click “Update now” in the dashboard, or to run “yumi update” in Command Prompt.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"2026-12-02T14:40:49.379Z","logLevelId":5,"logLevelName":"ERROR"
+     {"0":"[openclaw] The CLI command failed.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"2026-12-02T14:41:23.814Z","logLevelId":5,"logLevelName":"ERROR","name":"openclaw","path":{"fullFilePath":"file:///Users/a0000/YUMI-Test/MAC1-20261202-223410/node/lib/
+     {"0":"[openclaw] For help, run `yumi doctor`.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"2026-12-02T14:41:23.846Z","logLevelId":5,"logLevelName":"ERROR","name":"openclaw","path":{"fullFilePath":"file:///Users/a0000/YUMI-Test/MAC1-20261202-223410/node
+     {"0":"Gateway stop failed: Error: Refusing to stop LaunchAgent ai.openclaw.yumi from inside the same launchd service. Run `launchctl bootout gui/501/ai.openclaw.yumi` from an external terminal in the service owner's logged-in macOS GUI session.","_meta":{"runtime":"node","runtimeVersion":"24.22.1","
+     {"0":"{\"subsystem\":\"session-sqlite\"}","1":{"operation":"worker","outcome":"ok","pid":4925,"threadId":0,"isMainThread":true,"reentrant":false,"elapsedMs":1229,"queueWaitMs":0,"writerExecutionMs":1228,"completionDelayMs":0},"2":"slow agent database reservation","_meta":{"runtime":"node","runtimeVe
+     {"0":"{\"subsystem\":\"gateway/skills\"}","1":"skills watcher error (/Users/a0000/YUMI-Test/MAC1-20261202-223410/node/lib/node_modules/yumi-ai/dist/extensions/tavily/skills): FsSafeError: root path changed during operation","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro
+     {"0":"{\"subsystem\":\"gateway/skills\"}","1":"skills watcher error (/Users/a0000/YUMI-Test/MAC1-20261202-223410/node/lib/node_modules/yumi-ai/dist/extensions/canvas/skills): FsSafeError: root path changed during operation","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro
+     {"0":"{\"subsystem\":\"gateway/skills\"}","1":"skills watcher error (/Users/a0000/YUMI-Test/MAC1-20261202-223410/node/lib/node_modules/yumi-ai/dist/extensions/browser/skills): FsSafeError: root path changed during operation","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pr
+     {"0":"{\"subsystem\":\"session-sqlite\"}","1":{"operation":"worker","outcome":"ok","pid":6200,"threadId":0,"isMainThread":true,"reentrant":false,"elapsedMs":1197,"queueWaitMs":0,"writerExecutionMs":1197,"completionDelayMs":0},"2":"slow agent database reservation","_meta":{"runtime":"node","runtimeVe
+     {"0":"{\"subsystem\":\"session-sqlite\"}","1":{"operation":"worker","outcome":"ok","pid":6416,"threadId":0,"isMainThread":true,"reentrant":false,"elapsedMs":1100,"queueWaitMs":0,"writerExecutionMs":1100,"completionDelayMs":0},"2":"slow agent database reservation","_meta":{"runtime":"node","runtimeVe
+     {"0":"{\"subsystem\":\"gateway\"}","1":"gateway restart-loop breaker tripped: 3 unclean boot(s) within 300000ms; suppressing channel/provider account auto-start. Inspect the stability bundle and fix the startup crash before restarting the service. Start a channel manually with: yumi gateway call cha
+     {"0":"{\"subsystem\":\"gateway\"}","1":"wrote stability bundle: /Users/a0000/.yumi/logs/stability/openclaw-stability-2026-12-02T14-46-00-155Z-6884-gateway.crash_loop_breaker.json","_meta":{"runtime":"node","runtimeVersion":"24.22.1","hostname":"MacBook-Pro.local","date":"2026-12-02T14:46:00.160Z","l
+     {"0":"{\"subsystem\":\"session-sqlite\"}","1":{"operation":"worker","outcome":"ok","pid":6884,"threadId":0,"isMainThread":true,"reentrant":false,"elapsedMs":1187,"queueWaitMs":0,"writerExecutionMs":1187,"completionDelayMs":0},"2":"slow agent database reservation","_meta":{"runtime":"node","runtimeVe
+     {"0":"{\"subsystem\":\"gateway\"}","1":"gateway restart-loop breaker tripped: 4 unclean boot(s) within 300000ms; suppressing channel/provider account auto-start. Inspect the stability bundle and fix the startup crash before restarting the service. Start a channel manually with: yumi gateway call cha
+     {"0":"{\"subsystem\":\"session-sqlite\"}","1":{"operation":"worker","outcome":"ok","pid":7111,"threadId":0,"isMainThread":true,"reentrant":false,"elapsedMs":1140,"queueWaitMs":0,"writerExecutionMs":1139,"completionDelayMs":0},"2":"slow agent database reservation","_meta":{"runtime":"node","runtimeVe
+RESULT PASS 24 background service removed and YUMI uninstalled
+== MAC1 end 2026-12-02 22:46:59 (12 minutes) ==
+a0000@MacBook-Pro ~ %
