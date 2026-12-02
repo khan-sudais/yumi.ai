@@ -19,6 +19,7 @@ import { normalizeUniqueStringEntries } from "@openclaw/normalization-core/strin
 import type { Dispatcher } from "undici";
 import { raceWithTimeout } from "../../../packages/retry/src/index.js";
 import { createDeferredCore } from "../../shared/deferred.js";
+import { yumiAllowsFakeIpDnsAnswers } from "../../yumi/network.js";
 import { normalizeHostname } from "./hostname.js";
 import {
   createHttp1Agent,
@@ -357,9 +358,15 @@ function assertAllowedResolvedAddressesOrThrow(
   results: readonly LookupAddress[],
   policy?: SsrFPolicy,
 ): void {
+  // YUMI AI: DNS answers from a fake-IP VPN (198.18.0.0/15) are accepted; addresses written in a URL and every other
+  // private or special-use range stay blocked (see yumiAllowsFakeIpDnsAnswers).
+  const answerPolicy =
+    yumiAllowsFakeIpDnsAnswers() && policy?.allowRfc2544BenchmarkRange !== true
+      ? { ...policy, allowRfc2544BenchmarkRange: true }
+      : policy;
   for (const entry of results) {
     // Reuse the exact same host/IP classifier as the pre-DNS check to avoid drift.
-    if (isBlockedHostnameOrIp(entry.address, policy)) {
+    if (isBlockedHostnameOrIp(entry.address, answerPolicy)) {
       throw new SsrFBlockedError(BLOCKED_RESOLVED_IP_MESSAGE);
     }
   }
