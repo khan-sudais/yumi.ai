@@ -18,6 +18,8 @@ const p = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 // Windows: started through WMI, this process may not have YUMI's environment; add the safe settings it was given.
 const childEnv = Object.assign({}, process.env, p.childEnv || {});
 const consoleMode = p.mode === "console";
+// Where the customer types commands.
+const shell = process.platform === "darwin" ? "Terminal" : "Command Prompt";
 fs.mkdirSync(path.dirname(p.log), { recursive: true });
 const logFd = fs.openSync(p.log, "a");
 
@@ -163,7 +165,7 @@ try {
       result = "rolled-back";
       detail = p.previous;
     } else {
-      detail = "YUMI AI could not be installed. Run in Command Prompt: npm install -g yumi-ai@" + p.previous;
+      detail = "YUMI AI could not be installed. Run in " + shell + ": npm install -g yumi-ai@" + p.previous;
     }
   }
 } catch (e) {
@@ -186,7 +188,7 @@ try {
       log(up
         ? "  YUMI AI is running again (" + secs + " s)"
         : "  YUMI AI was started but is not answering yet after " + secs + " s. It may still be loading. " +
-          "If the dashboard does not open in a few minutes, run in Command Prompt: yumi gateway start");
+          "If the dashboard does not open in a few minutes, run in " + shell + ": yumi gateway start");
     }
   }
   log("RESULT " + result + " " + detail);

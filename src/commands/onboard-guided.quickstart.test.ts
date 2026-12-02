@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import { setupGuidedCustodianTestSuite } from "./onboard-guided.custodian.test-support.js";
 import type { GuidedOnboardingDeps } from "./onboard-guided.js";
@@ -63,6 +63,57 @@ describe("runGuidedOnboarding quick start", () => {
       expect.stringContaining("Recommended safer setup"),
       expect.anything(),
     );
+  });
+
+  describe("YUMI AI", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it("quick start installs the background service and opens the dashboard against it", async () => {
+      vi.stubEnv("YUMI_CLI", "1");
+      const prompter = createWizardPrompter(undefined, { selectValues: ["quick", "one"] });
+      const runBrowserHandoff = vi.fn(async () => ({ handedOff: true as const }));
+      const deps = setupDeps({ prompter, runBrowserHandoff });
+      promptAuthChoiceGrouped.mockResolvedValueOnce("candidate:claude-cli");
+
+      await runGuidedOnboardingImpl({}, makeRuntime(), deps);
+
+      expect(vi.mocked(deps.applySetup).mock.calls[0]?.[0]).not.toEqual(
+        expect.objectContaining({ installDaemon: false }),
+      );
+      expect(runBrowserHandoff).toHaveBeenCalledOnce();
+      expect(deps.runForegroundGateway).not.toHaveBeenCalled();
+      expect(deps.runAppRecommendations).not.toHaveBeenCalled();
+    });
+
+    it("quick start falls back to the setup window when the service cannot be installed", async () => {
+      vi.stubEnv("YUMI_CLI", "1");
+      const prompter = createWizardPrompter(undefined, { selectValues: ["quick", "one"] });
+      const deps = setupDeps({
+        prompter,
+        applySetup: vi.fn(async () => ({
+          ...setupApplyResult(),
+          gateway: { status: "failed" as const, error: "Access is denied." },
+        })),
+      });
+      promptAuthChoiceGrouped.mockResolvedValueOnce("candidate:claude-cli");
+      const runtime = makeRuntime();
+
+      await runGuidedOnboardingImpl({}, runtime, deps);
+
+      expect(prompter.note).toHaveBeenCalledWith(
+        expect.stringContaining("could not be set up to run in the background (Access is denied.)"),
+        "Background service",
+      );
+      expect(prompter.note).toHaveBeenCalledWith(
+        expect.stringContaining("yumi gateway install"),
+        "Background service",
+      );
+      expect(deps.runForegroundGateway).toHaveBeenCalledExactlyOnceWith({ runtime });
+      expect(deps.runBrowserHandoff).not.toHaveBeenCalled();
+      expect(localOnboarding.complete).toHaveBeenCalled();
+    });
   });
 
   it("preserves guarded discovery consent in an incomplete config", async () => {

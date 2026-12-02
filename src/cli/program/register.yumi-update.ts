@@ -4,6 +4,7 @@ import type { Command } from "commander";
 import { resolveGatewayPort } from "../../config/paths.js";
 import { resolveGatewayService } from "../../daemon/service.js";
 import { defaultRuntime } from "../../runtime.js";
+import { yumiShellName } from "../../yumi/brand-text.js";
 import { getLicenceManager } from "../../yumi/licence/gates.js";
 import {
   planYumiUpdate,
@@ -68,7 +69,7 @@ export function registerYumiUpdateCommand(program: Command): void {
         }
         if (process.env.YUMI_AGENT_EXEC === "1") {
           defaultRuntime.error(
-            "YUMI AI cannot update itself from a chat. Ask the user to click “Update now” in the dashboard, or to run “yumi update” in Command Prompt.",
+            `YUMI AI cannot update itself from a chat. Ask the user to click “Update now” in the dashboard, or to run “yumi update” in ${yumiShellName()}.`,
           );
           process.exitCode = 1;
           return;

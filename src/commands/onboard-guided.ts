@@ -116,6 +116,10 @@ async function runGuidedOnboardingFlow(
     persistRiskAcknowledgement: deps.persistRiskAcknowledgement,
   });
   const { quickstart } = consent;
+  // YUMI AI: Quick start sets YUMI up as the background service (Windows task, Mac LaunchAgent), so it keeps running
+  // after the setup window closes, starts with the computer, and the dashboard's "Update now" works. Upstream Quick
+  // start runs the Gateway in the setup window instead. A failed service install falls back to that window.
+  const yumiBackgroundService = quickstart && process.env.YUMI_CLI === "1";
   const { config: acknowledgedConfig, securityAcknowledgedAt: onboardingSecurityAcknowledgedAt } =
     consent;
   let localSetup = snapshot.exists
@@ -458,6 +462,8 @@ async function runGuidedOnboardingFlow(
   const alreadyConfigured =
     localSetup?.status !== "pending" && Boolean(detection?.setupComplete || existingConfig.gateway);
   let gatewayExternallyManaged = false;
+  let gatewayServiceReady = false;
+  let yumiServiceError: string | undefined;
   const { resolveSetupWorkspaceSelection } = await import("../wizard/setup.workspace.js");
   const workspaceSelection = await resolveSetupWorkspaceSelection({
     baseConfig: existingConfig,
@@ -537,7 +543,9 @@ async function runGuidedOnboardingFlow(
               ? { finalizeConfig: enableDefaultOnboardingInternalHooks }
               : {}),
             surface: "cli",
-            ...(quickstart || skippedInference ? { installDaemon: false } : {}),
+            ...((quickstart && !yumiBackgroundService) || skippedInference
+              ? { installDaemon: false }
+              : {}),
             runtime,
           },
           localSetup?.status === "pending"
@@ -555,10 +563,13 @@ async function runGuidedOnboardingFlow(
         );
       }
       const gateway = applied.gateway;
-      if (gateway.status === "failed") {
+      if (gateway.status === "failed" && yumiBackgroundService) {
+        yumiServiceError = gateway.error;
+      } else if (gateway.status === "failed") {
         failureTitle = t("wizard.guided.gatewaySetupFailed");
         throw new Error(gateway.error);
       }
+      gatewayServiceReady = gateway.status === "ready";
       gatewayExternallyManaged =
         applied.gateway.status === "skipped" && applied.gateway.reason === "external";
       const appliedSnapshot =
@@ -656,7 +667,13 @@ async function runGuidedOnboardingFlow(
           existingConfig.agents?.defaults?.workspace?.trim() || onboardHelpers.DEFAULT_WORKSPACE,
         )
       : appliedWorkspace;
-  if (quickstart && !gatewayExternallyManaged) {
+  if (yumiServiceError) {
+    await prompter.note(
+      `YUMI AI could not be set up to run in the background (${yumiServiceError}).\nIt runs in this window for now. To keep it running after you close the window, run: yumi gateway install`,
+      "Background service",
+    );
+  }
+  if (quickstart && !gatewayExternallyManaged && !(yumiBackgroundService && gatewayServiceReady)) {
     await prompter.outro(t("wizard.guided.setupDone"));
     return {
       workspace: hatchWorkspace,

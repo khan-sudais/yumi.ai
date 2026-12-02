@@ -12,6 +12,14 @@ const CMD_RE = /(?:(?<=\u001b\[[0-9;]*m)|(?<![A-Za-z0-9_]))openclaw(?= +(?:--?[a
 const URL_RE = /https?:\/\/(?:docs\.)?openclaw\.ai\/?[^\s)"'`<>\\]*/g;
 const GITHUB_RE = /https?:\/\/github\.com\/openclaw\/openclaw[^\s)"'`<>\\]*/g;
 
+/** Where customers type YUMI commands: "Terminal" on a Mac, "Command Prompt" on Windows. */
+export function yumiShellName(platform: NodeJS.Platform = process.platform): string {
+  if (platform === "darwin") {
+    return "Terminal";
+  }
+  return platform === "win32" ? "Command Prompt" : "a terminal";
+}
+
 function hasBrand(text: string): boolean {
   return text.indexOf("OpenClaw") !== -1 || text.indexOf("openclaw") !== -1;
 }
