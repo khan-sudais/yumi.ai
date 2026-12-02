@@ -580,7 +580,7 @@ function admin_licence(array $me, string $method): void
         $act = $d['status'] === 'active'
             ? $form('device_remove', '<input type="hidden" name="device" value="' . e($d['public_id']) . '"><select name="reason">' . reason_options($reasons, 'device_removed') . '</select><button class="danger">Remove</button>', 'inline')
             : $form('device_restore', '<input type="hidden" name="device" value="' . e($d['public_id']) . '"><button>Restore</button>', 'inline');
-        $dt .= '<tr><td>' . e($d['name'] ?: '?') . '<div class="small muted">' . e($d['os'] ?? '') . ' · ' . e($d['public_id']) . '</div></td>'
+        $dt .= '<tr><td>' . e($d['name'] ?: '?') . '<div class="small muted">' . e(os_label((string) ($d['os'] ?? ''))) . ' · ' . e($d['public_id']) . '</div></td>'
             . '<td><span class="badge ' . e($d['status']) . '">' . e($d['status']) . '</span>' . ($d['reason_code'] ? '<div class="small muted">' . e($d['reason_code']) . '</div>' : '')
             . ((int) $d['copy_flags'] > 0 ? '<div class="small warn">copy warnings: ' . (int) $d['copy_flags'] . '</div>' : '') . '</td>'
             . '<td>' . e($d['app_version'] ?? '') . '</td><td class="nowrap small">' . e(fmt_dt($d['first_seen'])) . '<br>' . e(fmt_dt($d['last_seen'])) . '</td>'

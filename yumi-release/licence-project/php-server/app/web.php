@@ -13,6 +13,25 @@ function url(string $path): string
     return Yumi::$base . $path;
 }
 
+/** The computer's system as YUMI reports it ("darwin 21.6.0", "win32 10.0.26100") in words people know. */
+function os_label(string $os): string
+{
+    if (preg_match('/^darwin (\d+)\./', $os, $m)) {
+        $darwin = (int) $m[1];
+        if ($darwin >= 25) {
+            return 'macOS ' . ($darwin + 1);
+        }
+        return $darwin >= 20 ? 'macOS ' . ($darwin - 9) : 'macOS (Darwin ' . $darwin . ')';
+    }
+    if (preg_match('/^win32 10\.0\.(\d+)/', $os, $m)) {
+        return ((int) $m[1] >= 22000 ? 'Windows 11' : 'Windows 10') . ' (' . $m[1] . ')';
+    }
+    if (preg_match('/^linux (\S+)/', $os, $m)) {
+        return 'Linux ' . $m[1];
+    }
+    return $os;
+}
+
 /** Link to a file in assets/ with a fingerprint of its content, so a new upload is never served from an old
  *  browser or hosting (CDN) copy. */
 function asset_url(string $name): string
