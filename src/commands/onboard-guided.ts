@@ -341,7 +341,14 @@ async function runGuidedOnboardingFlow(
     detectionProgress.stop(t("wizard.guided.detected"));
     if (detection.candidates.length === 0) {
       await prompter.note(t("wizard.guided.foundNothing"), t("wizard.guided.detectedTitle"));
-      if (detection.recommendedInstalls.length > 0) {
+      if (process.env.YUMI_CLI === "1") {
+        // YUMI AI customers connect with an AI provider's API key. The upstream list (local model apps and coding
+        // CLIs from overseas sites) is replaced by the providers that work well in mainland China.
+        await prompter.note(
+          t("wizard.guided.yumiProviders"),
+          t("wizard.guided.yumiProvidersTitle"),
+        );
+      } else if (detection.recommendedInstalls.length > 0) {
         const recommendedInstalls = detection.recommendedInstalls.map((install) =>
           t("wizard.guided.recommendedInstall", {
             label: install.label,

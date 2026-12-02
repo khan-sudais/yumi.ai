@@ -5,6 +5,7 @@ import type { GuidedOnboardingDeps } from "./onboard-guided.js";
 
 describe("runGuidedOnboarding quick start", () => {
   const {
+    detection,
     ensureAuthProfileStore,
     localOnboarding,
     makeRuntime,
@@ -85,6 +86,41 @@ describe("runGuidedOnboarding quick start", () => {
       expect(runBrowserHandoff).toHaveBeenCalledOnce();
       expect(deps.runForegroundGateway).not.toHaveBeenCalled();
       expect(deps.runAppRecommendations).not.toHaveBeenCalled();
+    });
+
+    it("lists AI providers that work in China instead of the upstream install list", async () => {
+      vi.stubEnv("YUMI_CLI", "1");
+      const prompter = createWizardPrompter(undefined, { selectValues: ["quick", "one"] });
+      const deps = setupDeps({
+        prompter,
+        detect: vi.fn(async () =>
+          detection({
+            candidates: [],
+            recommendedInstalls: [
+              {
+                id: "ollama",
+                label: "Ollama",
+                hint: "Run open models locally",
+                website: "https://ollama.com/download",
+                icon: "https://ollama.com/icon.png",
+              },
+            ],
+          }),
+        ),
+      });
+      promptAuthChoiceGrouped.mockResolvedValueOnce("skip");
+
+      await runGuidedOnboardingImpl({}, makeRuntime(), deps);
+
+      expect(prompter.note).toHaveBeenCalledWith(
+        expect.stringContaining("Volcano Engine (Doubao)"),
+        "AI providers that work well in China",
+      );
+      expect(prompter.note).not.toHaveBeenCalledWith(expect.anything(), "Recommended installs");
+      expect(prompter.note).not.toHaveBeenCalledWith(
+        expect.stringContaining("ollama.com"),
+        expect.anything(),
+      );
     });
 
     it("quick start falls back to the setup window when the service cannot be installed", async () => {

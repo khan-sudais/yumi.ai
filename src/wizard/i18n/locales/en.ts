@@ -392,6 +392,9 @@ export const en = {
       foundNothing: "No existing AI access was detected on this machine.",
       recommendedInstall: "{label} — {hint}\n  {website}",
       recommendedInstallsTitle: "Recommended installs",
+      yumiProvidersTitle: "AI providers that work well in China",
+      yumiProviders:
+        "In the next step choose \u201cMore\u2026\u201d, then one of these, and paste its API key:\n- Volcano Engine (Doubao)\n- DeepSeek\n- Qwen Cloud\n- Moonshot AI (Kimi)\n- Z.AI (Zhipu GLM)",
       intro: "Connect your AI",
       invalidConfigDetails: "OpenClaw config {path} is invalid:\n{issues}",
       invalidConfigRepair:

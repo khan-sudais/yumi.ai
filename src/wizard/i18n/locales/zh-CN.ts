@@ -378,6 +378,9 @@ export const zh_CN = {
       foundNothing: "未在此机器上检测到现有 AI 访问方式。",
       recommendedInstall: "{label} — {hint}\n  {website}",
       recommendedInstallsTitle: "推荐安装",
+      yumiProvidersTitle: "适合中国大陆使用的 AI 服务商",
+      yumiProviders:
+        "下一步请选择\u201cMore\u2026\u201d，再选择以下任一服务商，然后粘贴它的 API 密钥：\n- Volcano Engine（火山引擎 / 豆包）\n- DeepSeek\n- Qwen Cloud（通义千问）\n- Moonshot AI (Kimi)\n- Z.AI（智谱 GLM）",
       intro: "连接你的 AI",
       invalidConfigDetails: "OpenClaw 配置 {path} 无效：\n{issues}",
       invalidConfigRepair:
