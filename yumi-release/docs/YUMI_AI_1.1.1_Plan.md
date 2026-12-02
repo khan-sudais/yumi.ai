@@ -270,7 +270,10 @@
   - **F2: the ClawHub plugin catalog was blocked** ("blocked URL fetch (official-external-plugin-catalog-feed) targetOrigin=https://clawhub.ai reason=… private/internal/special-use IP address").
     - On this Mac clawhub.ai resolves to a special-use address. Likely cause: a proxy tool in "fake IP" mode, which is common in China.
     - ClawHub search and install from the command line still worked.
-    - **New item A8:** find which catalog view this empties for customers with such proxies, and whether the "fake IP" range (198.18.0.0/15) can be allowed for public host names without weakening the safety filter.
+    - **New item A8, checked:**
+      - The catalog feed falls back to the catalog inside the package, so the dashboard still shows add-ons.
+      - The bigger effect: with such a proxy, the AI's web page reading (web_fetch) and the browser tool are blocked the same way. The engine offers opt-in settings for exactly this ("fake-IP proxy compatibility such as Clash or Surge"): `tools.web.fetch.ssrfPolicy.allowRfc2544BenchmarkRange` and `browser.ssrfPolicy.allowRfc2544BenchmarkRange`. The range 198.18.0.0/15 is never a real public address.
+      - **Owner decision Q5:** turn these on by default in YUMI? Recommended: yes.
   - **F3: "gateway restart-loop breaker tripped: 3 unclean boots in 5 minutes"** suppressed channel auto-start. This was caused by the test's deliberate hard stops (crash test, kickstart, direct start), not a customer flow. Noted because after real repeated crashes QQ/WeChat would not start by themselves.
   - **F4: start-up on this 2015 Intel Mac: 20–24 s every start** (14 starts; direct start 24 s; "yumi gateway start" 34 s; restart after a crash 23 s; login-like restart 25 s). Windows takes 51–92 s.
   - **F5:** the AI guard said "Command Prompt" on Mac. Already fixed (M2).
