@@ -155,8 +155,10 @@
 1. ✅ Decisions Q1–Q4 taken (section 6).
 2. **Now, the owner:** run **MAC1** on the Mac (section 7). It needs no YUMI files, only the TEST licence key.
 3. **Now, here:**
-   - Create `yumi-1.1-next` from `yumi-1.1`.
-   - A1: background task in Quick start (Windows task and Mac LaunchAgent), plus the offer for 1.1.0 customers who have no task.
+   - ✅ Created `yumi-1.1-next` from `yumi-1.1`.
+   - ✅ **A1 done in code** (3f4777ad): with YUMI, Quick start installs the background service (Windows task, Mac LaunchAgent) and opens the dashboard against it. A failed install falls back to the setup window with a plain note. Tests: Quick start 9/9, onboarding 59/59, type check clean. Windows proof follows in R53, Mac proof in MAC2.
+   - **Customers already on 1.1.0:** nothing extra is needed. When YUMI is not running, `yumi dashboard` (the website's "next time" step) already offers "install and start the background service". The update is offered in the dashboard; in window mode the 1.1.0 dashboard says to close the window and run `yumi update`.
+   - ✅ **M2 done** (3f4777ad): customer hints say "Terminal" on Mac and "Command Prompt" on Windows.
 4. A3 + C5: brand filter before layout, plus the build guard.
 5. A2 timeout message, A4 recommended list, A6 China pictures, "Terminal" wording on Mac.
 6. Mac fixes from the MAC1 report (section 7, M-items).
