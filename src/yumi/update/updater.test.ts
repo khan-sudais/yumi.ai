@@ -118,6 +118,59 @@ describe("Windows: secret-free settings and the WMI start", () => {
   });
 });
 
+describe("update helper on a Mac", () => {
+  function macPlan(dir: string, launchctlExit: number): YumiUpdatePlan {
+    const bin = join(dir, "bin");
+    mkdirSync(bin, { recursive: true });
+    // Stand-in for launchctl: records its arguments and a copy of the job file it was given.
+    writeFileSync(
+      join(bin, "launchctl"),
+      `#!/bin/sh\nprintf '%s\\n' "$*" > "${join(dir, "launchctl.txt")}"\ncp "$3" "${join(dir, "job.plist")}"\nexit ${launchctlExit}\n`,
+      { mode: 0o755 },
+    );
+    return {
+      ...({} as YumiUpdatePlan),
+      node: "/Users/test/YUMI Node/bin/node",
+      log: join(dir, "state", "logs", "yumi-update.log"),
+      env: { PATH: `${bin}:${process.env.PATH ?? ""}` },
+    } as YumiUpdatePlan;
+  }
+
+  it("starts the helper as its own launchd job, outside YUMI's service, so the service can be stopped", () => {
+    const dir = mkdtempSync(join(tmpdir(), "yumi-launchd-test-"));
+    try {
+      const started = startYumiUpdateInBackground(macPlan(dir, 0), "darwin");
+      expect(started).toEqual({ method: "launchd", pid: null });
+      const args = readFileSync(join(dir, "launchctl.txt"), "utf8").trim().split(" ");
+      expect(args[0]).toBe("bootstrap");
+      expect(args[1]).toBe(`gui/${process.getuid?.()}`);
+      const job = readFileSync(join(dir, "job.plist"), "utf8");
+      const label = /<key>Label<\/key><string>(ai\.yumi\.update\.[0-9.]+)<\/string>/.exec(job)?.[1];
+      expect(label).toBeDefined();
+      // node, helper script, its parameters, and the job's own label (so the helper can unload it at the end).
+      expect(job).toContain("<string>/Users/test/YUMI Node/bin/node</string>");
+      expect(job).toMatch(/yumi-update-helper\.mjs<\/string><string>[^<]+params\.json<\/string>/);
+      expect(job).toContain(`<string>${label}</string></array>`);
+      expect(job).toContain("<key>RunAtLoad</key><true/><key>AbandonProcessGroup</key><true/>");
+      expect(job).not.toContain("KeepAlive");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("falls back to a detached helper when launchd refuses the job", () => {
+    const dir = mkdtempSync(join(tmpdir(), "yumi-launchd-test-"));
+    try {
+      // "true" stands in for node, so no real helper runs in the background.
+      const plan = { ...macPlan(dir, 5), node: "true" };
+      const started = startYumiUpdateInBackground(plan, "darwin");
+      expect(started.method).toBe("detached");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("resolveGlobalInstall", () => {
   it("finds the npm -g prefix on Windows and Linux/macOS, refuses other layouts", () => {
     expect(

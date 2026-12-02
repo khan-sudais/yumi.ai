@@ -17,6 +17,10 @@ import path from "node:path";
 const p = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 // Windows: started through WMI, this process may not have YUMI's environment; add the safe settings it was given.
 const childEnv = Object.assign({}, process.env, p.childEnv || {});
+// Mac: a launchd job starts with a bare PATH; npm's install scripts need this Node first on it.
+if (process.platform !== "win32") {
+  childEnv.PATH = path.dirname(p.node) + path.delimiter + (childEnv.PATH || "/usr/bin:/bin:/usr/sbin:/sbin");
+}
 const consoleMode = p.mode === "console";
 // Where the customer types commands.
 const shell = process.platform === "darwin" ? "Terminal" : "Command Prompt";
@@ -201,6 +205,11 @@ try {
   try {
     fs.rmSync(path.dirname(process.argv[2]), { recursive: true, force: true });
   } catch {}
+}
+// Mac: this helper ran as its own one-time launchd job (outside YUMI's service); unload that job. launchd ends
+// this process with it, so it is the very last step.
+if (process.argv[3] && process.platform === "darwin" && typeof process.getuid === "function") {
+  spawnSync("launchctl", ["bootout", "gui/" + process.getuid() + "/" + process.argv[3]], { timeout: 30000 });
 }
 process.exit(result === "ok" ? 0 : result === "rolled-back" ? 3 : 1);
 `;

@@ -283,7 +283,9 @@ export async function planYumiUpdate(o: PlanOptions): Promise<PlanResult> {
       waitPids: (o.waitPids ?? []).filter((pid) => Number.isSafeInteger(pid) && pid > 0),
       installTimeoutS: 45 * 60,
       env,
-      childEnv: (o.platform ?? process.platform) === "win32" ? safeChildEnv(env) : null,
+      childEnv: ["win32", "darwin"].includes(o.platform ?? process.platform)
+        ? safeChildEnv(env)
+        : null,
     },
   };
 }
@@ -313,6 +315,15 @@ const CHILD_ENV_NAMES = new Set(
     "COMPUTERNAME",
     "NUMBER_OF_PROCESSORS",
     "PROCESSOR_ARCHITECTURE",
+    // Mac (the helper runs as its own launchd job there).
+    "HOME",
+    "USER",
+    "LOGNAME",
+    "SHELL",
+    "TMPDIR",
+    "LANG",
+    "LC_ALL",
+    "LC_CTYPE",
     "HTTP_PROXY",
     "HTTPS_PROXY",
     "NO_PROXY",
@@ -365,16 +376,69 @@ export function runYumiUpdateInConsole(plan: YumiUpdatePlan): number {
   return r.status ?? 1;
 }
 
+function escapeXml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+/**
+ * Mac: the helper as its own one-time launchd job. A process YUMI starts stays in YUMI's launchd coalition (kernel
+ * tracking that survives "detached"), so the engine refuses to stop the service from it (MAC1: "Refusing to stop
+ * LaunchAgent … from inside the same launchd service"), and launchd could end it together with YUMI. A job of its own
+ * is outside both. The helper unloads this job as its last step.
+ */
+function startAsLaunchdJob(
+  plan: YumiUpdatePlan,
+  script: string,
+  params: string,
+): { method: "launchd"; pid: null } | null {
+  const uid = typeof process.getuid === "function" ? process.getuid() : undefined;
+  if (uid === undefined) return null;
+  const label = `ai.yumi.update.${process.pid}.${Date.now()}`;
+  const plist = join(dirname(script), `${label}.plist`);
+  const output = join(dirname(plan.log), "yumi-update-helper.out");
+  const args = [plan.node, script, params, label]
+    .map((arg) => `<string>${escapeXml(arg)}</string>`)
+    .join("");
+  writeFileSync(
+    plist,
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n' +
+      `<plist version="1.0"><dict><key>Label</key><string>${escapeXml(label)}</string>` +
+      `<key>ProgramArguments</key><array>${args}</array>` +
+      "<key>RunAtLoad</key><true/><key>AbandonProcessGroup</key><true/>" +
+      "<key>ProcessType</key><string>Interactive</string>" +
+      `<key>StandardOutPath</key><string>${escapeXml(output)}</string>` +
+      `<key>StandardErrorPath</key><string>${escapeXml(output)}</string>` +
+      "</dict></plist>\n",
+    { mode: 0o600 },
+  );
+  const r = spawnSync("launchctl", ["bootstrap", `gui/${uid}`, plist], {
+    encoding: "utf8",
+    timeout: 60_000,
+    env: plan.env,
+  });
+  return r.status === 0 ? { method: "launchd", pid: null } : null;
+}
+
 /**
  * Starts the helper so it outlives the caller (it stops YUMI, updates, and starts YUMI again).
  * Windows: Node's "detached" child stays in the caller's job, and ending the scheduled task ends that job,
  * helper included (R50E). A process created through WMI (Win32_Process.Create) belongs to no such job.
+ * Mac: the same holds for YUMI's launchd service; the helper runs as its own launchd job.
  */
 export function startYumiUpdateInBackground(
   plan: YumiUpdatePlan,
   platform: NodeJS.Platform = process.platform,
-): { method: "wmi" | "detached"; pid: number | null } {
+): { method: "wmi" | "launchd" | "detached"; pid: number | null } {
   const { script, params } = writeHelper(plan);
+  if (platform === "darwin") {
+    const started = startAsLaunchdJob(plan, script, params);
+    if (started) return started;
+  }
   if (platform === "win32") {
     const commandLine = [plan.node, script, params].map((part) => `"${part}"`).join(" ");
     const ps =
