@@ -9,8 +9,10 @@
 import { setNoteTextTransform } from "../../packages/terminal-core/src/note-transform.js";
 
 // Word start also right after a terminal colour code (ESC[..m), which ends with a letter.
-const NAME_RE = /(?<!open-source )(?:(?<=\u001b\[[0-9;]*m)|(?<![A-Za-z0-9_]))OpenClaw(?![A-Za-z0-9_])/g;
-const CMD_RE = /(?:(?<=\u001b\[[0-9;]*m)|(?<![A-Za-z0-9_]))openclaw(?= +(?:--?[a-z]|[a-z][a-z0-9-]*\b))/g;
+const NAME_RE =
+  /(?<!open-source )(?:(?<=\u001b\[[0-9;]*m)|(?<![A-Za-z0-9_]))OpenClaw(?![A-Za-z0-9_])/g;
+const CMD_RE =
+  /(?:(?<=\u001b\[[0-9;]*m)|(?<![A-Za-z0-9_]))openclaw(?= +(?:--?[a-z]|[a-z][a-z0-9-]*\b))/g;
 // Upstream documentation and source links (docs.openclaw.ai, openclaw.ai, github.com/openclaw/openclaw).
 const LINK_SRC = String.raw`https?:\/\/(?:(?:docs\.)?openclaw\.ai\/?|github\.com\/openclaw\/openclaw)[^\s)"'\`<>\\]*`;
 const LINK_TEST_RE = new RegExp(LINK_SRC);
@@ -97,11 +99,20 @@ export function installYumiTerminalBrand(): void {
       continue;
     }
     const original = stream.write.bind(stream) as (...args: unknown[]) => boolean;
-    (stream as { write: (...args: unknown[]) => boolean }).write = (chunk: unknown, ...rest: unknown[]) => {
+    (stream as { write: (...args: unknown[]) => boolean }).write = (
+      chunk: unknown,
+      ...rest: unknown[]
+    ) => {
       if (typeof chunk === "string") {
         return original(yumiBrandText(chunk), ...rest);
       }
-      if (chunk instanceof Uint8Array && (rest.length === 0 || typeof rest[0] !== "string" || rest[0] === "utf8" || rest[0] === "utf-8")) {
+      if (
+        chunk instanceof Uint8Array &&
+        (rest.length === 0 ||
+          typeof rest[0] !== "string" ||
+          rest[0] === "utf8" ||
+          rest[0] === "utf-8")
+      ) {
         const text = Buffer.from(chunk).toString("utf8");
         if (hasBrand(text)) {
           return original(yumiBrandText(text), ...rest);

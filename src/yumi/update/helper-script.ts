@@ -121,12 +121,16 @@ function installedVersion() {
   }
 }
 
+// npm 12 blocks install scripts that are not allowed by name (npm 11 only warned). YUMI's own (clean-up after an
+// update) and those of the packages it brings are the ones npm 11 runs today; both npm versions accept the option.
+const ALLOW_SCRIPTS = "--allow-scripts=yumi-ai,koffi,esbuild,protobufjs,baileys,@google/genai";
+
 function install(version) {
   for (const registry of p.registries) {
     log("Installing YUMI AI " + version + " from " + registry + " ...");
     const ok = run(
       [p.npmCli, "install", "-g", "yumi-ai@" + version, "--registry=" + registry, "--prefix", p.prefix,
-        "--no-fund", "--no-audit", "--loglevel=warn"],
+        ALLOW_SCRIPTS, "--no-fund", "--no-audit", "--loglevel=warn"],
       p.installTimeoutS,
       true,
     );

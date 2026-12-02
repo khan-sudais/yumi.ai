@@ -3,6 +3,7 @@ import {
   isHostNoticePayload,
   isReplyPayloadTerminalContent,
 } from "../../../auto-reply/reply-payload.js";
+import { yumiModelTimeoutText } from "../../../yumi/customer-messages.js";
 import { projectAgentRunAttemptTerminal } from "../../agent-run-terminal-outcome.js";
 import { hasMessagingToolDeliveryEvidence } from "../delivery-evidence.js";
 import type { EmbeddedAgentRunResult } from "../types.js";
@@ -56,12 +57,14 @@ export function resolveEmbeddedRunTerminalTimeout(input: {
   ) {
     return undefined;
   }
-  const defaultTimeoutText = idleTimedOut
-    ? "The model did not produce a response before the model idle timeout. " +
-      "Please try again, or increase `models.providers.<id>.timeoutSeconds` for slow local or self-hosted providers. " +
-      "If `agents.defaults.timeoutSeconds` or a run-specific timeout is lower, raise that ceiling too; provider timeouts cannot extend the whole agent run."
-    : "Request timed out before a response was generated. " +
-      "Please try again, or increase `agents.defaults.timeoutSeconds` in your config.";
+  const defaultTimeoutText =
+    yumiModelTimeoutText(idleTimedOut ? "idle" : "run") ??
+    (idleTimedOut
+      ? "The model did not produce a response before the model idle timeout. " +
+        "Please try again, or increase `models.providers.<id>.timeoutSeconds` for slow local or self-hosted providers. " +
+        "If `agents.defaults.timeoutSeconds` or a run-specific timeout is lower, raise that ceiling too; provider timeouts cannot extend the whole agent run."
+      : "Request timed out before a response was generated. " +
+        "Please try again, or increase `agents.defaults.timeoutSeconds` in your config.");
   const timeoutText = input.attempt.promptTimeoutOutcome?.message?.trim() || defaultTimeoutText;
   const replayInvalid =
     input.attempt.promptTimeoutOutcome?.replayInvalid ?? input.resolveReplayInvalid(null);

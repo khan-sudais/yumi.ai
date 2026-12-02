@@ -165,9 +165,13 @@ export function noteToStream(
   }
   const columns = resolveNoteColumns(output.columns);
   const wrappedMessage = wrapNoteMessage(text, { columns });
-  clackNote(wrappedMessage, stylePromptTitle(title === undefined ? title : transformNoteText(title)), {
-    output: createNoteOutput(output, resolveNoteOutputColumns(wrappedMessage, columns)),
-  });
+  clackNote(
+    wrappedMessage,
+    stylePromptTitle(title === undefined ? title : transformNoteText(title)),
+    {
+      output: createNoteOutput(output, resolveNoteOutputColumns(wrappedMessage, columns)),
+    },
+  );
 }
 
 export function note(message: unknown, title?: string) {

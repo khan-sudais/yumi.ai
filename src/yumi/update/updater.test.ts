@@ -185,6 +185,33 @@ describe("planYumiUpdate", () => {
     });
   });
 
+  it("refuses with the exact command when YUMI's files belong to the administrator (sudo install)", async () => {
+    const fetchImpl = fakeFetch({
+      [MIRROR]: "down",
+      [NPMJS]: { latest: "1.1.0", versions: { "1.1.0": INT(1) } },
+    });
+    const mac = await planYumiUpdate({
+      ...base,
+      offer: offer(),
+      fetchImpl,
+      platform: "darwin",
+      canReplace: () => false,
+    });
+    expect(mac).toEqual({
+      ok: false,
+      message:
+        "YUMI AI was installed with administrator rights (sudo), so it cannot update itself. In Terminal run: sudo npm install -g yumi-ai@1.1.0",
+    });
+    const win = await planYumiUpdate({
+      ...base,
+      offer: offer(),
+      fetchImpl,
+      platform: "win32",
+      canReplace: () => false,
+    });
+    expect(!win.ok && win.message).toContain("Open Command Prompt as administrator");
+  });
+
   it("drops a mirror that serves a different file, and refuses when nobody has the signed file", async () => {
     const r = await planYumiUpdate({
       ...base,
@@ -238,6 +265,7 @@ const spec = a.find((x) => x.startsWith("yumi-ai@")).slice(8);
 const reg = a.find((x) => x.startsWith("--registry=")).slice(11);
 const prefix = a[a.indexOf("--prefix") + 1];
 fs.appendFileSync(process.env.FAKE_CALLS, "npm " + spec + " " + reg + "\\n");
+fs.appendFileSync(process.env.FAKE_CALLS + ".npm-args", JSON.stringify(a) + "\\n");
 const fail = (process.env.FAKE_FAIL || "").split(",");
 if (fail.includes(spec) || fail.includes(reg)) { console.error("npm ERR! EBUSY"); process.exit(1); }
 const dir = path.join(prefix, "lib", "node_modules", "yumi-ai");
@@ -355,6 +383,13 @@ describe("update helper (real script)", () => {
       "gateway start (1.1.0)",
     ]);
     expect(r.last).toMatchObject({ result: "ok", detail: "1.1.0" });
+    // npm 12 runs install scripts only when allowed by name (YUMI's own clean-up after an update included).
+    const npmArgs = JSON.parse(
+      readFileSync(join(dir, "calls.txt.npm-args"), "utf8").trim(),
+    ) as string[];
+    expect(npmArgs).toContain(
+      "--allow-scripts=yumi-ai,koffi,esbuild,protobufjs,baileys,@google/genai",
+    );
   });
 
   it("falls back to the next registry when the first one fails", () => {

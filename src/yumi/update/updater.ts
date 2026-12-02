@@ -6,7 +6,15 @@
 // it, so a fast mirror can be used without trusting it. Without an offer (not activated, older server) the
 // fingerprint from npmjs.org is used, which is what a plain "npm install -g" trusts too.
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  accessSync,
+  constants as fsConstants,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import {
@@ -14,6 +22,7 @@ import {
   stripGatewayServiceMarkerEnv,
 } from "../../cli/update-cli/update-command-service-env.js";
 import { resolveGatewayWindowsTaskName } from "../../daemon/constants.js";
+import { yumiShellName } from "../brand-text.js";
 import type { UpdateView } from "../licence/decide.js";
 import { resolveYumiStateDir } from "../licence/index.js";
 import { yumiAppVersion, yumiInstallRoot } from "../licence/install.js";
@@ -156,6 +165,24 @@ export interface PlanOptions {
   npmCli?: string | null;
   previous?: string;
   stateDir?: string;
+  canReplace?: (pkgRoot: string) => boolean;
+}
+
+/**
+ * npm replaces YUMI's files during an update, so this user must be able to write them. A Mac install made with
+ * "sudo npm install -g" (or a Windows install made as administrator) belongs to the administrator.
+ */
+function canReplaceInstall(pkgRoot: string): boolean {
+  if (!existsSync(pkgRoot)) {
+    return true;
+  }
+  try {
+    accessSync(pkgRoot, fsConstants.W_OK);
+    accessSync(dirname(pkgRoot), fsConstants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function planYumiUpdate(o: PlanOptions): Promise<PlanResult> {
@@ -200,6 +227,16 @@ export async function planYumiUpdate(o: PlanOptions): Promise<PlanResult> {
       ok: false,
       upToDate: true,
       message: `YUMI AI ${previous} is newer than the offered ${target}; nothing to do.`,
+    };
+  }
+  if (!(o.canReplace ?? canReplaceInstall)(install.pkgRoot)) {
+    const platform = o.platform ?? process.platform;
+    return {
+      ok: false,
+      message:
+        platform === "win32"
+          ? `YUMI AI was installed as administrator, so it cannot update itself. Open Command Prompt as administrator and run: npm install -g yumi-ai@${target}`
+          : `YUMI AI was installed with administrator rights (sudo), so it cannot update itself. In ${yumiShellName(platform)} run: sudo npm install -g yumi-ai@${target}`,
     };
   }
   const integrity =
