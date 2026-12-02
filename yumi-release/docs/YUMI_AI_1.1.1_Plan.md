@@ -148,6 +148,9 @@
    - The terminal has no empty "Security guide", aligned boxes, and the YUMI recommended list.
    - The npm 12 variant: install with npm 12 and check that the bundled plugins are present.
 3. **MAC2, the owner's Mac** (section 7): the same checks with the 1.1.1 candidate, following the new Mac website steps.
+   - Run it with the VPN on (customers with a fake-IP VPN): the AI reads a web page, and the ClawHub catalog is not blocked in the log.
+   - Then a short check with the VPN off (customers without one): web page reading still works, and no new warnings appear.
+   - After Update now, the YUMI process must be a new one (F1 fix).
 4. **Only after R53 (and MAC2 for Mac) pass:** the owner's go-ahead → publish (a P2-style block for 1.1.1).
 
 ## 5. Order of work
@@ -273,7 +276,11 @@
     - **New item A8, checked:**
       - The catalog feed falls back to the catalog inside the package, so the dashboard still shows add-ons.
       - The bigger effect: with such a proxy, the AI's web page reading (web_fetch) and the browser tool are blocked the same way. The engine offers opt-in settings for exactly this ("fake-IP proxy compatibility such as Clash or Surge"): `tools.web.fetch.ssrfPolicy.allowRfc2544BenchmarkRange` and `browser.ssrfPolicy.allowRfc2544BenchmarkRange`. The range 198.18.0.0/15 is never a real public address.
-      - **Owner decision Q5:** turn these on by default in YUMI? Recommended: yes.
+      - **Owner decision Q5 (2 Dec): yes, and think of both cases (customers with and without a VPN).**
+      - ✅ **Done in ad826f8c:** YUMI accepts 198.18.0.0/15 in DNS answers for all outgoing requests (web pages, browser, ClawHub, catalog).
+        - Without such a VPN the range never appears, so nothing changes.
+        - Still blocked: addresses typed into a link, home and office ranges (192.168…, 10…), the computer itself, cloud metadata, IPv6 private addresses, and a VPN answer mixed with a home address.
+        - Tests cover both cases: 4 new tests, and the 88 network tests pass.
   - **F3: "gateway restart-loop breaker tripped: 3 unclean boots in 5 minutes"** suppressed channel auto-start. This was caused by the test's deliberate hard stops (crash test, kickstart, direct start), not a customer flow. Noted because after real repeated crashes QQ/WeChat would not start by themselves.
   - **F4: start-up on this 2015 Intel Mac: 20–24 s every start** (14 starts; direct start 24 s; "yumi gateway start" 34 s; restart after a crash 23 s; login-like restart 25 s). Windows takes 51–92 s.
   - **F5:** the AI guard said "Command Prompt" on Mac. Already fixed (M2).
